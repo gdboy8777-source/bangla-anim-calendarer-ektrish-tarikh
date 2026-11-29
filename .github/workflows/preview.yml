@@ -63,11 +63,11 @@ jobs:
           JOB_ID: ${{ inputs.job_id }}
         run: |
           mkdir -p /tmp/private_work public/private out/preview_stills
-          INPUTS_REL_ID=$(echo "${JOB_JSON:-{}}" | jq -r '.inputs_release_id // empty')
+          INPUTS_REL_ID=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.inputs_release_id // empty')
           if [ -z "$INPUTS_REL_ID" ]; then
             INPUTS_REL_ID=$(bash tools/gh_release.sh find_release_id inputs)
           fi
-          OUT_REL_ID=$(echo "${JOB_JSON:-{}}" | jq -r '.output_release_id // empty')
+          OUT_REL_ID=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.output_release_id // empty')
           if [ -z "$OUT_REL_ID" ]; then
             OUT_REL_ID=$(bash tools/gh_release.sh ensure_draft_release "preview-${JOB_ID}")
           fi
@@ -85,30 +85,30 @@ jobs:
         env:
           JOB_JSON: ${{ inputs.job }}
         run: |
-          SCALE=$(echo "${JOB_JSON:-{}}" | jq -r '.scale // 0.5')
+          SCALE=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.scale // 0.5')
           # Render model sheets if requested
-          SHEETS=$(echo "${JOB_JSON:-{}}" | jq -r '.sheets // [] | .[]')
+          SHEETS=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.sheets // [] | .[]')
           for sh in $SHEETS; do
             npx remotion still src/index.ts Sheet "out/preview_stills/sheet_${sh}.png" \
               --frame=0 --scale="$SCALE" --props="{\"sheetId\":\"${sh}\"}" --log=error
           done
 
           # Render shot stills if requested
-          SHOTS=$(echo "${JOB_JSON:-{}}" | jq -r '.shots // [] | .[]')
+          SHOTS=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.shots // [] | .[]')
           for shot_id in $SHOTS; do
             npx remotion still src/index.ts Scene "out/preview_stills/shot_${shot_id}.png" \
               --frame=12 --scale="$SCALE" --props="{\"dataSource\":\"private\",\"shotId\":\"${shot_id}\"}" --log=error
           done
 
           # Render explicit Film frames if requested
-          FRAMES=$(echo "${JOB_JSON:-{}}" | jq -r '.frames // [] | .[]')
+          FRAMES=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.frames // [] | .[]')
           for fr in $FRAMES; do
             npx remotion still src/index.ts Film "out/preview_stills/frame_${fr}.png" \
               --frame="$fr" --scale="$SCALE" --props="{\"dataSource\":\"private\"}" --log=error
           done
 
           # Optional 24-frame benchmark at 1080p final quality
-          BENCH_SHOT=$(echo "${JOB_JSON:-{}}" | jq -r '.benchmark_shot // empty')
+          BENCH_SHOT=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.benchmark_shot // empty')
           if [ -n "$BENCH_SHOT" ]; then
             T0=$(date +%s%3N)
             npx remotion render src/index.ts Scene out/bench.mp4 \
@@ -135,8 +135,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           JOB_JSON: ${{ inputs.job }}
         run: |
-          COLS=$(echo "${JOB_JSON:-{}}" | jq -r '.cols // 3')
-          TILE_W=$(echo "${JOB_JSON:-{}}" | jq -r '.tile_width // 640')
+          COLS=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.cols // 3')
+          TILE_W=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.tile_width // 640')
           if ls out/preview_stills/*.png >/dev/null 2>&1; then
             python3 tools/contact_sheet.py out/preview_stills out/contact_sheet.jpg "$COLS" "$TILE_W"
             bash tools/gh_release.sh upload_asset "$OUT_REL_ID" out/contact_sheet.jpg contact_sheet.jpg image/jpeg

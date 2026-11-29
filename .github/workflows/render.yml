@@ -52,15 +52,15 @@ jobs:
           JOB_ID: ${{ inputs.job_id }}
         run: |
           mkdir -p /tmp/plan
-          INPUTS_REL_ID=$(echo "${JOB_JSON:-{}}" | jq -r '.inputs_release_id // empty')
+          INPUTS_REL_ID=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.inputs_release_id // empty')
           [ -n "$INPUTS_REL_ID" ] || INPUTS_REL_ID=$(bash tools/gh_release.sh find_release_id inputs)
           WORK_REL_ID=$(bash tools/gh_release.sh ensure_draft_release "work-${JOB_ID}")
-          OUT_REL_ID=$(echo "${JOB_JSON:-{}}" | jq -r '.output_release_id // empty')
+          OUT_REL_ID=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.output_release_id // empty')
           [ -n "$OUT_REL_ID" ] || OUT_REL_ID=$(bash tools/gh_release.sh ensure_draft_release "film-${JOB_ID}")
 
-          RANGE_SPEC=$(echo "${JOB_JSON:-{}}" | jq -r '.range // "pilot"')
-          QUALITY=$(echo "${JOB_JSON:-{}}" | jq -r '.quality // "final"')
-          MAX_CHUNKS=$(echo "${JOB_JSON:-{}}" | jq -r '.max_chunks // 8')
+          RANGE_SPEC=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.range // "pilot"')
+          QUALITY=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.quality // "final"')
+          MAX_CHUNKS=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.max_chunks // 8')
 
           bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" shots.json /tmp/plan/shots.json
           bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" timing.json /tmp/plan/timing.json
