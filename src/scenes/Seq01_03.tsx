@@ -748,14 +748,12 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={progress >= 0.74 ? 1.24 : 1.04 + eased * 0.12} focusX={progress >= 0.74 ? 650 : 880} focusY={570} frame={globalFrame} handheld={0.22}>
               <SimpleRoomSet mode="mess" mood="memory_warm" frame={globalFrame}>
-                {/* Wooden chair behind student desk + Rasel seated leaning over textbook */}
-                <rect x={775} y={675} width={115} height={16} fill="#5C412A" stroke="#24190F" strokeWidth="2.4" />
-                <rect x={785} y={691} width={16} height={145} fill="#46311F" />
-                <rect x={865} y={535} width={18} height={301} fill="#46311F" />
-                <g transform="translate(805, 792) scale(1.12, 0.94)">
-                  <RaselRig x={0} y={0} scale={1.0} facing="left" age="adult" posture="seated" armPose="head_bowed" expression="neutral" blink={isBlinkingAtFrame(globalFrame, 19)} />
-                </g>
-                <ClothBundle x={1020} y={770} scale={0.76} />
+                {/* Wooden chair behind student desk + properly scaled Rasel seated studying under warm lamp */}
+                <rect x={765} y={655} width={145} height={18} fill="#5C412A" stroke="#24190F" strokeWidth="2.6" />
+                <rect x={778} y={673} width={18} height={163} fill="#46311F" />
+                <rect x={885} y={485} width={22} height={351} fill="#46311F" />
+                <RaselRig x={820} y={845} scale={1.52} facing="left" age="adult" posture="seated" armPose="head_bowed" expression="neutral" blink={isBlinkingAtFrame(globalFrame, 19)} />
+                <ClothBundle x={1055} y={780} scale={0.78} />
               </SimpleRoomSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />

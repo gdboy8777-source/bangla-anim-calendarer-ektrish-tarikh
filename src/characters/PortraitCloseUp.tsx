@@ -467,10 +467,11 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
             ? "#1B3D63"
             : "#4B5054";
 
-  // Rule-of-thirds placement looking INTO open frame space
-  const cx = (facing === "right" ? 765 : 1155) + shiverX;
-  const cy = 655 + breathY;
-  const headScale = isChild ? 0.84 : 1.0;
+  // Rule-of-thirds placement filling cinema frame naturally (1.14x bust scale, grounded framing!)
+  const cx = (facing === "right" ? 735 : 1185) + shiverX;
+  const cy = 678 + breathY;
+  const bustScale = isChild ? 1.0 : 1.14;
+  const headScale = isChild ? 0.86 : 1.0;
 
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -493,10 +494,10 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
           {/* Rich location-authentic blurred background */}
           <PortraitLocationBackdrop location={location} mood={mood} facing={facing} frame={frame} />
 
-          {/* HERO 3/4 BUST PORTRAIT (True-to-model human proportions!) */}
-          <g transform={`translate(${cx}, ${cy})`}>
+          {/* HERO 3/4 BUST PORTRAIT (True-to-model human proportions, natural cinema framing!) */}
+          <g transform={`translate(${cx}, ${cy}) scale(${bustScale})`}>
             <g transform={`scale(${dir}, 1)`}>
-              {/* NATURAL HUMAN SHOULDERS & TRAPEZIUS (no bloated balloon dome!) */}
+              {/* NATURAL HUMAN SHOULDERS & TRAPEZIUS */}
               <path
                 d={
                   isChild
@@ -505,7 +506,7 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
                 }
                 fill={`url(#cuClothShade_${character})`}
                 stroke="#1E1917"
-                strokeWidth="3.8"
+                strokeWidth="3.4"
               />
 
               {character === "rasel_sweater" && (
@@ -516,12 +517,12 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
                 />
               )}
 
-              {/* Subtle shoulder rim light */}
+              {/* Delicate natural rim highlight */}
               <path
-                d="M-272 415 C-262 270, -224 180, -128 138"
+                d="M-266 405 C-256 268, -220 180, -126 138"
                 stroke={rimColor}
-                strokeOpacity={rimOp}
-                strokeWidth="8"
+                strokeOpacity={rimOp * 0.42}
+                strokeWidth="5"
                 strokeLinecap="round"
                 fill="none"
               />
@@ -600,13 +601,22 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
                     <circle cx={-106} cy={22} r={46} fill={hairColor} stroke="#1B1715" strokeWidth="3.4" />
                     <path d="M-128 8 Q-108 26 -90 12" stroke="#3B3532" strokeOpacity="0.35" strokeWidth="2.5" fill="none" />
                     {character === "ma_elderly" && (
-                      /* Draped white cotton ghomta (ঘোমটা) head veil behind & around elderly Ma's head */
-                      <path
-                        d="M-148 225 C-166 72, -158 -126, -12 -152 C74 -152, 110 -116, 106 -82 C16 -106, -80 -72, -92 30 C-102 104, -84 176, -54 228 Z"
-                        fill={HERO_COLORS.maSariBase}
-                        stroke="#24201D"
-                        strokeWidth="3.6"
-                      />
+                      /* Softly draped white cotton ghomta (ঘোমটা) flowing seamlessly from head down over shoulders! */
+                      <g>
+                        <path
+                          d="M-168 320 C-174 140, -158 -126, -6 -152 C74 -152, 112 -112, 106 -76 C14 -102, -76 -70, -88 32 C-98 118, -62 225, -42 325 Z"
+                          fill={HERO_COLORS.maSariBase}
+                          stroke="#24201D"
+                          strokeWidth="3.4"
+                        />
+                        <path
+                          d="M-136 225 C-138 78, -126 -72, -14 -116"
+                          stroke={HERO_COLORS.maSariShadow}
+                          strokeOpacity="0.45"
+                          strokeWidth="5"
+                          fill="none"
+                        />
+                      </g>
                     )}
                   </g>
                 )}
@@ -652,11 +662,11 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
                         ? "M-96 -26 C-102 -114, -40 -148, 30 -142 C88 -138, 114 -94, 110 -48 C82 -90, 22 -100, -24 -84 C-62 -72, -80 -42, -96 -26 Z"
                         : isChild
                           ? "M-96 -18 C-100 -116, -42 -148, 28 -144 C88 -138, 114 -92, 110 -42 C82 -82, 42 -84, 10 -72 C-28 -78, -68 -56, -96 -18 Z"
-                          : "M-98 -18 C-102 -114, -42 -150, 28 -144 C90 -138, 116 -92, 110 -44 C82 -86, 20 -94, -28 -76 C-68 -62, -84 -38, -98 -18 Z"
+                          : "M-96 -6 C-104 -116, -42 -154, 30 -146 C94 -138, 120 -92, 112 -40 C92 -76, 56 -96, 18 -86 C-10 -94, -46 -80, -72 -48 L-82 -2 L-96 -6 Z"
                     }
                     fill={hairColor}
                     stroke="#191513"
-                    strokeWidth="3.0"
+                    strokeWidth="2.8"
                   />
                 )}
 
@@ -689,18 +699,18 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
                   strokeLinecap="round"
                 />
 
-                {/* SOULFUL EXPRESSIVE BENGALI EYES (`chokher moni` — properly scaled, clipped iris, true forward gaze!) */}
+                {/* SOULFUL EXPRESSIVE BENGALI EYES (`chokher moni` — natural inter-ocular spacing, clipped iris, warm gaze!) */}
                 <ExpressiveEyes
-                  leftX={-4}
+                  leftX={-14}
                   rightX={68}
-                  y={-16}
+                  y={-18}
                   expression={expression}
                   blink={blink}
                   cataract={character === "ma_elderly"}
                   lookOffsetX={gazeX}
                   lookOffsetY={gazeY}
                   browColor={character === "ma_elderly" ? "#76726C" : "#201A17"}
-                  scale={3.65}
+                  scale={2.95}
                   idPrefix={`cuEye_${character}_${frame % 17}`}
                 />
 

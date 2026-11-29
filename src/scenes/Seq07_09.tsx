@@ -516,7 +516,9 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               <SharedTextureDefs />
               <CameraRig zoom={1.0 + ((progress - 0.72) / 0.28) * 0.14} focusX={960} focusY={540} frame={globalFrame} handheld={0.18}>
                 <OfficeDeskHollowSet frame={globalFrame}>
-                  <RaselRig x={960} y={840} scale={1.32} facing="left" posture="seated" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 21)} />
+                  {/* Wooden office chair backrest + properly scaled Rasel seated hollowly behind office desk! */}
+                  <rect x={855} y={475} width={210} height={245} rx={18} fill="#4E3826" stroke="#1E140C" strokeWidth="3.5" />
+                  <RaselRig x={960} y={960} scale={2.15} facing="left" posture="seated" armPose="head_bowed" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 21)} />
                 </OfficeDeskHollowSet>
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />

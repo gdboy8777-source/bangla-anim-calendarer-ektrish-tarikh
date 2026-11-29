@@ -487,38 +487,52 @@ export const WristGrabAndFishPlateInsert: React.FC<{
 };
 
 /**
- * 7. BATASHA SWEET FROM SARI ANCHAL KNOT (`S06_01`)
+ * 7. BATASHA SWEET FROM SARI ANCHAL KNOT (`S06_01`) — Upgraded tactile fingers & cotton knot folds!
  */
 export const BatashaAnchalInsert: React.FC<{ progress: number }> = ({ progress }) => {
   const openP = interpolate(progress, [0.15, 0.75], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <g>
-      <rect x={0} y={0} width={1920} height={1080} fill="#ACA495" />
+      {/* Warm blurred verandah plaster & courtyard backdrop */}
+      <rect x={0} y={0} width={1920} height={1080} fill="#9C9586" />
       <rect x={0} y={0} width={1920} height={1080} fill="url(#plasterTex)" opacity={0.55} />
-      <circle cx={960} cy={540} r={460} fill="#FFF2D6" fillOpacity="0.28" filter="url(#lampGlowBlur)" />
+      <circle cx={960} cy={560} r={490} fill="#FFF2D6" fillOpacity="0.28" filter="url(#lampGlowBlur)" />
 
-      {/* Ma's draped white cotton sari anchal corner opening in wrinkled palms */}
-      <g transform="translate(960, 590)">
+      {/* Ma's soft pleated white cotton sari lap & anchal knot opening */}
+      <g transform="translate(960, 595)">
         <path
-          d="M-540 360 C-380 80, -240 -140, -10 -150 C210 -155, 360 55, 520 360 Z"
+          d="M-660 480 C-540 120, -340 -140, -25 -155 C280 -160, 520 95, 680 480 Z"
           fill={HERO_COLORS.maSariBase}
           stroke="#2A2622"
-          strokeWidth="4.5"
+          strokeWidth="4.2"
         />
-        <path d="M-470 330 Q-120 -65 390 280" stroke={HERO_COLORS.maSariBorder} strokeWidth="14" fill="none" />
-        {/* Cupped wrinkled palms */}
+        <path d="M-580 450 Q-160 -70 460 360" stroke={HERO_COLORS.maSariBorder} strokeWidth="16" fill="none" />
+        <path d="M-420 420 Q-40 165 360 390" stroke="#9B9488" strokeWidth="4" fill="none" />
+
+        {/* Left & Right wrinkled elderly hands parting the knotted cotton fold */}
         <path
-          d="M-285 210 C-210 120, -110 75, 0 85 C115 75, 225 125, 295 220 C210 295, 115 320, 0 320 C-115 320, -210 290, -285 210 Z"
+          d={`M${-540 + openP * 20} 260 C-360 155, -245 75, ${-145 - openP * 45} 35 C${-95 - openP * 35} 18, ${-85 - openP * 25} 72, ${-130 - openP * 25} 102 C-215 155, -310 235, -430 340 Z`}
           fill="#BA8E72"
-          stroke="#281F1A"
+          stroke="#261D17"
           strokeWidth="4"
         />
-        {/* Crisp white round Bengali batasha sweet */}
-        <g transform={`translate(0, ${135 - openP * 25}) scale(${0.75 + openP * 0.35})`}>
-          <ellipse cx={0} cy={0} rx={92} ry={58} fill="#F9F5EB" stroke="#7A7265" strokeWidth="3.5" />
-          <ellipse cx={-12} cy={-10} rx={58} ry={28} fill="#FFFFFF" opacity={0.85} />
-          <circle cx={28} cy={14} r={7} fill="#E4DCCB" />
-          <circle cx={-34} cy={12} r={5} fill="#E4DCCB" />
+        <path
+          d={`M${540 - openP * 20} 260 C360 155, 245 75, ${145 + openP * 45} 35 C${95 + openP * 35} 18, ${85 + openP * 25} 72, ${130 + openP * 25} 102 C215 155, 310 235, 430 340 Z`}
+          fill="#BA8E72"
+          stroke="#261D17"
+          strokeWidth="4"
+        />
+
+        {/* Soft open cloth pocket cradling two crisp white Bengali batasha sweets */}
+        <ellipse cx={0} cy={125} rx={175 + openP * 55} ry={115 + openP * 22} fill="#CFC8BA" stroke="#4D473E" strokeWidth="3.5" />
+        <g transform={`translate(-38, ${118 - openP * 12}) scale(${0.82 + openP * 0.24})`}>
+          <ellipse cx={0} cy={0} rx={78} ry={52} fill="#FAF6EC" stroke="#7A7265" strokeWidth="3.5" />
+          <ellipse cx={-10} cy={-8} rx={48} ry={24} fill="#FFFFFF" opacity={0.85} />
+          <circle cx={24} cy={12} r={6} fill="#E4DCCB" />
+        </g>
+        <g transform={`translate(56, ${146 - openP * 8}) scale(${0.76 + openP * 0.22})`}>
+          <ellipse cx={0} cy={0} rx={72} ry={48} fill="#F5F0E4" stroke="#7A7265" strokeWidth="3.2" />
+          <ellipse cx={-8} cy={-8} rx={42} ry={20} fill="#FFFFFF" opacity={0.8} />
         </g>
       </g>
     </g>
@@ -892,48 +906,67 @@ export const GoldsmithReceiptEarringInsert: React.FC<{ progress: number }> = ({ 
 };
 
 /**
- * 14. MONSOON LEAKING TIN ROOF OVER KAMAL'S ROOM (`S11_07` Beat A — WAS COMPLETELY MISSING!)
+ * 14. MONSOON LEAKING TIN ROOF OVER KAMAL'S ROOM (`S11_07` Beat A — Richly dressed lived-in room!)
  */
 export const LeakingTinRoofRainSet: React.FC<{ frame: number }> = ({ frame }) => {
   return (
     <g>
-      {/* Moody monsoon interior + stormy rain outside window */}
+      {/* Moody monsoon brick-plaster interior + stormy rain outside window */}
       <rect x={0} y={0} width={1920} height={1080} fill="#2A323A" />
+      <rect x={0} y={0} width={1920} height={760} fill="url(#plasterTex)" opacity={0.45} />
       <rect x={0} y={760} width={1920} height={320} fill="#44484C" />
-      <rect x={0} y={760} width={1920} height={320} fill="url(#earthCourtyardTex)" opacity={0.4} />
+      <rect x={0} y={760} width={1920} height={320} fill="url(#earthCourtyardTex)" opacity={0.45} />
+
+      {/* Structural timber wall beam & hanging gamcha/shirt left */}
+      <rect x={540} y={190} width={34} height={590} fill="#3C2B1E" stroke="#18120C" strokeWidth="3" />
+      <path d="M558 360 L618 360 L612 525 L552 525 Z" fill="#8C423B" stroke="#261412" strokeWidth="2.6" />
+      <path d="M558 415 L615 415 M556 468 L613 468" stroke="#D2B89A" strokeWidth="3" />
+
+      {/* Kamal's pushed-aside wooden chouki bed with rolled kantha quilt on right */}
+      <g transform="translate(1345, 595)">
+        <rect x={0} y={0} width={520} height={185} rx={6} fill="#5B422D" stroke="#1C130C" strokeWidth="3.5" />
+        <rect x={20} y={-28} width={480} height={108} rx={12} fill="#5C6C72" stroke="#1D262A" strokeWidth="2.8" />
+        <rect x={345} y={-55} width={135} height={46} rx={14} fill="#CFCBC2" stroke="#36393C" strokeWidth="2.4" />
+        <rect x={25} y={185} width={26} height={75} fill="#423020" />
+        <rect x={465} y={185} width={26} height={75} fill="#423020" />
+      </g>
 
       {/* Slanted rusted corrugated tin roof rafters overhead */}
       <polygon points="0,0 1920,0 1920,310 0,190" fill="#3B424A" stroke="#181C20" strokeWidth="5" />
       <polygon points="0,0 1920,0 1920,310 0,190" fill="url(#tinRoofTex)" />
-      {/* Rust holes letting pale monsoon sky through */}
-      {[640, 960, 1280].map((hx) => (
-        <ellipse key={hx} cx={hx} cy={185 + (hx - 640) * 0.08} rx={26} ry={10} fill="#9EB4C2" />
+      {/* Exposed bamboo roof purlins & rust patches */}
+      <line x1={0} y1={145} x2={1920} y2={265} stroke="#4D3724" strokeWidth="14" />
+      {[640, 960, 1210].map((hx) => (
+        <g key={hx}>
+          <ellipse cx={hx} cy={185 + (hx - 640) * 0.08} rx={44} ry={18} fill="#6E442D" fillOpacity="0.58" />
+          <ellipse cx={hx} cy={185 + (hx - 640) * 0.08} rx={22} ry={8} fill="#9EB4C2" />
+        </g>
       ))}
 
       {/* Rainy monsoon window back-left */}
-      <g transform="translate(150, 310)">
-        <rect x={0} y={0} width={340} height={300} fill="#5C7080" stroke="#221A14" strokeWidth="6" />
-        {[0, 1, 2, 3, 4, 5].map((r) => {
-          const ry = ((frame * 14 + r * 55) % 280);
-          return <line key={r} x1={40 + r * 52} y1={ry} x2={24 + r * 52} y2={ry + 32} stroke="#D4E4EE" strokeWidth="3" opacity={0.75} />;
+      <g transform="translate(130, 310)">
+        <rect x={0} y={0} width={350} height={310} fill="#5C7080" stroke="#221A14" strokeWidth="6" />
+        {[0, 1, 2, 3, 4, 5, 6].map((r) => {
+          const ry = ((frame * 15 + r * 48) % 280);
+          return <line key={r} x1={40 + r * 46} y1={ry} x2={20 + r * 46} y2={ry + 36} stroke="#D4E4EE" strokeWidth="3.2" opacity={0.78} />;
         })}
-        <line x1={170} y1={0} x2={170} y2={300} stroke="#1B2026" strokeWidth="6" />
-        <line x1={0} y1={150} x2={340} y2={150} stroke="#1B2026" strokeWidth="6" />
+        <line x1={175} y1={0} x2={175} y2={310} stroke="#1B2026" strokeWidth="6" />
+        <line x1={0} y1={155} x2={350} y2={155} stroke="#1B2026" strokeWidth="6" />
       </g>
 
-      {/* Animated falling leak droplets from rusted tin holes into aluminum bucket! */}
-      {[640, 960, 1280].map((hx, i) => {
+      {/* Animated falling leak droplets from rusted tin holes into aluminum bucket & brass bowl! */}
+      {[640, 960, 1210].map((hx, i) => {
         const dropProgress = ((frame * 18 + i * 210) % 620);
         const splashPhase = (frame + i * 11) % 34;
         return (
           <g key={hx}>
-            <ellipse cx={hx} cy={210 + dropProgress} rx={6} ry={16} fill="#C6E0F0" fillOpacity="0.88" />
+            <ellipse cx={hx} cy={210 + dropProgress} rx={6} ry={18} fill="#C6E0F0" fillOpacity="0.9" />
             {splashPhase < 14 && (
               <ellipse
                 cx={hx}
                 cy={825}
-                rx={14 + splashPhase * 4.5}
-                ry={5 + splashPhase * 1.4}
+                rx={16 + splashPhase * 4.8}
+                ry={6 + splashPhase * 1.5}
                 fill="none"
                 stroke="#D8ECF8"
                 strokeWidth="2.8"
@@ -946,13 +979,19 @@ export const LeakingTinRoofRainSet: React.FC<{ frame: number }> = ({ frame }) =>
 
       {/* Aluminum water bucket catching leaks in center */}
       <g transform="translate(960, 815)">
+        <ellipse cx={0} cy={138} rx={138} ry={22} fill="#181C20" fillOpacity="0.4" />
         <path d="M-145 -65 L145 -65 L112 135 L-112 135 Z" fill="#9DA7AE" stroke="#22272C" strokeWidth="4.5" />
         <ellipse cx={0} cy={-65} rx={145} ry={34} fill="#6F899C" stroke="#22272C" strokeWidth="4" />
       </g>
+      {/* Secondary brass dekchi pot catching left leak */}
+      <g transform="translate(640, 845)">
+        <ellipse cx={0} cy={44} rx={78} ry={16} fill="#181C20" fillOpacity="0.38" />
+        <path d="M-76 -20 L76 -20 L62 42 L-62 42 Z" fill="#8C6B3B" stroke="#24190C" strokeWidth="3.5" />
+        <ellipse cx={0} cy={-20} rx={76} ry={18} fill="#5E7A8E" stroke="#24190C" strokeWidth="3" />
+      </g>
 
       {/* Rain puddles glistening on floor */}
-      <ellipse cx={640} cy={835} rx={115} ry={28} fill="#7694A8" fillOpacity="0.58" />
-      <ellipse cx={1280} cy={842} rx={125} ry={30} fill="#7694A8" fillOpacity="0.58" />
+      <ellipse cx={1210} cy={842} rx={125} ry={30} fill="#7694A8" fillOpacity="0.58" />
     </g>
   );
 };
@@ -1044,32 +1083,75 @@ export const RaselWinterBicycleSet: React.FC<{ frame: number }> = ({ frame }) =>
           strokeLinecap="round"
         />
 
-        {/* Rasel hunched forward against freezing winter wind in thin white cotton shirt */}
+        {/* Rasel hunched forward against freezing winter wind in thin white cotton shirt — sculpted anatomical rider! */}
         <g transform="translate(-75, -165)">
-          {/* Pedaling trousers & leg following crank */}
+          {/* Far pedaling leg */}
           <path
-            d={`M-15 12 L${48 + Math.cos(pedalRad) * 18} ${85 + Math.sin(pedalRad) * 14} L${60 + Math.cos(pedalRad) * 44} ${175 + Math.sin(pedalRad) * 44}`}
+            d={`M-18 14 L${36 - Math.cos(pedalRad) * 18} ${84 - Math.sin(pedalRad) * 14} L${56 - Math.cos(pedalRad) * 44} ${176 - Math.sin(pedalRad) * 44}`}
             fill="none"
-            stroke="#323842"
-            strokeWidth="28"
+            stroke="#22272E"
+            strokeWidth="24"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Thin white cotton shirt torso hunched slightly forward */}
+          {/* Near pedaling trousers leg + winter sandal on pedal */}
           <path
-            d="M-42 15 C-35 -85, 8 -148, 65 -148 C105 -148, 128 -95, 110 -15 L25 18 Z"
+            d={`M-12 14 L${48 + Math.cos(pedalRad) * 18} ${86 + Math.sin(pedalRad) * 14} L${60 + Math.cos(pedalRad) * 44} ${176 + Math.sin(pedalRad) * 44}`}
+            fill="none"
+            stroke="#363E4A"
+            strokeWidth="26"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <ellipse cx={68 + Math.cos(pedalRad) * 44} cy={180 + Math.sin(pedalRad) * 44} rx={18} ry={8} fill="#2A2018" />
+
+          {/* Sculpted thin cotton office shirt torso with natural shoulder & tucked waist */}
+          <path
+            d="M-32 16 C-28 -55, 6 -125, 58 -144 C82 -152, 102 -136, 98 -108 C92 -66, 62 -18, 22 22 Z"
             fill="#E0DDD5"
             stroke="#1E2024"
-            strokeWidth="3.5"
+            strokeWidth="3.4"
           />
-          {/* Outstretched arm gripping handlebar */}
-          <path d="M72 -120 L145 -68 L205 -25" fill="none" stroke="#E0DDD5" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M72 -120 L145 -68 L205 -25" fill="none" stroke="#1E2024" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M52 -142 L78 -118 L58 -96" fill="none" stroke="#8C877E" strokeWidth="2.8" />
+          {/* Natural bent elbow & forearm gripping bicycle handlebar */}
+          <path
+            d="M68 -124 L132 -70 L206 -24"
+            fill="none"
+            stroke="#DCD9D0"
+            strokeWidth="22"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M68 -124 L132 -70 L206 -24"
+            fill="none"
+            stroke="#1E2024"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
           <circle cx={208} cy={-24} r={13} fill="#BE9275" stroke="#221C18" strokeWidth="2.5" />
-          {/* Head & cold breath mist */}
-          <circle cx={96} cy={-186} r={38} fill="#BE9275" stroke="#221C18" strokeWidth="3.5" />
-          <path d="M62 -196 C62 -230, 128 -232, 134 -192 C110 -212, 82 -208, 62 -196 Z" fill="#1D1816" />
-          <circle cx={116} cy={-188} r={4} fill="#181210" />
+
+          {/* Neck & Sculpted Bengali side-profile head */}
+          <rect x={64} y={-166} width={24} height={30} rx={8} fill="#B88B6E" stroke="#221C18" strokeWidth="2.6" />
+          <g transform="translate(86, -190)">
+            {/* Face profile with nose bridge & chin */}
+            <path
+              d="M-28 -8 C-30 -36, -10 -46, 12 -44 C32 -42, 42 -24, 38 -4 L44 8 L36 14 C34 28, 20 38, 2 38 C-18 38, -28 20, -28 -8 Z"
+              fill="#BE9275"
+              stroke="#221C18"
+              strokeWidth="3.2"
+            />
+            {/* Textured Bengali dark hair & ear */}
+            <path d="M-30 -6 C-34 -42, 4 -54, 32 -42 C42 -36, 42 -22, 34 -18 C18 -30, -8 -28, -16 -6 L-24 6 Z" fill="#1C1715" />
+            <ellipse cx={-12} cy={4} rx={7} ry={11} fill="#BE9275" stroke="#221C18" strokeWidth="2.2" />
+            {/* Expressive almond eye & brow looking ahead */}
+            <path d="M12 -14 Q22 -18 30 -14" stroke="#1E1815" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <ellipse cx={22} cy={-6} rx={6} ry={4} fill="#F5F2EB" stroke="#1C1614" strokeWidth="1.6" />
+            <circle cx={24} cy={-6} r={2.8} fill="#140E0C" />
+            <circle cx={23} cy={-7} r={1.0} fill="#FFFFFF" />
+            <path d="M22 18 Q28 16 32 19" stroke="#6E3F38" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          </g>
           {/* Shivering cold breath vapor trail */}
           <ellipse cx={162 + (frame % 36)} cy={-172} rx={26} ry={13} fill="#EBF4FA" fillOpacity="0.45" filter="url(#softMistBlur)" />
         </g>
