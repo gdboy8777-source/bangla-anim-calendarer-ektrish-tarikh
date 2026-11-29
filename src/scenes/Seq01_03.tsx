@@ -11,6 +11,12 @@ import {
   SimpleRoomSet,
   WallCalendarCloseUpSet,
 } from "../environments/AdditionalSets";
+import {
+  HandInAshMacro,
+  JewelryUnclaspMacro,
+  RigidFingersSweaterMacro,
+  ThumbprintDeedMacro,
+} from "../environments/CinemaInserts";
 import { MaRig } from "../characters/MaRig";
 import { KamalRig, RaselRig } from "../characters/FamilyRigs";
 import { ChildBoyRig, SupportingAdultRig } from "../characters/SupportingRigs";
@@ -74,11 +80,31 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
 
   switch (shot.shot_id) {
     case "S01_01": {
+      // 3-CUT PROLOGUE OPENING: Hero Calendar 30/31 -> Misty Winter Courtyard -> Tight Calendar 31 Push-in!
+      if (progress >= 0.36 && progress < 0.68) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + ((progress - 0.36) / 0.32) * 0.1} focusX={960} focusY={545} frame={globalFrame} handheld={0.22}>
+                <CourtyardTwoHouses mood="winter_night" frame={globalFrame} kamalLightOn={true} raselLightOn={true} kamalDoorOpen={false} raselDoorOpen={false} calendarCrossedUntil={30} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.07} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.0 + eased * 0.24} focusX={960 + eased * 45} focusY={555 + eased * 95} frame={globalFrame} handheld={0.22}>
+            <CameraRig
+              zoom={progress >= 0.68 ? 1.2 + ((progress - 0.68) / 0.32) * 0.14 : 1.0 + progress * 0.25}
+              focusX={960 + eased * 45}
+              focusY={progress >= 0.68 ? 630 : 555 + eased * 65}
+              frame={globalFrame}
+              handheld={0.22}
+            >
               <WallCalendarCloseUpSet mood="winter_night" frame={globalFrame} crossedUntil={30} highlightDay31={true} />
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
@@ -206,18 +232,30 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S01_04": {
-      // 2-CUT: Dhekighor cold moonlight wide push-in -> tight close framing on Ma beside dead mud chula
-      const isClose = progress >= 0.56;
+      // 2-CUT: NEW HandInAshMacro (frail hand buried in dead cold chula ash!) -> Tight dhekighor stillness
+      if (progress < 0.56) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + progress * 0.14} focusX={950 - progress * 40} focusY={580} frame={globalFrame} handheld={0.16}>
+                <HandInAshMacro frame={globalFrame} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.075} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig
-              zoom={isClose ? 1.44 + (progress - 0.56) * 0.2 : 1.04 + progress * 0.2}
-              focusX={isClose ? 885 : 930}
-              focusY={isClose ? 780 : 720}
+              zoom={1.38 + (progress - 0.56) * 0.22}
+              focusX={885}
+              focusY={780}
               frame={globalFrame}
-              handheld={0.25}
+              handheld={0.22}
             >
               <DhekighorSet mood="winter_night" frame={globalFrame} showTorchBeam={false}>
                 <MaRig
@@ -250,6 +288,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <PortraitCloseUp
               character="rasel_present"
               mood="winter_night"
+              location="courtyard"
               frame={globalFrame}
               facing="left"
               expression="guilty"
@@ -257,6 +296,20 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               coldBreath={true}
               handheld={0.35}
             />
+          </AbsoluteFill>
+        );
+      }
+      // NEW RigidFingersSweaterMacro: rigid fingers gripping cloth bundle parting slightly to reveal rich blue wool!
+      if (progress >= 0.25) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + (progress - 0.25) * 0.16} focusX={960} focusY={545} frame={globalFrame} handheld={0.14}>
+                <RigidFingersSweaterMacro frame={globalFrame} progress={Math.min(1, (progress - 0.25) / 0.45)} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.075} />
+            </svg>
           </AbsoluteFill>
         );
       }
@@ -469,25 +522,29 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S02_05": {
-      if (progress >= 0.52) {
+      // 3-CUT: Animated warm mustard-oil rubbing on cracked heels -> Ma tender-sad CU -> Sleeping boys beside warm lamp!
+      if (progress >= 0.4 && progress < 0.74) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp
               character="ma_young"
               mood="memory_warm"
+              location="old_hut"
               frame={globalFrame}
               facing="right"
-              expression="tender"
+              expression="sad"
+              tears={true}
               handheld={0.25}
             />
           </AbsoluteFill>
         );
       }
+      const rubX = Math.sin(globalFrame * 0.22) * 14;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.15 + eased * 0.14} focusX={940 + eased * 90} focusY={680} frame={globalFrame} handheld={0.22}>
+            <CameraRig zoom={progress >= 0.74 ? 1.18 : 1.15 + eased * 0.14} focusX={progress >= 0.74 ? 1120 : 940 + eased * 60} focusY={680} frame={globalFrame} handheld={0.22}>
               <OldHutSet variant="interior" mood="memory_warm" frame={globalFrame} showKupiLamp={true}>
                 <MaRig
                   x={870}
@@ -500,6 +557,12 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                   blink={isBlinkingAtFrame(globalFrame, 27)}
                   breathOffset={getBreathOffset(globalFrame, 6, 1.2)}
                 />
+                {/* Warm brass mustard-oil cup & salt bowl with animated rubbing glow near heels */}
+                <g transform={`translate(${995 + rubX * 0.3}, 856)`}>
+                  <ellipse cx={0} cy={12} rx={24} ry={9} fill="#9C7532" stroke="#2D1E0C" strokeWidth="2.4" />
+                  <ellipse cx={0} cy={8} rx={18} ry={6} fill="#E0B642" />
+                  <circle cx={-30 + rubX} cy={-4} r={18} fill="#E0B642" fillOpacity={0.35} filter="url(#lampGlowBlur)" />
+                </g>
                 <ellipse cx={1280} cy={835} rx={165} ry={44} fill="#8A6E58" stroke="#282019" strokeWidth="2.5" />
                 <circle cx={1160} cy={820} r={22} fill="#C69878" stroke="#282019" strokeWidth="2" />
                 <circle cx={1230} cy={812} r={25} fill="#C29474" stroke="#282019" strokeWidth="2" />
@@ -602,12 +665,27 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S03_01": {
-      if (progress >= 0.56) {
+      // 3-CUT: OldHut interior -> NEW JewelryUnclaspMacro (gold nose-pin & silver bangles!) -> Ma emotional CU!
+      if (progress >= 0.24 && progress < 0.66) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + (progress - 0.24) * 0.14} focusX={960} focusY={540} frame={globalFrame} handheld={0.16}>
+                <JewelryUnclaspMacro progress={Math.min(1, (progress - 0.24) / 0.42)} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.66) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp
               character="ma_mid"
               mood="memory_warm"
+              location="old_hut"
               frame={globalFrame}
               facing="right"
               expression="tender"
@@ -623,9 +701,6 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <CameraRig zoom={1.25 + eased * 0.22} focusX={960} focusY={690} frame={globalFrame} handheld={0.22}>
               <OldHutSet variant="interior" mood="memory_warm" frame={globalFrame} showKupiLamp={false}>
                 <MaRig x={960} y={855} scale={1.48} facing="right" age="mid_age" posture="sitting" expression="tender" />
-                <ellipse cx={1045} cy={795} rx={48} ry={22} fill="#DCD3C1" stroke="#3A342B" strokeWidth="2.5" />
-                <circle cx={1035} cy={792} r={9} fill="none" stroke="#C7A24B" strokeWidth="3.5" />
-                <circle cx={1056} cy={796} r={11} fill="none" stroke="#C5C9CC" strokeWidth="3" />
               </OldHutSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -638,7 +713,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
       if (progress >= 0.58) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="kamal" mood="memory_warm" frame={globalFrame} facing="left" expression="neutral" handheld={0.25} />
+            <PortraitCloseUp character="kamal" mood="memory_warm" location="market" frame={globalFrame} facing="left" expression="neutral" handheld={0.25} />
           </AbsoluteFill>
         );
       }
@@ -659,10 +734,11 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S03_03": {
-      if (progress >= 0.58) {
+      // FIXED: Rasel SEATED studying at richly dressed Dhaka student mess desk + focused CU!
+      if (progress >= 0.42 && progress < 0.74) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="rasel" mood="memory_warm" frame={globalFrame} facing="left" expression="neutral" handheld={0.25} />
+            <PortraitCloseUp character="rasel" mood="memory_warm" location="bedroom" frame={globalFrame} facing="left" expression="neutral" propHint="paper" handheld={0.22} />
           </AbsoluteFill>
         );
       }
@@ -670,10 +746,16 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.06 + eased * 0.12} focusX={920 - eased * 60} focusY={600} frame={globalFrame} handheld={0.22}>
+            <CameraRig zoom={progress >= 0.74 ? 1.24 : 1.04 + eased * 0.12} focusX={progress >= 0.74 ? 650 : 880} focusY={570} frame={globalFrame} handheld={0.22}>
               <SimpleRoomSet mode="mess" mood="memory_warm" frame={globalFrame}>
-                <RaselRig x={790} y={845} scale={1.24} facing="left" age="adult" expression="neutral" />
-                <ClothBundle x={560} y={705} scale={0.72} />
+                {/* Wooden chair behind student desk + Rasel seated leaning over textbook */}
+                <rect x={775} y={675} width={115} height={16} fill="#5C412A" stroke="#24190F" strokeWidth="2.4" />
+                <rect x={785} y={691} width={16} height={145} fill="#46311F" />
+                <rect x={865} y={535} width={18} height={301} fill="#46311F" />
+                <g transform="translate(805, 792) scale(1.12, 0.94)">
+                  <RaselRig x={0} y={0} scale={1.0} facing="left" age="adult" armPose="holding" expression="neutral" blink={isBlinkingAtFrame(globalFrame, 19)} />
+                </g>
+                <ClothBundle x={1020} y={770} scale={0.76} />
               </SimpleRoomSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -683,10 +765,58 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S03_04": {
-      if (progress >= 0.62) {
+      // 4-CUT ANIMATED TRANSFORMATION: Old thatched hut -> Bamboo brick scaffolding rising -> Completed two brick houses -> Proud Ma CU!
+      if (progress < 0.25) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="ma_mid" mood="day_muted" frame={globalFrame} facing="right" expression="tender" handheld={0.25} />
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + progress * 0.2} focusX={960} focusY={580} frame={globalFrame} handheld={0.2}>
+                <OldHutSet variant="exterior" mood="memory_warm" frame={globalFrame}>
+                  <MaRig x={920} y={845} scale={1.02} facing="right" age="mid_age" posture="standing" expression="tender" />
+                </OldHutSet>
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+      if (progress < 0.56) {
+        const rise = (progress - 0.25) / 0.31;
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.04 + rise * 0.08} focusX={960} focusY={560} frame={globalFrame} handheld={0.22}>
+                <g>
+                  <CourtyardTwoHouses mood="day_muted" frame={globalFrame} kamalDoorOpen={true} raselDoorOpen={true} calendarCrossedUntil={0}>
+                    <MaRig x={960} y={845} scale={1.0} facing="right" age="mid_age" posture="standing" expression="tender" />
+                  </CourtyardTwoHouses>
+                  {/* Animated bamboo brick-house construction scaffolding & masonry dust! */}
+                  <g opacity={1 - rise * 0.55}>
+                    {[180, 340, 500, 1420, 1580, 1740].map((sx) => (
+                      <rect key={sx} x={sx} y={240} width={14} height={540} fill="#7B623C" stroke="#2B2012" strokeWidth="2" />
+                    ))}
+                    {[380, 540, 680].map((sy) => (
+                      <g key={sy}>
+                        <line x1={160} y1={sy} x2={540} y2={sy} stroke="#8D734A" strokeWidth="8" />
+                        <line x1={1400} y1={sy} x2={1780} y2={sy} stroke="#8D734A" strokeWidth="8" />
+                      </g>
+                    ))}
+                    <ellipse cx={380} cy={780} rx={240} ry={45} fill="#C8BCA6" fillOpacity="0.42" filter="url(#softMistBlur)" />
+                    <ellipse cx={1560} cy={780} rx={240} ry={45} fill="#C8BCA6" fillOpacity="0.42" filter="url(#softMistBlur)" />
+                  </g>
+                </g>
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.76) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="ma_mid" mood="day_muted" location="courtyard" frame={globalFrame} facing="right" expression="tender" handheld={0.25} />
           </AbsoluteFill>
         );
       }
@@ -745,24 +875,28 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S03_06": {
-      // FIXED 3/4 PERSPECTIVE DESK + SHADED THUMB-STAMPING ARM + 3-CUT SEQUENCE!
+      // V4.2.0 8-CUT SEQUENCE (WAS A 63.2s STATIC HOLD!!):
+      // Active dialogue CUs + Courtyard wedding intro + Registry establishing + Kamal persuading +
+      // NEW Animated ThumbprintDeedMacro + Rasel guilty reaction + NEW Ink-Stained Thumb Walk Home!
       const stampFrame = getLineLocalFrame(shot, 30, 0.35, 0.52);
       const maSpeaking = isSpeakerActive(activeDlg, "ma");
       const clerkSpeaking = isSpeakerActive(activeDlg, "clerk");
       const maMouth = getMouthShapeAtFrame(lipsync, globalFrame, maSpeaking);
       const clerkMouth = getMouthShapeAtFrame(lipsync, globalFrame, clerkSpeaking);
 
-      // CUT 2A: Intimate Portrait Close-Up when elderly Ma speaks softly ("আমি তো লেখাপড়া জানি না।")!
+      // ACTIVE DIALOGUE CUT A: Intimate Portrait Close-Up when elderly Ma speaks softly ("আমি তো লেখাপড়া জানি না।")!
       if (maSpeaking && activeDlg) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp
               character="ma_elderly"
               mood="day_muted"
+              location="registry"
               frame={globalFrame}
               facing="right"
               expression="tender"
               mouthShape={maMouth}
+              otsForeground="kamal"
               handheld={0.28}
             />
             <DialogueBubble
@@ -780,13 +914,14 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         );
       }
 
-      // CUT 2B: OTS Portrait Close-Up when Registry Clerk speaks!
+      // ACTIVE DIALOGUE CUT B: OTS Portrait Close-Up when Registry Clerk speaks!
       if (clerkSpeaking && activeDlg) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp
               character="clerk"
               mood="day_muted"
+              location="registry"
               frame={globalFrame}
               facing="left"
               expression="stern"
@@ -810,15 +945,100 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         );
       }
 
-      // CUT 3: Final poignant Portrait CU on elderly Ma's trusting face after giving away her land!
-      if (localFrame >= stampFrame + 55) {
+      // CUT 1 (0–13%): Courtyard family life before the land transfer
+      if (progress < 0.13) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + progress * 0.5} focusX={960} focusY={590} frame={globalFrame} handheld={0.22}>
+                <CourtyardTwoHouses mood="day_muted" frame={globalFrame} kamalDoorOpen={true} raselDoorOpen={true} calendarCrossedUntil={0}>
+                  <KamalRig x={560} y={840} scale={0.96} facing="right" expression="neutral" />
+                  <RaselRig x={1360} y={840} scale={0.96} facing="left" expression="neutral" />
+                  <MaRig x={960} y={850} scale={0.98} facing="right" age="elderly" posture="standing" expression="tender" />
+                </CourtyardTwoHouses>
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+
+      // CUT 3 (26–38%): Kamal's smooth persuasive reaction CU at registry desk
+      if (progress >= 0.26 && progress < 0.38) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp
+              character="kamal"
+              mood="day_muted"
+              location="registry"
+              frame={globalFrame}
+              facing="right"
+              expression="gentle_smile"
+              otsForeground="ma"
+              handheld={0.24}
+            />
+          </AbsoluteFill>
+        );
+      }
+
+      // CUT 5 (around stampFrame): NEW ANIMATED THUMBPRINT ON LAND DEED MACRO (`বসতভিটা বণ্টন দলিল`)!
+      if (localFrame >= stampFrame - 24 && localFrame < stampFrame + 190) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + ((localFrame - (stampFrame - 24)) / 214) * 0.08} focusX={960} focusY={540} frame={globalFrame} handheld={0.14}>
+                <ThumbprintDeedMacro progress={Math.min(1, (localFrame - (stampFrame - 24)) / 180)} frame={globalFrame} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+
+      // CUT 6 (64–75%): Rasel's silent guilty reaction CU
+      if (progress >= 0.64 && progress < 0.75) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp
+              character="rasel"
+              mood="day_muted"
+              location="registry"
+              frame={globalFrame}
+              facing="left"
+              expression="guilty"
+              handheld={0.22}
+            />
+          </AbsoluteFill>
+        );
+      }
+
+      // CUT 7 (75–89%): NEW INK-STAINED THUMB WALKING HOME MACRO!
+      if (progress >= 0.75 && progress < 0.89) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.02 + ((progress - 0.75) / 0.14) * 0.08} focusX={960} focusY={540} frame={globalFrame} handheld={0.24}>
+                <ThumbprintDeedMacro progress={1} inkThumbWalkMode={true} frame={globalFrame} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+
+      // CUT 8 (89–100%): Final poignant Portrait CU on elderly Ma walking home along rural road!
+      if (progress >= 0.89) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp
               character="ma_elderly"
               mood="day_muted"
+              location="road"
               frame={globalFrame}
-              facing="right"
+              facing="left"
               expression="weary"
               handheld={0.25}
             />

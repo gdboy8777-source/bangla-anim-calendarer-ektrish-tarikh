@@ -7,11 +7,11 @@ import { VerandahSet } from "../environments/VerandahSet";
 import {
   BazaarStallSet,
   KamalDoorWindowSet,
-  ShroudRevealSet,
   SimpleRoomSet,
   VillageRoadNightSet,
   WallCalendarCloseUpSet,
 } from "../environments/AdditionalSets";
+import { MoneyFoldIntoJarInsert, OfficeDeskHollowSet } from "../environments/CinemaInserts";
 import { MaRig } from "../characters/MaRig";
 import { BoroBhabiRig, RaselRig, RunaRig } from "../characters/FamilyRigs";
 import { ChildBoyRig, SupportingAdultRig } from "../characters/SupportingRigs";
@@ -88,12 +88,21 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
 
   switch (shot.shot_id) {
     case "S07_01": {
+      // FIXED: NO premature goldsmith receipt spoiler!
+      // 2-CUT: NEW MoneyFoldIntoJarInsert (Ma folding 20/50 taka notes into rusty Horlicks jar!) -> Ma tender secret smile CU!
+      if (progress >= 0.68) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="verandah" frame={globalFrame} facing="left" expression="tender" handheld={0.22} />
+          </AbsoluteFill>
+        );
+      }
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.06 + eased * 0.16} focusX={960} focusY={580} frame={globalFrame} handheld={0.22}>
-              <ShroudRevealSet mode="notes_receipt" />
+            <CameraRig zoom={1.0 + progress * 0.14} focusX={960} focusY={580} frame={globalFrame} handheld={0.18}>
+              <MoneyFoldIntoJarInsert progress={Math.min(1, progress / 0.68)} />
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
           </svg>
@@ -335,6 +344,10 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
       if (isSpeakerActive(activeDlg, "ma")) {
         return renderPortraitSpeakerCut("ma_elderly", { mood: "winter_dawn", facing: "right", expression: "pleading", coldBreath: true, propHint: "bundle" });
       }
+      // Animated Runa throwing Ma's tin plate & bundle out into cold dawn courtyard!
+      const throwP = interpolate(progress, [0.12, 0.34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      const plateX = interpolate(throwP, [0, 1], [1480, 1210]);
+      const plateY = 740 + throwP * 118 - Math.sin(throwP * Math.PI) * 95;
       const maX = interpolate(localFrame, [dur * 0.65, dur], [1345, 960], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
       const maWalking = localFrame >= dur * 0.65;
       return (
@@ -344,7 +357,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <CameraRig zoom={1.24 - eased * 0.12} focusX={1240 - eased * 180} focusY={635} frame={globalFrame} handheld={0.35}>
               <CourtyardTwoHouses mood="winter_dawn" frame={globalFrame} kamalDoorOpen={false} raselDoorOpen={true} calendarCrossedUntil={30}>
                 <RunaRig x={1535} y={768} scale={1.02} facing="left" expression="angry" armPose="pointing" />
-                {!maWalking && <DentedTinPlate x={1230} y={856} scale={0.78} />}
+                {!maWalking && <DentedTinPlate x={plateX} y={plateY} scale={0.78} />}
                 <MaRig
                   x={maX}
                   y={846}
@@ -369,11 +382,11 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
 
     case "S09_05": {
       // PERMANENT FIXES:
-      // 1) Active OTS Portrait Close-Ups for Ma & Boro Bhabi (crystal-clear speaker attribution!)
-      // 2) Wide shot uses <KamalDoorWindowSet windowCharacter={<BoroBhabiRig ... />}> strictly clipped INSIDE window aperture BEHIND iron bars!
+      // 1) FIXED DAY->NIGHT->DAY LIGHTING CONTINUITY: Uses consistent "winter_dawn" matching S09_04 & S09_06!
+      // 2) Active OTS Portrait Close-Ups for Ma & Boro Bhabi + camera slam jolt when shutter slams shut!
       if (isSpeakerActive(activeDlg, "ma")) {
         return renderPortraitSpeakerCut("ma_elderly", {
-          mood: "winter_night",
+          mood: "winter_dawn",
           facing: "right",
           expression: "pleading",
           coldBreath: true,
@@ -383,7 +396,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
       }
       if (isSpeakerActive(activeDlg, "boro_bhabi")) {
         return renderPortraitSpeakerCut("boro_bhabi", {
-          mood: "winter_night",
+          mood: "winter_dawn",
           facing: "left",
           expression: "angry",
           otsForeground: "ma",
@@ -397,12 +410,14 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         })
       );
       const shutterOpen = shutterCloseProgress < 0.92;
+      const slamShake = Math.abs(localFrame - slamFrame) < 10 ? Math.sin(localFrame * 2.5) * 14 : 0;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.06 + eased * 0.12} focusX={960} focusY={590} frame={globalFrame} handheld={0.3}>
+            <CameraRig zoom={1.06 + eased * 0.12} focusX={960 + slamShake} focusY={590 + slamShake * 0.5} frame={globalFrame} handheld={0.3}>
               <KamalDoorWindowSet
+                mood="winter_dawn"
                 frame={globalFrame}
                 shutterOpen={shutterOpen}
                 shutterCloseProgress={shutterCloseProgress}
@@ -493,8 +508,24 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           propHint: "bundle",
         });
       }
+      // NEW OFFICE DESK CUTAWAY (15:34-15:48): Rasel sitting hollowly at his Dec 31 office desk under spinning fan!
+      if (progress >= 0.72) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + ((progress - 0.72) / 0.28) * 0.14} focusX={960} focusY={540} frame={globalFrame} handheld={0.18}>
+                <OfficeDeskHollowSet frame={globalFrame}>
+                  <RaselRig x={960} y={840} scale={1.32} facing="left" posture="seated" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 21)} />
+                </OfficeDeskHollowSet>
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
       const walkOffStart = getLineLocalFrame(shot, 132, 0.0, 0.56);
-      const raselX = interpolate(localFrame, [0, walkOffStart, dur], [1110, 1110, 2060], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      const raselX = interpolate(localFrame, [0, walkOffStart, dur * 0.72], [1110, 1110, 2060], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
       const raselWalking = localFrame >= walkOffStart;
       const raselWalkPhase = raselWalking ? ((raselX - 1110) / 48) * Math.PI : 0;
       return (

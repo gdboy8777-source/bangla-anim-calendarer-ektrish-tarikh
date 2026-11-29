@@ -6,11 +6,16 @@ import { CourtyardTwoHouses } from "../environments/CourtyardTwoHouses";
 import { VerandahSet } from "../environments/VerandahSet";
 import { TubeWellCloseUpSet } from "../environments/TubeWellCloseUpSet";
 import { BazaarStallSet, DiningWindowSet } from "../environments/AdditionalSets";
+import {
+  BatashaAnchalInsert,
+  FourPossessionsMontage,
+  WristGrabAndFishPlateInsert,
+} from "../environments/CinemaInserts";
 import { MaRig } from "../characters/MaRig";
 import { BoroBhabiRig, KamalRig, RaselRig, RunaRig } from "../characters/FamilyRigs";
 import { ChildBoyRig, SupportingAdultRig } from "../characters/SupportingRigs";
 import { PortraitCloseUp, PortraitCharacter } from "../characters/PortraitCloseUp";
-import { AsthmaInhaler, DentedTinPlate } from "../props/HeroProps";
+import { DentedTinPlate } from "../props/HeroProps";
 import { DialogueBubble } from "../bubbles/DialogueBubble";
 import { ShotS04_03, ShotS04_04, ShotS04_05 } from "./PilotScenes";
 import {
@@ -96,10 +101,24 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
       if (isSpeakerActive(activeDlg, "runa")) {
         return renderPortraitSpeakerCut("runa", { mood: "day_muted", facing: "right", expression: "angry", otsForeground: "ma" });
       }
+      // NEW 4-POSSESSIONS MONTAGE: Tin Plate -> Aluminum Mug -> Rusty Horlicks Jar -> Knotted Cloth Bundle!
+      if (progress >= 0.34 && progress < 0.72) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + ((progress - 0.34) / 0.38) * 0.08} focusX={960} focusY={580} frame={globalFrame} handheld={0.18}>
+                <FourPossessionsMontage progress={Math.min(1, (progress - 0.34) / 0.38)} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
       if (progress >= 0.76) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="ma_elderly" mood="day_muted" frame={globalFrame} facing="left" expression="sad" handheld={0.28} />
+            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="verandah" frame={globalFrame} facing="left" expression="sad" tears={true} handheld={0.28} />
           </AbsoluteFill>
         );
       }
@@ -138,10 +157,25 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
       if (isSpeakerActive(activeDlg, "rasel")) {
         return renderPortraitSpeakerCut("rasel", { mood: "day_muted", facing: "left", expression: "guilty", otsForeground: "kamal" });
       }
-      if (progress >= 0.72) {
+      // Break 53.5s hold with motivated reactions + Ma silently weeping beside verandah pillar!
+      if (progress >= 0.24 && progress < 0.36) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="ma_elderly" mood="day_muted" frame={globalFrame} facing="left" expression="sad" handheld={0.28} />
+            <PortraitCloseUp character="boro_bhabi" mood="day_muted" location="verandah" frame={globalFrame} facing="right" expression="stern" handheld={0.24} />
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.48 && progress < 0.6) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="runa" mood="day_muted" location="verandah" frame={globalFrame} facing="left" expression="stern" handheld={0.24} />
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.7) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="verandah" frame={globalFrame} facing="left" expression="weeping" tears={true} handheld={0.28} />
           </AbsoluteFill>
         );
       }
@@ -238,10 +272,24 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
           otsForeground: "rasel",
         });
       }
+      // NEW ANIMATED WRIST-GRAB INSERT: Runa snapping firmly onto Rasel's wrist as he reaches for fish!
+      if (progress >= 0.24 && progress < 0.64) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + ((progress - 0.24) / 0.4) * 0.1} focusX={960} focusY={540} frame={globalFrame} handheld={0.22}>
+                <WristGrabAndFishPlateInsert mode="wrist_grab" progress={(progress - 0.24) / 0.4} frame={globalFrame} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.07} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
       if (progress >= 0.65) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="ma_elderly" mood="winter_night" frame={globalFrame} facing="right" expression="sad" coldBreath={true} handheld={0.3} />
+            <PortraitCloseUp character="ma_elderly" mood="winter_night" location="dining" propHint="din_bars" frame={globalFrame} facing="right" expression="sad" coldBreath={true} handheld={0.3} />
           </AbsoluteFill>
         );
       }
@@ -272,10 +320,24 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
           coldBreath: true,
         });
       }
+      // NEW ANIMATED FISH-BONES & POT-RINSE BROTH POUR INSERT onto Ma's dented tin plate!
+      if (progress >= 0.18 && progress < 0.52) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + ((progress - 0.18) / 0.34) * 0.1} focusX={960} focusY={580} frame={globalFrame} handheld={0.2}>
+                <WristGrabAndFishPlateInsert mode="fish_bones" progress={(progress - 0.18) / 0.34} frame={globalFrame} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.07} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
       if (progress >= 0.68) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="rasel" mood="winter_night" frame={globalFrame} facing="right" expression="guilty" tears={true} coldBreath={true} handheld={0.3} />
+            <PortraitCloseUp character="rasel" mood="winter_night" location="verandah" frame={globalFrame} facing="right" expression="guilty" tears={true} coldBreath={true} handheld={0.3} />
           </AbsoluteFill>
         );
       }
@@ -340,6 +402,20 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
       if (isSpeakerActive(activeDlg, "nati")) {
         return renderPortraitSpeakerCut("nati", { mood: "day_muted", facing: "right", expression: "tender", otsForeground: "ma" });
       }
+      // NEW ANIMATED BATASHA FROM ANCHAL KNOT INSERT!
+      if (progress >= 0.15 && progress < 0.38) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.0 + ((progress - 0.15) / 0.23) * 0.1} focusX={960} focusY={540} frame={globalFrame} handheld={0.18}>
+                <BatashaAnchalInsert progress={(progress - 0.15) / 0.23} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
       const pullStart = getLineLocalFrame(shot, 71, 0.0, 0.42);
       const boyX = interpolate(localFrame, [0, pullStart, pullStart + 45], [1040, 1040, 740], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
       const runaX = interpolate(localFrame, [0, pullStart - 25, pullStart, pullStart + 45], [480, 790, 810, 620], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -373,10 +449,18 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S06_02": {
-      if (progress >= 0.56) {
+      // FIXED 3-CUT: Ma quietly sniffing her cotton sari anchal -> Animated tube-well scrubbing -> Tearful Ma CU!
+      if (progress < 0.26) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="ma_elderly" mood="day_muted" frame={globalFrame} facing="right" expression="sad" tears={true} handheld={0.3} />
+            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="courtyard" frame={globalFrame} facing="left" expression="sad" handheld={0.26} />
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.62) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="courtyard" frame={globalFrame} facing="right" expression="weeping" tears={true} handheld={0.3} />
           </AbsoluteFill>
         );
       }
@@ -397,11 +481,19 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S06_03": {
+      // FIXED: REMOVED FLOATING MID-AIR INHALER! Added grounded inhaler-in-hand CU cutaway!
       if (isSpeakerActive(activeDlg, "runa")) {
         return renderPortraitSpeakerCut("runa", { mood: "day_muted", facing: "left", expression: "angry", otsForeground: "rasel" });
       }
       if (isSpeakerActive(activeDlg, "kamal")) {
         return renderPortraitSpeakerCut("kamal", { mood: "day_muted", facing: "right", expression: "angry", otsForeground: "rasel" });
+      }
+      if (progress >= 0.4 && progress < 0.66) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="rasel" mood="day_muted" location="courtyard" frame={globalFrame} facing="left" expression="guilty" propHint="inhaler" handheld={0.26} />
+          </AbsoluteFill>
+        );
       }
       return (
         <AbsoluteFill>
@@ -412,7 +504,6 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                 <KamalRig x={520} y={820} scale={1.1} facing="right" expression="angry" />
                 <RaselRig x={960} y={835} scale={1.12} facing={localFrame < dur * 0.55 ? "right" : "left"} expression="guilty" />
                 <RunaRig x={1365} y={820} scale={1.1} facing="left" expression="angry" armPose="pointing" />
-                <AsthmaInhaler x={990} y={675} scale={0.65} mode="full" />
               </CourtyardTwoHouses>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -424,12 +515,31 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     case "S06_04": {
       const cutNight = getLineLocalFrame(shot, 80, 0.0, 0.5);
       const isNight = localFrame >= cutNight;
+      // Secret taka handoff CU before night asthma attack!
+      if (!isNight && progress >= 0.2 && progress < 0.44) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp
+              character="rasel"
+              mood="day_muted"
+              location="verandah"
+              frame={globalFrame}
+              facing="right"
+              expression="guilty"
+              otsForeground="ma"
+              propHint="paper"
+              handheld={0.28}
+            />
+          </AbsoluteFill>
+        );
+      }
       if (isNight && progress >= 0.72) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp
               character="ma_elderly"
               mood="winter_night"
+              location="verandah"
               frame={globalFrame}
               facing="left"
               expression="weary"
@@ -481,6 +591,21 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
       }
       if (isSpeakerActive(activeDlg, "ma")) {
         return renderPortraitSpeakerCut("ma_elderly", { mood: "day_muted", facing: "left", expression: "pleading", tears: true, propHint: "bundle" });
+      }
+      // Break 47.2s verandah hold with silent emotional reaction cutaways!
+      if (progress >= 0.3 && progress < 0.44) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="verandah" frame={globalFrame} facing="left" expression="sad" propHint="bundle" handheld={0.26} />
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.66 && progress < 0.8) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="rasel" mood="day_muted" location="verandah" frame={globalFrame} facing="right" expression="guilty" handheld={0.26} />
+          </AbsoluteFill>
+        );
       }
       return (
         <AbsoluteFill>

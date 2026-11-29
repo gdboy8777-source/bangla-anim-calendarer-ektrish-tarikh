@@ -532,6 +532,7 @@ export const DiningWindowSet: React.FC<{
  * AND rendered BEHIND the iron grille bars!
  */
 export const KamalDoorWindowSet: React.FC<{
+  mood?: MoodPreset;
   frame?: number;
   windowOpen?: boolean;
   shutterOpen?: boolean;
@@ -539,9 +540,10 @@ export const KamalDoorWindowSet: React.FC<{
   /** Character rendered strictly INSIDE the barred window opening (clipped + behind bars!) */
   windowCharacter?: React.ReactNode;
   children?: React.ReactNode;
-}> = ({ frame = 0, windowOpen = true, shutterOpen, shutterCloseProgress = 0, windowCharacter, children }) => {
+}> = ({ mood = "winter_dawn", frame = 0, windowOpen = true, shutterOpen, shutterCloseProgress = 0, windowCharacter, children }) => {
   const isOpen = shutterOpen !== undefined ? shutterOpen : windowOpen;
   const closeP = Math.max(0, Math.min(1, shutterCloseProgress));
+  const isNight = mood === "winter_night";
   return (
     <g>
       <defs>
@@ -628,8 +630,16 @@ export const KamalDoorWindowSet: React.FC<{
       {/* Courtyard foreground characters (Ma waiting outside Kamal's closed door) */}
       {children}
 
-      <AmbientLifeLayer frame={frame} mode="winter_night" />
-      <rect x={0} y={0} width={1920} height={1080} fill="#142334" fillOpacity="0.32" pointerEvents="none" />
+      <AmbientLifeLayer frame={frame} mode={isNight ? "winter_night" : "winter_dawn"} />
+      <rect
+        x={0}
+        y={0}
+        width={1920}
+        height={1080}
+        fill={isNight ? "#142334" : "#9AAEB8"}
+        fillOpacity={isNight ? 0.32 : 0.16}
+        pointerEvents="none"
+      />
     </g>
   );
 };
@@ -843,6 +853,7 @@ export const WallCalendarCloseUpSet: React.FC<{
 
 /**
  * 8. SIMPLE ROOM SET (`S03_03` Dhaka Student Mess & `S09_03` Rasel's Winter Bedroom)
+ * Upgraded per V4.2.0 Playbook 19: rich three-plane interior dressing, zero empty walls!
  */
 export const SimpleRoomSet: React.FC<{
   mode: "mess" | "bedroom";
@@ -852,19 +863,38 @@ export const SimpleRoomSet: React.FC<{
 }> = ({ mode, mood = "day_muted", frame = 0, children }) => {
   const p = SCENE_PALETTES[mood];
   const isMess = mode === "mess";
+  const fanRot = (frame * 12) % 360;
   return (
     <g>
       <rect x={0} y={0} width={1920} height={810} fill={isMess ? "#B8A994" : "#8F9AA3"} />
       <rect x={0} y={0} width={1920} height={810} fill="url(#plasterTex)" />
+      {/* Lower wall dado band + skirting for authentic Bangladeshi plaster room */}
+      <rect x={0} y={640} width={1920} height={170} fill={isMess ? "#A3937D" : "#7B8690"} opacity={0.45} />
       <rect x={0} y={810} width={1920} height={270} fill={isMess ? "#7A6D5E" : "#5F666C"} />
+      <rect x={0} y={810} width={1920} height={270} fill="url(#earthCourtyardTex)" opacity={0.28} />
+
+      {/* Overhead spinning ceiling fan */}
+      <g transform="translate(960, 82)">
+        <line x1={0} y1={-82} x2={0} y2={0} stroke="#2E3236" strokeWidth="5" />
+        <g transform={`scale(1, 0.24) rotate(${fanRot})`}>
+          <rect x={-210} y={-12} width={420} height={24} rx={8} fill="#DEDAD0" stroke="#34383C" strokeWidth="2.5" />
+          <rect x={-12} y={-210} width={24} height={420} rx={8} fill="#DEDAD0" stroke="#34383C" strokeWidth="2.5" />
+        </g>
+        <circle cx={0} cy={0} r={20} fill="#EAE6DC" stroke="#34383C" strokeWidth="2.5" />
+      </g>
 
       {/* Window right letting in warm afternoon light (mess) or cold winter dawn fog (bedroom) */}
       <g transform="translate(1320, 155)">
         <rect x={0} y={0} width={390} height={330} fill={isMess ? "#E8CCA0" : "#B8C7D2"} stroke="#282018" strokeWidth="5" />
+        {/* Swaying tree foliage silhouette visible outside window */}
+        <path d="M220 330 Q260 220 340 160 Q310 245 360 330 Z" fill={isMess ? "#4D6242" : "#5B6D72"} opacity={0.55} />
         {[98, 195, 292].map((bx) => (
           <line key={bx} x1={bx} y1={0} x2={bx} y2={330} stroke="#282018" strokeWidth="5" />
         ))}
         <line x1={0} y1={165} x2={390} y2={165} stroke="#282018" strokeWidth="5" />
+        {/* Tied side curtains */}
+        <path d="M-12 -10 L76 -10 L42 340 L-12 340 Z" fill={isMess ? "#7C6450" : "#546674"} opacity={0.78} />
+        <path d="M402 -10 L314 -10 L348 340 L402 340 Z" fill={isMess ? "#7C6450" : "#546674"} opacity={0.78} />
       </g>
       <polygon
         points="1320,155 1710,485 1120,1080 580,1080"
@@ -875,27 +905,72 @@ export const SimpleRoomSet: React.FC<{
 
       {isMess ? (
         <g>
-          {/* Wooden student study desk, stacked books & hanging wall shirt */}
-          <rect x={210} y={585} width={540} height={26} fill="#6B4D33" stroke="#24190F" strokeWidth="2.6" />
+          {/* Hanging student timetable & wall bookshelf above desk */}
+          <rect x={235} y={195} width={450} height={24} fill="#5A402A" stroke="#22170F" strokeWidth="2.4" />
+          {[250, 295, 336, 392, 434, 480, 528, 575].map((bx, i) => (
+            <rect
+              key={bx}
+              x={bx}
+              y={112 + (i % 3) * 14}
+              width={32 + (i % 2) * 8}
+              height={83 - (i % 3) * 14}
+              fill={["#3D5A76", "#8A463B", "#5A7350", "#7C6848", "#4D5566"][i % 5]}
+              stroke="#1E1915"
+              strokeWidth="1.8"
+            />
+          ))}
+          <rect x={805} y={185} width={165} height={210} rx={4} fill="#EFE7D2" stroke="#4D4334" strokeWidth="2.4" />
+          {[218, 250, 282, 314, 346].map((ly) => (
+            <line key={ly} x1={825} y1={ly} x2={948} y2={ly} stroke="#6E6250" strokeWidth="2.5" />
+          ))}
+
+          {/* Narrow mess iron cot with rolled mosquito net on right side */}
+          <g transform="translate(1150, 625)">
+            <rect x={0} y={0} width={660} height={185} rx={6} fill="#5E6870" stroke="#1E2428" strokeWidth="3" />
+            <rect x={16} y={-24} width={628} height={95} rx={10} fill="#B89B7A" stroke="#362A1E" strokeWidth="2.4" />
+            <rect x={495} y={-50} width={135} height={46} rx={16} fill="#E6E2D8" stroke="#3E3B35" strokeWidth="2.2" />
+            <path d="M12 -24 Q190 -90 365 -24" fill="#E8ECEF" fillOpacity="0.65" stroke="#8C969E" strokeWidth="2" />
+          </g>
+
+          {/* Wooden student study desk, glowing brass table lamp, open textbook & chair */}
+          <rect x={210} y={585} width={580} height={26} fill="#6B4D33" stroke="#24190F" strokeWidth="2.6" />
           <rect x={240} y={611} width={22} height={225} fill="#523A25" />
-          <rect x={700} y={611} width={22} height={225} fill="#523A25" />
-          {/* Stacked college textbooks & kerosene/desk lamp */}
-          <rect x={280} y={548} width={145} height={18} fill="#3F5C78" stroke="#18232E" strokeWidth="1.8" />
-          <rect x={290} y={530} width={130} height={18} fill="#8C483B" stroke="#261411" strokeWidth="1.8" />
-          <rect x={296} y={514} width={118} height={16} fill="#5C7352" stroke="#1A2416" strokeWidth="1.8" />
-          <rect x={540} y={518} width={120} height={68} rx={4} fill="#E6DEC8" stroke="#363026" strokeWidth="2" />
+          <rect x={740} y={611} width={22} height={225} fill="#523A25" />
+          {/* Warm desk lamp glowing on open notebook */}
+          <circle cx={340} cy={520} r={165} fill="#FFD27A" fillOpacity="0.26" filter="url(#lampGlowBlur)" />
+          <path d="M292 585 L314 585 L306 512 L348 485" stroke="#2D2620" strokeWidth="5" fill="none" />
+          <polygon points="328,486 376,472 388,504 334,510" fill="#B88E46" stroke="#2D2212" strokeWidth="2.4" />
+          {/* Stacked college textbooks & open notebook */}
+          <rect x={605} y={548} width={145} height={18} fill="#3F5C78" stroke="#18232E" strokeWidth="1.8" />
+          <rect x={615} y={530} width={130} height={18} fill="#8C483B" stroke="#261411" strokeWidth="1.8" />
+          <rect x={621} y={514} width={118} height={16} fill="#5C7352" stroke="#1A2416" strokeWidth="1.8" />
+          <path d="M395 582 L475 568 L560 582 L555 552 L475 544 L400 552 Z" fill="#F2ECE0" stroke="#363026" strokeWidth="2.2" />
         </g>
       ) : (
         <g>
+          {/* Wall clock showing 8:00 AM + framed family wall mirror */}
+          <g transform="translate(880, 225)">
+            <circle cx={0} cy={0} r={52} fill="#EFECE4" stroke="#342A22" strokeWidth="5" />
+            <line x1={0} y1={0} x2={-26} y2={14} stroke="#1E1C1A" strokeWidth="4" strokeLinecap="round" />
+            <line x1={0} y1={0} x2={0} y2={-34} stroke="#1E1C1A" strokeWidth="3" strokeLinecap="round" />
+          </g>
+          {/* Steel almirah wardrobe on far-left */}
+          <g transform="translate(70, 235)">
+            <rect x={0} y={0} width={220} height={595} fill="#52646E" stroke="#1D262B" strokeWidth="3.5" />
+            <line x1={110} y1={0} x2={110} y2={595} stroke="#1D262B" strokeWidth="3" />
+            <rect x={92} y={260} width={10} height={58} rx={3} fill="#C6C2B8" />
+            <rect x={118} y={260} width={10} height={58} rx={3} fill="#C6C2B8" />
+          </g>
           {/* Rasel's wooden khat bed & folded warm winter blanket (কম্বল) */}
-          <rect x={170} y={625} width={780} height={195} rx={8} fill="#5A402B" stroke="#1E140D" strokeWidth="3" />
-          <rect x={195} y={592} width={730} height={125} rx={12} fill="#6E4E56" stroke="#26191D" strokeWidth="2.4" />
-          <rect x={210} y={562} width={165} height={58} rx={18} fill="#D8D4CC" stroke="#3A3C40" strokeWidth="2.2" />
-          {/* Wooden wall alna clothes rack */}
-          <rect x={1060} y={420} width={18} height={410} fill="#4D3725" />
-          <rect x={1230} y={420} width={18} height={410} fill="#4D3725" />
-          <line x1={1060} y1={480} x2={1248} y2={480} stroke="#4D3725" strokeWidth="10" />
-          <rect x={1095} y={480} width={110} height={165} rx={4} fill="#53687A" stroke="#1B252E" strokeWidth="2" />
+          <rect x={325} y={625} width={715} height={195} rx={8} fill="#5A402B" stroke="#1E140D" strokeWidth="3" />
+          <rect x={350} y={592} width={665} height={125} rx={12} fill="#6E4E56" stroke="#26191D" strokeWidth="2.4" />
+          <rect x={365} y={562} width={165} height={58} rx={18} fill="#D8D4CC" stroke="#3A3C40" strokeWidth="2.2" />
+          {/* Wooden wall alna clothes rack + hanging office shoulder bag */}
+          <rect x={1085} y={420} width={18} height={410} fill="#4D3725" />
+          <rect x={1255} y={420} width={18} height={410} fill="#4D3725" />
+          <line x1={1085} y1={480} x2={1273} y2={480} stroke="#4D3725" strokeWidth="10" />
+          <rect x={1120} y={480} width={110} height={165} rx={4} fill="#53687A" stroke="#1B252E" strokeWidth="2" />
+          <rect x={1225} y={525} width={64} height={74} rx={8} fill="#3E3228" stroke="#18120E" strokeWidth="2.4" />
         </g>
       )}
 
