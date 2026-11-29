@@ -1,0 +1,102 @@
+name: Prepare
+
+run-name: ${{ inputs.job_id || 'prepare-push' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: 'Job identifier'
+        required: true
+        type: string
+      job:
+        description: 'JSON job specification (no story text, no token)'
+        required: true
+        type: string
+  push:
+    paths:
+      - 'jobs/prepare/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prepare-${{ inputs.job_id || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Runner capacity
+        run: |
+          echo "CPU_CORES=$(nproc)"
+          free -g
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache pip, torch hub, and Rhubarb
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/torch
+            /tmp/rhubarb
+          key: prepare-deps-v1-${{ runner.os }}
+
+      - name: Install system and Python alignment dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg jq unzip gcc libsndfile1
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchaudio==2.6.0
+          python3 -m pip install --quiet soundfile numpy pillow uroman
+
+      - name: Resolve job parameters and download private inputs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_JSON: ${{ inputs.job }}
+        run: |
+          mkdir -p /tmp/private_work
+          INPUTS_REL_ID=$(echo "${JOB_JSON:-{}}" | jq -r '.inputs_release_id // empty')
+          if [ -z "$INPUTS_REL_ID" ]; then
+            INPUTS_REL_ID=$(bash tools/gh_release.sh find_release_id inputs)
+          fi
+          echo "INPUTS_REL_ID=${INPUTS_REL_ID}" >> "$GITHUB_ENV"
+          bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" audio_main.wav /tmp/private_work/audio_main.wav
+          bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" script_source.md /tmp/private_work/script_source.md
+
+      - name: Run ffprobe audio report
+        run: |
+          python3 tools/ffprobe_report.py /tmp/private_work/audio_main.wav /tmp/private_work/input_report.json 24
+
+      - name: Clean script (working copy, zero log leakage)
+        run: |
+          python3 tools/clean_script.py /tmp/private_work/script_source.md /tmp/private_work/script_clean.txt /tmp/private_work/script_lines.json
+
+      - name: Forced alignment (MMS_FA + uroman + banded CTC)
+        run: |
+          python3 tools/align.py /tmp/private_work/audio_main.wav /tmp/private_work/script_lines.json /tmp/private_work/timing.json 24
+
+      - name: Generate phonetic lip-sync cues (Rhubarb, 4-CPU parallel)
+        run: |
+          bash tools/lipsync.sh /tmp/private_work/audio_main.wav /tmp/private_work/lipsync.json 24
+
+      - name: Upload prepared private artifacts to inputs draft release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash tools/gh_release.sh upload_asset "$INPUTS_REL_ID" /tmp/private_work/input_report.json input_report.json application/json
+          bash tools/gh_release.sh upload_asset "$INPUTS_REL_ID" /tmp/private_work/script_clean.txt script_clean.txt text/plain
+          bash tools/gh_release.sh upload_asset "$INPUTS_REL_ID" /tmp/private_work/script_lines.json script_lines.json application/json
+          bash tools/gh_release.sh upload_asset "$INPUTS_REL_ID" /tmp/private_work/timing.json timing.json application/json
+          bash tools/gh_release.sh upload_asset "$INPUTS_REL_ID" /tmp/private_work/lipsync.json lipsync.json application/json
+          rm -rf /tmp/private_work

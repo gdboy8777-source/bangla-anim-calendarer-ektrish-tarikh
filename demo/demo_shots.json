@@ -1,0 +1,47 @@
+{
+  "schema": "bangla-anim.shots.v1",
+  "fps": 24,
+  "durationFrames": 144,
+  "isDemo": true,
+  "shots": [
+    {
+      "shot_id": "DEMO-01",
+      "scene_id": "DEMO-S1",
+      "location_id": "demo_courtyard",
+      "time_of_day": "winter_dawn",
+      "startFrame": 0,
+      "endFrame": 48,
+      "framing": "wide",
+      "camera_move": "slow_push_in",
+      "characters": ["demo_figure_a"],
+      "action": "Public demo establishing shot for pipeline check",
+      "demoLabel": "ডেমো শট ০১ — ভোরের উঠান"
+    },
+    {
+      "shot_id": "DEMO-02",
+      "scene_id": "DEMO-S1",
+      "location_id": "demo_verandah",
+      "time_of_day": "morning_soft",
+      "startFrame": 48,
+      "endFrame": 96,
+      "framing": "medium",
+      "camera_move": "locked",
+      "characters": ["demo_figure_a", "demo_figure_b"],
+      "action": "Public demo dialogue framing and Bengali shaping check",
+      "demoLabel": "ডেমো শট ০২ — যুক্তাক্ষর ও ফন্ট পরীক্ষা (ক্যালেন্ডার)"
+    },
+    {
+      "shot_id": "DEMO-03",
+      "scene_id": "DEMO-S2",
+      "location_id": "demo_interior",
+      "time_of_day": "dusk_warm",
+      "startFrame": 96,
+      "endFrame": 144,
+      "framing": "close_up",
+      "camera_move": "subtle_drift",
+      "characters": ["demo_figure_a"],
+      "action": "Public demo lighting and texture check",
+      "demoLabel": "ডেমো শট ০৩ — আলো, ছায়া ও টেক্সচার"
+    }
+  ]
+}

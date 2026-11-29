@@ -1,0 +1,8 @@
+{
+  "schema": "bangla-anim.timing.v1",
+  "fps": 24,
+  "audioDurationSeconds": 6.0,
+  "totalFrames": 144,
+  "isDemo": true,
+  "utterances": []
+}

@@ -1,0 +1,229 @@
+name: Render
+
+run-name: ${{ inputs.job_id || 'render-push' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: 'Job identifier'
+        required: true
+        type: string
+      job:
+        description: 'JSON job specification (no story text, no token)'
+        required: true
+        type: string
+  push:
+    paths:
+      - 'jobs/render/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-${{ inputs.job_id || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      inputs_release_id: ${{ steps.plan.outputs.inputs_release_id }}
+      work_release_id: ${{ steps.plan.outputs.work_release_id }}
+      output_release_id: ${{ steps.plan.outputs.output_release_id }}
+      quality: ${{ steps.plan.outputs.quality }}
+      range_spec: ${{ steps.plan.outputs.range_spec }}
+    steps:
+      - name: Runner capacity
+        run: |
+          echo "CPU_CORES=$(nproc)"
+          free -g
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Plan chunks
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_JSON: ${{ inputs.job }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          mkdir -p /tmp/plan
+          INPUTS_REL_ID=$(echo "${JOB_JSON:-{}}" | jq -r '.inputs_release_id // empty')
+          [ -n "$INPUTS_REL_ID" ] || INPUTS_REL_ID=$(bash tools/gh_release.sh find_release_id inputs)
+          WORK_REL_ID=$(bash tools/gh_release.sh ensure_draft_release "work-${JOB_ID}")
+          OUT_REL_ID=$(echo "${JOB_JSON:-{}}" | jq -r '.output_release_id // empty')
+          [ -n "$OUT_REL_ID" ] || OUT_REL_ID=$(bash tools/gh_release.sh ensure_draft_release "film-${JOB_ID}")
+
+          RANGE_SPEC=$(echo "${JOB_JSON:-{}}" | jq -r '.range // "pilot"')
+          QUALITY=$(echo "${JOB_JSON:-{}}" | jq -r '.quality // "final"')
+          MAX_CHUNKS=$(echo "${JOB_JSON:-{}}" | jq -r '.max_chunks // 8')
+
+          bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" shots.json /tmp/plan/shots.json
+          bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" timing.json /tmp/plan/timing.json
+          node tools/timeline.mjs /tmp/plan/shots.json /tmp/plan/timing.json /tmp/plan/timeline.json
+          node tools/plan_chunks.mjs /tmp/plan/timeline.json "$RANGE_SPEC" "$MAX_CHUNKS" /tmp/plan/chunk_plan.json
+
+          bash tools/gh_release.sh upload_asset "$WORK_REL_ID" /tmp/plan/timeline.json timeline.json application/json
+          bash tools/gh_release.sh upload_asset "$WORK_REL_ID" /tmp/plan/chunk_plan.json chunk_plan.json application/json
+
+          MATRIX=$(jq -c '{include: [.chunks[] | {chunk_id: .chunk_id, startFrame: .startFrame, endFrame: .endFrame, cliEndFrameInclusive: .cliEndFrameInclusive, frameCount: .frameCount}]}' /tmp/plan/chunk_plan.json)
+          echo "matrix=${MATRIX}" >> "$GITHUB_OUTPUT"
+          echo "inputs_release_id=${INPUTS_REL_ID}" >> "$GITHUB_OUTPUT"
+          echo "work_release_id=${WORK_REL_ID}" >> "$GITHUB_OUTPUT"
+          echo "output_release_id=${OUT_REL_ID}" >> "$GITHUB_OUTPUT"
+          echo "quality=${QUALITY}" >> "$GITHUB_OUTPUT"
+          echo "range_spec=${RANGE_SPEC}" >> "$GITHUB_OUTPUT"
+          rm -rf /tmp/plan
+
+  chunk:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Runner capacity
+        run: |
+          echo "CPU_CORES=$(nproc)"
+          free -g
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.remotion
+          key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npx remotion browser ensure
+
+      - name: Download timeline and render chunk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUTS_REL_ID: ${{ needs.plan.outputs.inputs_release_id }}
+          WORK_REL_ID: ${{ needs.plan.outputs.work_release_id }}
+          QUALITY: ${{ needs.plan.outputs.quality }}
+          CHUNK_ID: ${{ matrix.chunk_id }}
+          START_F: ${{ matrix.startFrame }}
+          CLI_END_F: ${{ matrix.cliEndFrameInclusive }}
+          EXPECTED_FRAMES: ${{ matrix.frameCount }}
+        run: |
+          mkdir -p public/private out
+          bash tools/gh_release.sh download_asset "$WORK_REL_ID" timeline.json public/private/timeline.json
+          bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" lipsync.json public/private/lipsync.json 2>/dev/null || true
+
+          SCALE="1"
+          CRF="17"
+          if [ "$QUALITY" = "draft" ]; then
+            SCALE="0.5"
+            CRF="23"
+          fi
+
+          PADDED=$(printf "%03d" "$CHUNK_ID")
+          OUT_MP4="out/chunk_${PADDED}.mp4"
+          npx remotion render src/index.ts Film "$OUT_MP4" \
+            --frames="${START_F}-${CLI_END_F}" \
+            --scale="$SCALE" \
+            --codec=h264 \
+            --crf="$CRF" \
+            --pixel-format=yuv420p \
+            --color-space=bt709 \
+            --muted \
+            --props='{"dataSource":"private"}' \
+            --log=error
+
+          ACTUAL_FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "$OUT_MP4")
+          echo "chunk=${CHUNK_ID} expected=${EXPECTED_FRAMES} actual=${ACTUAL_FRAMES}"
+          if [ "$ACTUAL_FRAMES" != "$EXPECTED_FRAMES" ]; then
+            echo "Frame count mismatch in chunk ${CHUNK_ID}" >&2
+            exit 1
+          fi
+
+          bash tools/gh_release.sh upload_asset "$WORK_REL_ID" "$OUT_MP4" "chunk_${PADDED}.mp4" video/mp4
+          rm -rf public/private out
+
+  assemble:
+    needs: [plan, chunk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Runner capacity
+        run: |
+          echo "CPU_CORES=$(nproc)"
+          free -g
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Assemble chunks and mux master audio
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUTS_REL_ID: ${{ needs.plan.outputs.inputs_release_id }}
+          WORK_REL_ID: ${{ needs.plan.outputs.work_release_id }}
+          OUT_REL_ID: ${{ needs.plan.outputs.output_release_id }}
+          RANGE_SPEC: ${{ needs.plan.outputs.range_spec }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg jq
+          mkdir -p /tmp/asm
+          bash tools/gh_release.sh download_asset "$WORK_REL_ID" chunk_plan.json /tmp/asm/chunk_plan.json
+          bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" audio_main.wav /tmp/asm/audio_main.wav
+
+          CHUNK_COUNT=$(jq -r '.chunkCount' /tmp/asm/chunk_plan.json)
+          START_F=$(jq -r '.rangeStartFrame' /tmp/asm/chunk_plan.json)
+          END_F=$(jq -r '.rangeEndFrame' /tmp/asm/chunk_plan.json)
+          FPS=$(jq -r '.fps' /tmp/asm/chunk_plan.json)
+
+          : > /tmp/asm/concat.txt
+          for i in $(seq 0 $((CHUNK_COUNT - 1))); do
+            PADDED=$(printf "%03d" "$i")
+            bash tools/gh_release.sh download_asset "$WORK_REL_ID" "chunk_${PADDED}.mp4" "/tmp/asm/chunk_${PADDED}.mp4"
+            echo "file '/tmp/asm/chunk_${PADDED}.mp4'" >> /tmp/asm/concat.txt
+          done
+
+          ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i /tmp/asm/concat.txt -c copy /tmp/asm/video_only.mp4
+
+          OUT_NAME="film_${JOB_ID}.mp4"
+          if [ "$RANGE_SPEC" = "all" ]; then
+            # Preserve immutable master audio end-to-end; never use -shortest
+            ffmpeg -y -hide_banner -loglevel error \
+              -i /tmp/asm/video_only.mp4 -i /tmp/asm/audio_main.wav \
+              -map 0:v:0 -map 1:a:0 \
+              -c:v copy -c:a aac -b:a 192k \
+              -movflags +faststart \
+              "/tmp/asm/${OUT_NAME}"
+          else
+            START_SEC=$(python3 -c "print(f'{${START_F}/${FPS}:.6f}')")
+            DUR_SEC=$(python3 -c "print(f'{(${END_F}-${START_F})/${FPS}:.6f}')")
+            ffmpeg -y -hide_banner -loglevel error \
+              -i /tmp/asm/video_only.mp4 \
+              -ss "$START_SEC" -t "$DUR_SEC" -i /tmp/asm/audio_main.wav \
+              -map 0:v:0 -map 1:a:0 \
+              -c:v copy -c:a aac -b:a 192k \
+              -movflags +faststart \
+              "/tmp/asm/${OUT_NAME}"
+          fi
+
+          ffprobe -v error -print_format json -show_format -show_streams "/tmp/asm/${OUT_NAME}" > /tmp/asm/report.json
+          bash tools/gh_release.sh upload_asset "$OUT_REL_ID" "/tmp/asm/${OUT_NAME}" "${OUT_NAME}" video/mp4
+          bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/report.json report.json application/json
+          rm -rf /tmp/asm

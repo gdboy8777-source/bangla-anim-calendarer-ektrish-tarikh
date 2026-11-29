@@ -1,0 +1,73 @@
+name: Check
+
+on:
+  push:
+    paths-ignore:
+      - 'jobs/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Runner capacity
+        run: |
+          echo "CPU_CORES=$(nproc)"
+          free -g
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Cache Remotion browser
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.remotion
+          key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ensure Remotion headless browser
+        run: npx remotion browser ensure
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: List compositions
+        run: npx remotion compositions src/index.ts
+
+      - name: Render 3 demo draft stills (0.25 scale)
+        run: |
+          mkdir -p out/check_stills
+          npx remotion still src/index.ts Film out/check_stills/still_01_f12.png --frame=12 --scale=0.25 --log=error
+          npx remotion still src/index.ts Film out/check_stills/still_02_f60.png --frame=60 --scale=0.25 --log=error
+          npx remotion still src/index.ts Film out/check_stills/still_03_f108.png --frame=108 --scale=0.25 --log=error
+
+      - name: Build contact sheet
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/contact_sheet.py out/check_stills out/check_contact_sheet.jpg 3 480
+
+      - name: Upload check contact sheet to draft release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REL_ID=$(bash tools/gh_release.sh ensure_draft_release check)
+          bash tools/gh_release.sh upload_asset "$REL_ID" out/check_contact_sheet.jpg check_contact_sheet.jpg image/jpeg
+          bash tools/gh_release.sh upload_asset "$REL_ID" out/check_stills/still_01_f12.png still_01_f12.png image/png
+          bash tools/gh_release.sh upload_asset "$REL_ID" out/check_stills/still_02_f60.png still_02_f60.png image/png
+          bash tools/gh_release.sh upload_asset "$REL_ID" out/check_stills/still_03_f108.png still_03_f108.png image/png
