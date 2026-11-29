@@ -6,7 +6,7 @@ import { Film } from "./compositions/Film";
 import { LookApproval } from "./compositions/LookApproval";
 import { ModelSheet } from "./compositions/ModelSheet";
 import { ScenePreview } from "./compositions/ScenePreview";
-import { FilmProps, ScenePreviewProps, TimelineData } from "./timeline/types";
+import { FilmProps, LipsyncData, ScenePreviewProps, TimelineData } from "./timeline/types";
 
 async function loadTimeline(dataSource: "demo" | "private"): Promise<TimelineData> {
   if (dataSource === "private") {
@@ -18,8 +18,25 @@ async function loadTimeline(dataSource: "demo" | "private"): Promise<TimelineDat
   return demoTimeline as unknown as TimelineData;
 }
 
+async function loadLipsync(dataSource: "demo" | "private"): Promise<LipsyncData | undefined> {
+  if (dataSource === "private") {
+    try {
+      const res = await fetch(staticFile("private/lipsync.json"));
+      if (res.ok) {
+        return (await res.json()) as LipsyncData;
+      }
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
 const calculateFilmMetadata: CalculateMetadataFunction<FilmProps> = async ({ props }) => {
-  const timeline = await loadTimeline(props.dataSource);
+  const [timeline, lipsync] = await Promise.all([
+    loadTimeline(props.dataSource),
+    loadLipsync(props.dataSource),
+  ]);
   return {
     durationInFrames: Math.max(1, timeline.durationFrames),
     fps: timeline.fps || projectConfig.fps,
@@ -28,12 +45,16 @@ const calculateFilmMetadata: CalculateMetadataFunction<FilmProps> = async ({ pro
     props: {
       ...props,
       timeline,
+      lipsync,
     },
   };
 };
 
 const calculateSceneMetadata: CalculateMetadataFunction<ScenePreviewProps> = async ({ props }) => {
-  const timeline = await loadTimeline(props.dataSource);
+  const [timeline, lipsync] = await Promise.all([
+    loadTimeline(props.dataSource),
+    loadLipsync(props.dataSource),
+  ]);
   const shot = timeline.shots.find((s) => s.shot_id === props.shotId) ?? timeline.shots[0];
   const durationInFrames = Math.max(1, shot.endFrame - shot.startFrame);
   return {
@@ -44,6 +65,7 @@ const calculateSceneMetadata: CalculateMetadataFunction<ScenePreviewProps> = asy
     props: {
       ...props,
       timeline,
+      lipsync,
     },
   };
 };

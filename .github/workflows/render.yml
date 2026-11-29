@@ -113,6 +113,7 @@ jobs:
         run: |
           npm ci
           npx remotion browser ensure
+          command -v ffprobe >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
 
       - name: Download timeline and render chunk
         env:
@@ -138,8 +139,10 @@ jobs:
 
           PADDED=$(printf "%03d" "$CHUNK_ID")
           OUT_MP4="out/chunk_${PADDED}.mp4"
+          T0=$(date +%s%3N)
           npx remotion render src/index.ts Film "$OUT_MP4" \
             --frames="${START_F}-${CLI_END_F}" \
+            --concurrency=4 \
             --scale="$SCALE" \
             --codec=h264 \
             --crf="$CRF" \
@@ -148,9 +151,11 @@ jobs:
             --muted \
             --props='{"dataSource":"private"}' \
             --log=error
+          T1=$(date +%s%3N)
+          ELAPSED_MS=$((T1 - T0))
 
           ACTUAL_FRAMES=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=noprint_wrappers=1:nokey=1 "$OUT_MP4")
-          echo "chunk=${CHUNK_ID} expected=${EXPECTED_FRAMES} actual=${ACTUAL_FRAMES}"
+          echo "chunk=${CHUNK_ID} expected=${EXPECTED_FRAMES} actual=${ACTUAL_FRAMES} elapsed_ms=${ELAPSED_MS}"
           if [ "$ACTUAL_FRAMES" != "$EXPECTED_FRAMES" ]; then
             echo "Frame count mismatch in chunk ${CHUNK_ID}" >&2
             exit 1
@@ -184,7 +189,9 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg jq
-          mkdir -p /tmp/asm
+          python3 -m pip install --quiet pillow
+          mkdir -p /tmp/asm /tmp/asm/qa_stills
+          bash tools/gh_release.sh download_asset "$WORK_REL_ID" timeline.json /tmp/asm/timeline.json
           bash tools/gh_release.sh download_asset "$WORK_REL_ID" chunk_plan.json /tmp/asm/chunk_plan.json
           bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" audio_main.wav /tmp/asm/audio_main.wav
 
@@ -202,12 +209,18 @@ jobs:
 
           ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i /tmp/asm/concat.txt -c copy /tmp/asm/video_only.mp4
 
+          # Generate deterministic subtle low-level SFX bed & sound_cues.json
+          python3 tools/build_sfx.py /tmp/asm/timeline.json "$START_F" "$END_F" /tmp/asm/sfx_bed.wav /tmp/asm/sound_cues.json
+
           OUT_NAME="film_${JOB_ID}.mp4"
           if [ "$RANGE_SPEC" = "all" ]; then
-            # Preserve immutable master audio end-to-end; never use -shortest
+            # Preserve immutable master narration untouched; mix subtle SFX underneath (normalize=0)
             ffmpeg -y -hide_banner -loglevel error \
-              -i /tmp/asm/video_only.mp4 -i /tmp/asm/audio_main.wav \
-              -map 0:v:0 -map 1:a:0 \
+              -i /tmp/asm/video_only.mp4 \
+              -i /tmp/asm/audio_main.wav \
+              -i /tmp/asm/sfx_bed.wav \
+              -filter_complex "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]" \
+              -map 0:v:0 -map "[aout]" \
               -c:v copy -c:a aac -b:a 192k \
               -movflags +faststart \
               "/tmp/asm/${OUT_NAME}"
@@ -217,13 +230,25 @@ jobs:
             ffmpeg -y -hide_banner -loglevel error \
               -i /tmp/asm/video_only.mp4 \
               -ss "$START_SEC" -t "$DUR_SEC" -i /tmp/asm/audio_main.wav \
-              -map 0:v:0 -map 1:a:0 \
+              -i /tmp/asm/sfx_bed.wav \
+              -filter_complex "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]" \
+              -map 0:v:0 -map "[aout]" \
               -c:v copy -c:a aac -b:a 192k \
               -movflags +faststart \
               "/tmp/asm/${OUT_NAME}"
           fi
 
+          # Extract 6 representative QA frames across the rendered MP4 for visual inspection
+          VID_DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "/tmp/asm/${OUT_NAME}")
+          for idx in 1 2 3 4 5 6; do
+            TS=$(python3 -c "print(f'{float(${VID_DUR}) * (${idx} - 0.5) / 6.0:.3f}')")
+            ffmpeg -y -hide_banner -loglevel error -ss "$TS" -i "/tmp/asm/${OUT_NAME}" -frames:v 1 "/tmp/asm/qa_stills/qa_0${idx}.png"
+          done
+          python3 tools/contact_sheet.py /tmp/asm/qa_stills /tmp/asm/qa_contact_sheet.jpg 3 640
+
           ffprobe -v error -print_format json -show_format -show_streams "/tmp/asm/${OUT_NAME}" > /tmp/asm/report.json
           bash tools/gh_release.sh upload_asset "$OUT_REL_ID" "/tmp/asm/${OUT_NAME}" "${OUT_NAME}" video/mp4
           bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/report.json report.json application/json
+          bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/sound_cues.json sound_cues.json application/json
+          bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/qa_contact_sheet.jpg qa_contact_sheet.jpg image/jpeg
           rm -rf /tmp/asm

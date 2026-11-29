@@ -6,8 +6,9 @@ import { ScenePreviewProps, TimelineData } from "../timeline/types";
 import { Shot } from "./Shot";
 
 export const ScenePreview: React.FC<ScenePreviewProps> = ({
-  shotId,
   timeline,
+  lipsync,
+  shotId,
   dialogueBubblesEnabled,
 }) => {
   const data: TimelineData = timeline ?? (demoTimeline as unknown as TimelineData);
@@ -17,7 +18,7 @@ export const ScenePreview: React.FC<ScenePreviewProps> = ({
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#0E1012" }}>
-      <Shot shot={shot} dialogueBubblesEnabled={bubblesOn} />
+      <Shot shot={shot} lipsync={lipsync} dialogueBubblesEnabled={bubblesOn} />
     </AbsoluteFill>
   );
 };

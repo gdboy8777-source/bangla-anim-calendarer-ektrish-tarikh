@@ -2,6 +2,9 @@
 /**
  * Build validated timeline.json from shots.json + timing.json.
  * Derives every boundary once from absolute source timestamps using half-open [startFrame, endFrame).
+ * Also builds exact word-timed on-screen dialogue spans (stripping narrator intro clauses before em-dash
+ * and splitting long quotes into readable 1-2 line beats at punctuation boundaries).
+ * Zero private story text is ever logged to stdout/stderr.
  */
 import fs from "node:fs";
 
@@ -36,6 +39,95 @@ function resolveAnchorSeconds(anchor, isEnd) {
   return null;
 }
 
+const REPORTING_VERBS = [
+  "কইতো",
+  "কইলো",
+  "কইলাম",
+  "কইতাম",
+  "জিগাইতো",
+  "ডাকলো",
+  "ডাকতো",
+  "উঠলো",
+  "গেলো",
+  "করতো",
+  "বললো",
+  "বলতো",
+  "বলে",
+];
+
+function extractDialogueBeats(utt, speaker, shotStartFrame, shotEndFrame) {
+  const words = utt.words || [];
+  let startWordIdx = 0;
+
+  const getW = (w) => String(w?.text ?? w?.word ?? "");
+
+  // Detect narrator reporting intro clause before first em-dash (" — ")
+  const dashIdx = words.findIndex((w) => {
+    const t = getW(w);
+    return t === "—" || t === "-" || t === "–";
+  });
+  if (dashIdx > 0 && dashIdx < words.length - 1) {
+    const prevWord = getW(words[dashIdx - 1]).replace(/[।,?!:;]/g, "");
+    const introRatio = dashIdx / words.length;
+    if (
+      REPORTING_VERBS.some((v) => prevWord.endsWith(v)) ||
+      (introRatio < 0.58 && dashIdx >= 2 && dashIdx <= 14)
+    ) {
+      startWordIdx = dashIdx + 1;
+    }
+  }
+
+  const spokenWords = words.slice(startWordIdx);
+  if (spokenWords.length === 0) {
+    return [
+      {
+        utterance_id: utt.utterance_id,
+        speaker,
+        text: utt.text,
+        startFrame: Math.max(shotStartFrame, Math.round(utt.start * fps)),
+        endFrame: Math.min(shotEndFrame, Math.max(Math.round(utt.start * fps) + 12, Math.round(utt.end * fps))),
+        onScreen: true,
+      },
+    ];
+  }
+
+  // Split into readable 1-2 line beats (~80-100 chars max per bubble) at natural punctuation
+  const beats = [];
+  let cur = [];
+  let curLen = 0;
+  for (let i = 0; i < spokenWords.length; i++) {
+    const w = spokenWords[i];
+    const wt = getW(w);
+    cur.push(w);
+    curLen += wt.length + 1;
+    const endsSentence = /[।?!]$/.test(wt);
+    const isLast = i === spokenWords.length - 1;
+    const remainingWords = spokenWords.length - 1 - i;
+
+    if (isLast || (endsSentence && curLen >= 42 && remainingWords >= 3) || curLen >= 92) {
+      const text = cur.map((x) => getW(x)).join(" ").trim();
+      const sF = Math.max(shotStartFrame, Math.round(cur[0].start * fps));
+      const eF = Math.min(
+        shotEndFrame,
+        Math.max(sF + 18, Math.round(cur[cur.length - 1].end * fps))
+      );
+      if (text && eF > sF) {
+        beats.push({
+          utterance_id: `${utt.utterance_id}_b${beats.length}`,
+          speaker,
+          text,
+          startFrame: sF,
+          endFrame: eF,
+          onScreen: true,
+        });
+      }
+      cur = [];
+      curLen = 0;
+    }
+  }
+  return beats;
+}
+
 const rawShots = shotsDoc.shots || [];
 const resolved = [];
 
@@ -51,15 +143,15 @@ for (let i = 0; i < rawShots.length; i++) {
     i === 0
       ? 0
       : startSec !== null
-      ? Math.round(startSec * fps)
-      : resolved[i - 1].endFrame;
+        ? Math.round(startSec * fps)
+        : resolved[i - 1].endFrame;
 
   const endFrame =
     i === rawShots.length - 1
       ? totalFrames
       : endSec !== null
-      ? Math.round(endSec * fps)
-      : startFrame + Math.max(24, Math.round((s.fallbackDurationSec || 4) * fps));
+        ? Math.round(endSec * fps)
+        : startFrame + Math.max(24, Math.round((s.fallbackDurationSec || 4) * fps));
 
   resolved.push({
     ...s,
@@ -77,6 +169,27 @@ for (let i = 1; i < resolved.length; i++) {
 if (resolved.length > 0) {
   resolved[0].startFrame = 0;
   resolved[resolved.length - 1].endFrame = totalFrames;
+}
+
+// Populate exact timed on-screen dialogue spans per shot
+let totalDialogueSpans = 0;
+for (const s of resolved) {
+  const spans = [];
+  for (const ds of s.dialogue_speakers || []) {
+    const u = uttByLine.get(ds.line_no);
+    if (!u) continue;
+    const beats = extractDialogueBeats(u, ds.speaker, s.startFrame, s.endFrame);
+    spans.push(...beats);
+  }
+  spans.sort((a, b) => a.startFrame - b.startFrame);
+  // Prevent any accidental 1-frame overlap between consecutive beats
+  for (let k = 1; k < spans.length; k++) {
+    if (spans[k].startFrame < spans[k - 1].endFrame) {
+      spans[k - 1].endFrame = Math.max(spans[k - 1].startFrame + 6, spans[k].startFrame);
+    }
+  }
+  s.dialogue = spans;
+  totalDialogueSpans += spans.length;
 }
 
 // Validate
@@ -100,4 +213,4 @@ const timeline = {
 };
 
 fs.writeFileSync(outPath, JSON.stringify(timeline, null, 2));
-console.log(`timeline: shots=${resolved.length} fps=${fps} durationFrames=${totalFrames}`);
+console.log(`timeline: shots=${resolved.length} fps=${fps} durationFrames=${totalFrames} dialogueSpans=${totalDialogueSpans}`);
