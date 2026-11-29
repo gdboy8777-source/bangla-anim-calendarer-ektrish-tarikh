@@ -16,9 +16,7 @@ export type MaRigProps = {
   expression?: Expression;
   mouthShape?: MouthShape;
   blink?: boolean;
-  /** Walk phase in radians for deterministic gait */
   walkPhase?: number;
-  /** Gentle breathing / shiver offset */
   breathOffset?: number;
   holdingStick?: boolean;
   holdingBundle?: boolean;
@@ -28,8 +26,8 @@ export type MaRigProps = {
 };
 
 /**
- * Character Rig: মা (Ma) — 3 age variants (young_widow 35-40, mid_age 50s, elderly 65-70).
- * Anchored at ground contact point (feet at y = 0 in local space, height ~255px elderly / 275px young).
+ * Character Rig: মা (Ma) — hand-drawn literary 2D illustration style.
+ * Natural sloping shoulders, draped cotton sari folds, expressive sculpted face, grounded feet.
  */
 export const MaRig: React.FC<MaRigProps> = ({
   x,
@@ -52,66 +50,95 @@ export const MaRig: React.FC<MaRigProps> = ({
   const isElderly = age === "elderly";
   const isYoung = age === "young_widow";
 
-  const skinBase = coldTint ? "#A88875" : isYoung ? "#C8926D" : "#B88A6B";
-  const skinShadow = coldTint ? "#846758" : isYoung ? "#A26F4E" : "#936A50";
-  const lipColor = coldTint ? "#5F5266" : "#6D3F39";
-  const hairColor = isElderly ? "#B9B8B2" : age === "mid_age" ? "#4F4D4A" : "#221D1A";
-  const hairShadow = isElderly ? "#8D8C86" : "#151210";
-  const sariMain = isYoung ? "#DCD7CB" : HERO_COLORS.maSariBase;
+  const skinBase = coldTint ? "#A88875" : isYoung ? "#CA9570" : "#BA8C6D";
+  const skinShadow = coldTint ? "#846758" : isYoung ? "#A16E4D" : "#93694F";
+  const lipColor = coldTint ? "#5F5266" : "#6E3F39";
+  const hairColor = isElderly ? "#BEBCB6" : age === "mid_age" ? "#4F4D4A" : "#221D1A";
+  const hairShadow = isElderly ? "#8F8E88" : "#151210";
+  const sariMain = isYoung ? "#DFDACF" : HERO_COLORS.maSariBase;
   const sariShadow = isYoung ? "#B4AE9F" : HERO_COLORS.maSariShadow;
   const sariBorder = isYoung ? "#8C7D6B" : HERO_COLORS.maSariBorder;
 
   const flipX = facing === "left" ? -1 : 1;
 
-  // Curled motionless posture on dhekighor floor (SEQ 01 / SEQ 10)
+  // Curled motionless posture beside cold mud hearth (SEQ 01 / SEQ 10)
+  // Sculpted natural shoulder, tucked knees, draped folds, frail fingers resting in dead ash
   if (posture === "curled") {
     return (
       <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
         {showContactShadow && (
-          <ellipse cx={12} cy={14} rx={128} ry={22} fill="#090D12" fillOpacity="0.52" />
+          <ellipse cx={6} cy={14} rx={138} ry={22} fill="#080C11" fillOpacity="0.58" />
         )}
-        {/* Thin damp cotton sari draped over frail curled torso & tucked knees */}
+        {/* Tucked back legs & frail bare feet emerging under damp sari */}
         <path
-          d="M-92 8 C-98 -32, -52 -58, 12 -52 C68 -46, 108 -22, 114 8 C98 20, -68 22, -92 8 Z"
-          fill={sariMain}
-          stroke="#1D2024"
-          strokeWidth="2.3"
-        />
-        <path
-          d="M-84 8 C-78 -20, -34 -34, 18 -30 C64 -26, 98 -8, 108 8 C84 18, -58 19, -84 8 Z"
+          d="M68 -6 C94 -12, 118 -4, 124 8 C114 16, 90 16, 72 10 Z"
           fill={sariShadow}
-          fillOpacity="0.55"
+          stroke="#1B1F23"
+          strokeWidth="2"
         />
-        {/* Sari border hem */}
         <path
-          d="M-76 12 Q8 22 98 11"
-          stroke={sariBorder}
-          strokeWidth="4.5"
+          d="M112 2 C126 1, 134 7, 130 14 C121 17, 110 14, 108 8 Z"
+          fill={skinShadow}
+          stroke="#1B1F23"
+          strokeWidth="1.6"
+        />
+
+        {/* Sculpted curled body — raised shoulder blade, hip curve, tucked knees */}
+        <path
+          d="M-86 10 C-90 -16, -68 -44, -26 -54 C14 -62, 54 -44, 78 -24 C98 -8, 106 6, 98 14 C64 22, -46 22, -86 10 Z"
+          fill={sariMain}
+          stroke="#1B1F23"
+          strokeWidth="2.2"
+        />
+        {/* Natural cloth fold shading along back & curled knees */}
+        <path
+          d="M-74 10 C-62 -16, -24 -28, 22 -24 C56 -20, 86 -4, 94 12 C62 20, -38 20, -74 10 Z"
+          fill={sariShadow}
+          fillOpacity="0.58"
+        />
+        <path
+          d="M-34 -42 Q8 -24 52 -10 M-18 -14 Q28 -6 72 6"
+          stroke="#7A7469"
+          strokeWidth="1.6"
           fill="none"
-          strokeOpacity="0.72"
+          strokeOpacity="0.65"
         />
-        {/* Bare frail feet peeking out back */}
-        <path d="M98 2 C112 0, 122 5, 120 13 C110 15, 98 13, 95 8 Z" fill={skinShadow} stroke="#1D2024" strokeWidth="1.7" />
-        {/* Cloth bundle clutched tightly under left arm */}
-        <ClothBundle x={-16} y={-2} scale={0.78} fuller={true} glimpseBlueWool={true} rotation={-12} />
-        {/* Right frail hand extended slightly toward cold ash */}
+        {/* Thin sari border hem */}
+        <path d="M-64 14 Q14 23 92 13" stroke={sariBorder} strokeWidth="4.2" fill="none" strokeOpacity="0.78" />
+
+        {/* Right frail arm & hand extended gently into the cold mud chula ash */}
         <path
-          d="M-48 -2 C-66 4, -84 8, -104 12 C-112 14, -118 11, -116 7 C-108 2, -88 -2, -52 -10 Z"
-          fill={skinBase}
-          stroke="#1D2024"
-          strokeWidth="1.8"
+          d="M-56 -24 C-78 -16, -98 -4, -124 8 C-136 13, -144 10, -142 4 C-130 -4, -104 -18, -68 -36 Z"
+          fill={sariMain}
+          stroke="#1B1F23"
+          strokeWidth="1.9"
         />
-        {/* Head resting sideways on arm/cloth */}
-        <g transform="translate(-62, -26) rotate(22)">
-          {/* Silver-white low bun */}
-          <circle cx={20} cy={-8} r={14} fill={hairShadow} stroke="#1D2024" strokeWidth="1.8" />
-          {/* Head shape */}
-          <ellipse cx={0} cy={0} rx={21} ry={24} fill={skinBase} stroke="#1D2024" strokeWidth="2" />
-          {/* Silver hair framing forehead */}
-          <path d="M-19 -6 C-16 -24, 14 -27, 21 -6 C12 -15, -10 -15, -19 -6 Z" fill={hairColor} stroke="#1D2024" strokeWidth="1.6" />
-          {/* Hollow cheek line */}
-          <path d="M-8 6 Q-4 12 2 14" stroke={skinShadow} strokeWidth="1.3" fill="none" />
-          {/* Still half-open eyes */}
+        {/* Frail open fingers resting inside ash */}
+        <path
+          d="M-124 5 C-134 7, -144 9, -152 10 M-126 8 C-137 11, -146 13, -150 14 M-122 3 C-131 3, -140 5, -146 6"
+          stroke={skinBase}
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+        <ellipse cx={-128} cy={7} rx={9} ry={5} fill={skinBase} stroke="#1B1F23" strokeWidth="1.4" />
+
+        {/* Fuller cloth bundle clutched tightly under left arm */}
+        <ClothBundle x={-8} y={-2} scale={0.78} fuller={true} glimpseBlueWool={true} rotation={-14} />
+
+        {/* Left thin hand gripping cloth bundle */}
+        <path
+          d="M-28 -26 C-26 -8, -14 2, 2 4 C8 5, 10 -2, 3 -6 C-8 -10, -16 -18, -18 -30 Z"
+          fill={skinBase}
+          stroke="#1B1F23"
+          strokeWidth="1.6"
+        />
+
+        {/* Head resting gently sideways on folded sari/arm */}
+        <g transform="translate(-68, -28) rotate(24)">
+          <circle cx={20} cy={-8} r={13} fill={hairShadow} stroke="#1B1F23" strokeWidth="1.7" />
+          <ellipse cx={0} cy={0} rx={20} ry={23} fill={skinBase} stroke="#1B1F23" strokeWidth="1.9" />
+          <path d="M-18 -6 C-15 -24, 14 -26, 20 -6 C11 -14, -9 -14, -18 -6 Z" fill={hairColor} stroke="#1B1F23" strokeWidth="1.5" />
+          <path d="M-8 6 Q-4 12 2 14" stroke={skinShadow} strokeWidth="1.2" fill="none" />
           <ExpressiveEyes
             leftX={-10}
             rightX={3}
@@ -119,194 +146,183 @@ export const MaRig: React.FC<MaRigProps> = ({
             expression="still_half_open"
             cataract={true}
             browColor="#5D5C58"
-            scale={0.78}
+            scale={0.76}
           />
-          <PhoneticMouth x={-4} y={12} shape="X" expression="still_half_open" lipColor={lipColor} scale={0.78} />
+          <PhoneticMouth x={-4} y={11.5} shape="X" expression="still_half_open" lipColor={lipColor} scale={0.76} />
         </g>
       </g>
     );
   }
 
-  // Sitting posture (on bamboo chouki or verandah step)
+  // Sitting posture (on bamboo chouki or woven floor mat)
   if (posture === "sitting") {
     return (
       <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
         {showContactShadow && (
-          <ellipse cx={0} cy={2} rx={54} ry={11} fill="#12161B" fillOpacity="0.3" />
+          <ellipse cx={0} cy={2} rx={52} ry={10} fill="#12161B" fillOpacity="0.28" />
         )}
-        {/* Seated legs draped in sari */}
+        {/* Seated legs wrapped gracefully in cotton sari */}
         <path
-          d="M-32 -66 C-14 -72, 26 -72, 42 -54 C52 -42, 48 -14, 38 -2 L-24 -2 C-38 -16, -42 -48, -32 -66 Z"
+          d="M-30 -64 C-12 -72, 24 -70, 40 -52 C48 -40, 46 -12, 36 -2 L-24 -2 C-36 -16, -40 -46, -30 -64 Z"
           fill={sariMain}
           stroke="#211D1A"
-          strokeWidth="2.1"
+          strokeWidth="2"
         />
-        <path
-          d="M-24 -2 C-8 -10, 18 -10, 38 -2"
-          stroke={sariBorder}
-          strokeWidth="5"
-          fill="none"
-        />
-        {/* Bare feet resting */}
-        <ellipse cx={34} cy={-1} rx={12} ry={5} fill={skinBase} stroke="#211D1A" strokeWidth="1.6" />
-        {/* Slightly stooped torso */}
-        <path
-          d="M-28 -144 C-22 -162, 16 -160, 24 -140 C30 -116, 30 -84, 24 -66 L-28 -66 C-34 -88, -34 -122, -28 -144 Z"
-          fill={sariMain}
-          stroke="#211D1A"
-          strokeWidth="2.1"
-        />
-        {/* Draped anchal across shoulder */}
-        <path
-          d="M-22 -152 C-6 -140, 16 -108, 28 -68 L8 -66 C-6 -100, -24 -126, -32 -140 Z"
-          fill={sariShadow}
-          fillOpacity="0.58"
-        />
-        <path d="M-22 -150 Q4 -116 24 -68" stroke={sariBorder} strokeWidth="3.5" fill="none" />
-        {/* Folded hands resting on lap or holding bundle */}
-        <path
-          d="M-16 -126 C-14 -102, 4 -86, 26 -84 C32 -84, 34 -76, 26 -74 C2 -74, -22 -88, -26 -118 Z"
-          fill={sariMain}
-          stroke="#211D1A"
-          strokeWidth="1.8"
-        />
-        <ellipse cx={26} cy={-79} rx={9} ry={6} fill={skinBase} stroke="#211D1A" strokeWidth="1.6" />
-        {holdingBundle && (
-          <ClothBundle x={24} y={-88} scale={0.62} fuller={bundleFuller} />
-        )}
+        <path d="M-24 -2 C-8 -10, 18 -10, 36 -2" stroke={sariBorder} strokeWidth="4.5" fill="none" />
+        <ellipse cx={33} cy={-1} rx={11} ry={4.6} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
 
-        {/* Head (slightly bowed if elderly) */}
-        <g transform={`translate(${isElderly ? 8 : 2}, ${-180 + breathOffset}) rotate(${isElderly ? 6 : 0})`}>
-          {/* Neck */}
-          <rect x={-7} y={14} width={14} height={14} rx={5} fill={skinShadow} />
-          {/* Hair bun (খোঁপা) */}
-          <circle cx={-21} cy={2} r={13} fill={hairShadow} stroke="#211D1A" strokeWidth="1.8" />
-          <circle cx={-19} cy={0} r={10} fill={hairColor} />
-          {/* Head oval */}
+        {/* Gently curved torso with realistic shoulder slope */}
+        <path
+          d="M-24 -144 C-18 -160, 14 -158, 22 -138 C28 -116, 28 -84, 22 -64 L-26 -64 C-32 -88, -32 -120, -24 -144 Z"
+          fill={sariMain}
+          stroke="#211D1A"
+          strokeWidth="2"
+        />
+        {/* Draped anchal */}
+        <path
+          d="M-20 -150 C-4 -138, 14 -108, 26 -66 L8 -64 C-6 -98, -22 -124, -28 -138 Z"
+          fill={sariShadow}
+          fillOpacity="0.54"
+        />
+        <path d="M-20 -148 Q4 -116 22 -66" stroke={sariBorder} strokeWidth="3.2" fill="none" />
+
+        {/* Graceful arm & hand resting on lap */}
+        <path
+          d="M-15 -126 C-12 -102, 4 -86, 24 -84 C29 -84, 30 -77, 23 -75 C2 -75, -20 -88, -24 -118 Z"
+          fill={sariMain}
+          stroke="#211D1A"
+          strokeWidth="1.7"
+        />
+        <path
+          d="M20 -83 C26 -83, 33 -80, 34 -76 C33 -72, 24 -73, 19 -76 Z"
+          fill={skinBase}
+          stroke="#211D1A"
+          strokeWidth="1.4"
+        />
+        {holdingBundle && <ClothBundle x={24} y={-88} scale={0.62} fuller={bundleFuller} />}
+
+        {/* Head */}
+        <g transform={`translate(${isElderly ? 7 : 2}, ${-179 + breathOffset}) rotate(${isElderly ? 5 : 0})`}>
+          <rect x={-6.5} y={13} width={13} height={14} rx={5} fill={skinShadow} />
+          <circle cx={-20} cy={3} r={12.5} fill={hairShadow} stroke="#211D1A" strokeWidth="1.7" />
+          <circle cx={-18} cy={1} r={9.5} fill={hairColor} />
+          {/* Subtle ear */}
+          <ellipse cx={-16} cy={2} rx={3.5} ry={5.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.3" />
           <path
-            d="M-19 -6 C-20 -26, 16 -27, 20 -5 C21 11, 12 24, 0 24 C-13 24, -19 12, -19 -6 Z"
+            d="M-17 -7 C-18 -26, 15 -27, 19 -5 C20 11, 11 23, 0 23 C-12 23, -17 11, -17 -7 Z"
             fill={skinBase}
             stroke="#211D1A"
-            strokeWidth="2"
+            strokeWidth="1.9"
           />
-          {/* Subtle jaw/cheek shadow */}
-          <path d="M-17 4 C-15 16, -6 22, 4 22 C-5 18, -11 11, -12 2 Z" fill={skinShadow} fillOpacity="0.45" />
-          {/* Hair sweep */}
+          <path d="M-16 4 C-14 15, -6 21, 3 21 C-5 17, -11 10, -12 1 Z" fill={skinShadow} fillOpacity="0.42" />
           <path
-            d="M-20 -4 C-20 -28, 17 -29, 20 -8 C11 -16, -6 -16, -15 -4 Z"
+            d="M-18 -5 C-18 -27, 16 -28, 19 -8 C10 -16, -6 -16, -14 -5 Z"
             fill={hairColor}
             stroke="#211D1A"
-            strokeWidth="1.7"
+            strokeWidth="1.6"
           />
-          {/* Nose */}
-          <path d="M5 -2 L8 6 L3 8" stroke="#6E4E3B" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-          {/* Age lines for elderly */}
+          <path d="M4.5 -2 L7.5 5.8 L2.8 7.5" stroke="#6E4E3B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
           {isElderly && (
-            <g stroke={skinShadow} strokeWidth="1.1" fill="none" strokeOpacity="0.7">
-              <path d="M-8 -11 Q2 -13 11 -11" />
-              <path d="M-6 8 Q-4 13 -2 15" />
+            <g stroke={skinShadow} strokeWidth="1" fill="none" strokeOpacity="0.65">
+              <path d="M-7 -11 Q2 -13 10 -11" />
+              <path d="M-5 8 Q-3 12 -1 14" />
             </g>
           )}
           <ExpressiveEyes
-            leftX={-3}
-            rightX={11}
+            leftX={-3.5}
+            rightX={10.5}
             y={-3}
             expression={expression}
             blink={blink}
             cataract={isElderly}
             browColor={isElderly ? "#6B6A64" : "#221D1A"}
-            scale={0.82}
+            scale={0.8}
           />
-          <PhoneticMouth x={4} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.82} />
+          <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.78} />
         </g>
       </g>
     );
   }
 
-  // Standing / Walking posture (feet grounded at y = 0)
+  // Standing / Walking posture
   const isWalking = posture === "walking";
   const stride = isWalking ? Math.sin(walkPhase) : 0;
   const bob = isWalking ? Math.abs(Math.cos(walkPhase)) * 5 : 0;
-  const stoop = isElderly ? 11 : 0;
+  const stoop = isElderly ? 10 : 0;
   const bodyH = isYoung ? 268 : 246;
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
       {showContactShadow && (
-        <ellipse cx={stoop * 0.5} cy={2} rx={44} ry={10} fill="#12161B" fillOpacity="0.32" />
+        <ellipse cx={stoop * 0.5} cy={2} rx={42} ry={9.5} fill="#12161B" fillOpacity="0.3" />
       )}
 
-      {/* Back leg & foot */}
+      {/* Feet */}
       <g transform={`translate(${-stride * 15}, ${-Math.max(0, -stride) * 4})`}>
-        <ellipse cx={-6} cy={-2} rx={12} ry={5} fill={skinShadow} stroke="#211D1A" strokeWidth="1.5" />
+        <ellipse cx={-6} cy={-2} rx={11.5} ry={4.6} fill={skinShadow} stroke="#211D1A" strokeWidth="1.4" />
       </g>
-
-      {/* Front leg & foot */}
       <g transform={`translate(${stride * 15}, ${-Math.max(0, stride) * 4})`}>
-        <ellipse cx={12} cy={-2} rx={13} ry={5.2} fill={skinBase} stroke="#211D1A" strokeWidth="1.6" />
+        <ellipse cx={12} cy={-2} rx={12.5} ry={4.8} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
       </g>
 
-      {/* Main figure shifted subtly by walk bob */}
       <g transform={`translate(0, ${-bob})`}>
-        {/* Lower sari skirt with graceful movement */}
+        {/* Lower sari skirt */}
         <path
-          d={`M${-28 - stride * 4} -8 L${-24} ${-bodyH * 0.52} L${24 + stoop * 0.3} ${-bodyH * 0.52} L${30 + stride * 7} -8 C14 -2, -14 -2, ${-28 - stride * 4} -8 Z`}
+          d={`M${-26 - stride * 4} -8 L${-22} ${-bodyH * 0.52} L${22 + stoop * 0.3} ${-bodyH * 0.52} L${28 + stride * 7} -8 C12 -2, -12 -2, ${-26 - stride * 4} -8 Z`}
           fill={sariMain}
           stroke="#211D1A"
-          strokeWidth="2.1"
+          strokeWidth="2"
         />
-        {/* Cotton weave & vertical sari pleats */}
         <path
-          d={`M${-28 - stride * 4} -8 L${-24} ${-bodyH * 0.52} L${24 + stoop * 0.3} ${-bodyH * 0.52} L${30 + stride * 7} -8 Z`}
+          d={`M${-26 - stride * 4} -8 L${-22} ${-bodyH * 0.52} L${22 + stoop * 0.3} ${-bodyH * 0.52} L${28 + stride * 7} -8 Z`}
           fill="url(#cottonWeaveTex)"
         />
         <path
-          d={`M-8 ${-bodyH * 0.5} L-11 -6 M6 ${-bodyH * 0.5} L9 -6 M18 ${-bodyH * 0.48} L21 -8`}
+          d={`M-7 ${-bodyH * 0.5} L-10 -6 M5 ${-bodyH * 0.5} L8 -6 M16 ${-bodyH * 0.48} L19 -8`}
           stroke={sariShadow}
-          strokeWidth="2.2"
-          strokeOpacity="0.7"
+          strokeWidth="2"
+          strokeOpacity="0.65"
         />
-        {/* Bottom border (পাড়) */}
         <path
-          d={`M${-28 - stride * 4} -11 C-10 -6, 12 -6, ${30 + stride * 7} -11`}
+          d={`M${-26 - stride * 4} -11 C-10 -6, 12 -6, ${28 + stride * 7} -11`}
           stroke={sariBorder}
-          strokeWidth="5.5"
+          strokeWidth="5"
           fill="none"
         />
 
-        {/* Upper torso (blouse + draped sari anchal) */}
+        {/* Upper torso with soft sloping shoulders */}
         <path
-          d={`M${-24} ${-bodyH * 0.51} C${-26} ${-bodyH * 0.68}, ${-18 + stoop * 0.6} ${-bodyH * 0.8}, ${stoop} ${-bodyH * 0.81} C${18 + stoop} ${-bodyH * 0.8}, ${26 + stoop * 0.8} ${-bodyH * 0.68}, ${24 + stoop * 0.3} ${-bodyH * 0.51} Z`}
+          d={`M${-22} ${-bodyH * 0.51} C${-24} ${-bodyH * 0.67}, ${-16 + stoop * 0.6} ${-bodyH * 0.79}, ${stoop} ${-bodyH * 0.8} C${16 + stoop} ${-bodyH * 0.79}, ${24 + stoop * 0.8} ${-bodyH * 0.67}, ${22 + stoop * 0.3} ${-bodyH * 0.51} Z`}
           fill={sariMain}
           stroke="#211D1A"
-          strokeWidth="2.1"
+          strokeWidth="2"
         />
-        {/* Diagonal anchal drape across chest */}
+        {/* Diagonal sari anchal */}
         <path
-          d={`M${-18 + stoop * 0.4} ${-bodyH * 0.78} C${2 + stoop * 0.5} ${-bodyH * 0.68}, ${18 + stoop * 0.3} ${-bodyH * 0.56}, ${25 + stoop * 0.3} ${-bodyH * 0.44} L${10} ${-bodyH * 0.44} C${-4} ${-bodyH * 0.58}, ${-22} ${-bodyH * 0.68}, ${-25} ${-bodyH * 0.72} Z`}
+          d={`M${-16 + stoop * 0.4} ${-bodyH * 0.77} C${2 + stoop * 0.5} ${-bodyH * 0.67}, ${16 + stoop * 0.3} ${-bodyH * 0.55}, ${23 + stoop * 0.3} ${-bodyH * 0.44} L${9} ${-bodyH * 0.44} C${-4} ${-bodyH * 0.57}, ${-20} ${-bodyH * 0.67}, ${-23} ${-bodyH * 0.71} Z`}
           fill={sariShadow}
-          fillOpacity="0.52"
+          fillOpacity="0.5"
         />
         <path
-          d={`M${-18 + stoop * 0.4} ${-bodyH * 0.78} Q${4 + stoop * 0.4} ${-bodyH * 0.62} ${24 + stoop * 0.3} ${-bodyH * 0.45}`}
+          d={`M${-16 + stoop * 0.4} ${-bodyH * 0.77} Q${4 + stoop * 0.4} ${-bodyH * 0.61} ${22 + stoop * 0.3} ${-bodyH * 0.45}`}
           stroke={sariBorder}
-          strokeWidth="3.6"
+          strokeWidth="3.3"
           fill="none"
         />
 
-        {/* Bamboo walking stick (লাঠি) in front hand */}
+        {/* Bamboo walking stick (লাঠি) */}
         {holdingStick && (
           <g>
             <path
-              d={`M${34 + stoop - stride * 5} ${-bodyH * 0.55} L${48 + stoop + stride * 4} 0`}
+              d={`M${34 + stoop - stride * 5} ${-bodyH * 0.55} L${47 + stoop + stride * 4} 0`}
               stroke="#6D573B"
-              strokeWidth="6.5"
+              strokeWidth="6"
               strokeLinecap="round"
             />
             <path
-              d={`M${34 + stoop - stride * 5} ${-bodyH * 0.55} L${48 + stoop + stride * 4} 0`}
+              d={`M${34 + stoop - stride * 5} ${-bodyH * 0.55} L${47 + stoop + stride * 4} 0`}
               stroke="#241C13"
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               strokeLinecap="round"
               fill="none"
             />
@@ -316,84 +332,82 @@ export const MaRig: React.FC<MaRigProps> = ({
         {/* Cloth bundle tucked under left/back arm */}
         {holdingBundle && (
           <ClothBundle
-            x={-22 + stoop * 0.3}
+            x={-21 + stoop * 0.3}
             y={-bodyH * 0.54}
-            scale={0.65}
+            scale={0.64}
             fuller={bundleFuller}
             rotation={-8}
           />
         )}
 
-        {/* Front arm & hand */}
+        {/* Tapered front arm & natural hand */}
         <path
-          d={`M${12 + stoop * 0.7} ${-bodyH * 0.74} C${22 + stoop * 0.8} ${-bodyH * 0.65}, ${28 + stoop - stride * 4} ${-bodyH * 0.58}, ${34 + stoop - stride * 5} ${-bodyH * 0.53}`}
+          d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${20 + stoop * 0.8} ${-bodyH * 0.65}, ${27 + stoop - stride * 4} ${-bodyH * 0.58}, ${33 + stoop - stride * 5} ${-bodyH * 0.53}`}
           stroke={sariMain}
-          strokeWidth="13"
+          strokeWidth="11.5"
           strokeLinecap="round"
           fill="none"
         />
         <path
-          d={`M${12 + stoop * 0.7} ${-bodyH * 0.74} C${22 + stoop * 0.8} ${-bodyH * 0.65}, ${28 + stoop - stride * 4} ${-bodyH * 0.58}, ${34 + stoop - stride * 5} ${-bodyH * 0.53}`}
+          d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${20 + stoop * 0.8} ${-bodyH * 0.65}, ${27 + stoop - stride * 4} ${-bodyH * 0.58}, ${33 + stoop - stride * 5} ${-bodyH * 0.53}`}
           stroke="#211D1A"
-          strokeWidth="1.9"
+          strokeWidth="1.7"
           strokeLinecap="round"
           fill="none"
         />
-        <circle cx={36 + stoop - stride * 5} cy={-bodyH * 0.52} r={6.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.6" />
+        <path
+          d={`M${31 + stoop - stride * 5} ${-bodyH * 0.55} C${36 + stoop - stride * 5} ${-bodyH * 0.56}, ${40 + stoop - stride * 5} ${-bodyH * 0.52}, ${38 + stoop - stride * 5} ${-bodyH * 0.48} C${35 + stoop - stride * 5} ${-bodyH * 0.47}, ${30 + stoop - stride * 5} ${-bodyH * 0.49}, ${31 + stoop - stride * 5} ${-bodyH * 0.55} Z`}
+          fill={skinBase}
+          stroke="#211D1A"
+          strokeWidth="1.5"
+        />
 
         {/* Head & Neck */}
-        <g transform={`translate(${stoop + 4}, ${-bodyH * 0.89 + breathOffset}) rotate(${isElderly ? 7 : 0})`}>
-          {/* Neck */}
-          <rect x={-7} y={14} width={14} height={15} rx={5} fill={skinShadow} />
-          {/* Low hair bun (খোঁপা) */}
-          <circle cx={-20} cy={3} r={13} fill={hairShadow} stroke="#211D1A" strokeWidth="1.8" />
-          <circle cx={-18} cy={1} r={10} fill={hairColor} />
-          {/* Head */}
+        <g transform={`translate(${stoop + 3}, ${-bodyH * 0.89 + breathOffset}) rotate(${isElderly ? 6 : 0})`}>
+          <rect x={-6.5} y={13} width={13} height={14} rx={5} fill={skinShadow} />
+          <circle cx={-19} cy={3} r={12.5} fill={hairShadow} stroke="#211D1A" strokeWidth="1.7" />
+          <circle cx={-17} cy={1} r={9.5} fill={hairColor} />
+          <ellipse cx={-15.5} cy={2} rx={3.5} ry={5.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.3" />
           <path
-            d="M-19 -6 C-20 -26, 16 -27, 20 -5 C21 11, 12 24, 0 24 C-13 24, -19 12, -19 -6 Z"
+            d="M-17 -7 C-18 -26, 15 -27, 19 -5 C20 11, 11 23, 0 23 C-12 23, -17 11, -17 -7 Z"
             fill={skinBase}
             stroke="#211D1A"
-            strokeWidth="2"
+            strokeWidth="1.9"
           />
-          <path d="M-17 4 C-15 16, -6 22, 4 22 C-5 18, -11 11, -12 2 Z" fill={skinShadow} fillOpacity="0.45" />
-          {/* Hairline */}
+          <path d="M-16 4 C-14 15, -6 21, 3 21 C-5 17, -11 10, -12 1 Z" fill={skinShadow} fillOpacity="0.42" />
           <path
-            d="M-20 -4 C-20 -28, 17 -29, 20 -8 C11 -16, -6 -16, -15 -4 Z"
+            d="M-18 -5 C-18 -27, 16 -28, 19 -8 C10 -16, -6 -16, -14 -5 Z"
             fill={hairColor}
             stroke="#211D1A"
-            strokeWidth="1.7"
+            strokeWidth="1.6"
           />
-          {/* Subtle sari pallu over crown if elderly & cold */}
           {coldTint && (
             <path
-              d="M-22 14 C-26 -16, -12 -31, 16 -26 C2 -24, -14 -14, -16 14 Z"
+              d="M-21 14 C-25 -15, -11 -30, 15 -25 C2 -23, -13 -13, -15 14 Z"
               fill={sariMain}
               stroke="#211D1A"
-              strokeWidth="1.8"
+              strokeWidth="1.7"
             />
           )}
-          {/* Gold nose-pin ONLY in mid_age before S03_01 */}
-          {age === "mid_age" && <circle cx={8} cy={5.5} r={1.8} fill="#E4B84A" />}
-          {/* Nose */}
-          <path d="M5 -2 L8 6 L3 8" stroke="#6E4E3B" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-          {/* Gentle age creases */}
+          {age === "mid_age" && <circle cx={7.5} cy={5.5} r={1.8} fill="#E4B84A" />}
+          <path d="M4.5 -2 L7.5 5.8 L2.8 7.5" stroke="#6E4E3B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
           {isElderly && (
-            <g stroke={skinShadow} strokeWidth="1.1" fill="none" strokeOpacity="0.72">
-              <path d="M-8 -11 Q2 -13 11 -11" />
-              <path d="M-6 8 Q-4 13 -2 15" />
+            <g stroke={skinShadow} strokeWidth="1" fill="none" strokeOpacity="0.65">
+              <path d="M-7 -11 Q2 -13 10 -11" />
+              <path d="M-5 8 Q-3 12 -1 14" />
             </g>
           )}
           <ExpressiveEyes
-            leftX={-3}
-            rightX={11}
+            leftX={-3.5}
+            rightX={10.5}
             y={-3}
             expression={expression}
             blink={blink}
             cataract={isElderly}
             browColor={isElderly ? "#6B6A64" : "#221D1A"}
-            scale={0.82}
+            scale={0.8}
           />
-          <PhoneticMouth x={4} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.82} />
+          <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.78} />
         </g>
       </g>
     </g>

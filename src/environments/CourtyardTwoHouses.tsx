@@ -61,31 +61,31 @@ export const CourtyardTwoHouses: React.FC<CourtyardTwoHousesProps> = ({
 
       <rect x={0} y={0} width={1920} height={640} fill={`url(#sky_${mood})`} />
 
-      {/* Distant rural Bangladesh treeline (betel-nut palms & bamboo clumps in soft mist) */}
-      <g opacity={0.78}>
+      {/* Distant rural Bangladesh treeline (layered organic canopy, betel-nut crowns & bamboo) */}
+      <g opacity={0.82}>
         <path
-          d="M0 590 Q180 480 390 540 T820 510 T1240 535 T1680 495 L1920 540 L1920 640 L0 640 Z"
+          d="M0 595 Q160 470 360 525 T760 495 T1180 515 T1640 480 L1920 530 L1920 640 L0 640 Z"
           fill={p.distantTrees}
         />
-        {/* Slender betel-nut (সুপারি) tree silhouettes */}
-        {[580, 628, 760, 1150, 1215, 1340].map((tx, idx) => (
-          <g key={tx} transform={`translate(${tx}, 580) rotate(${palmSway * (idx % 2 === 0 ? 1 : -0.7)})`}>
-            <path d="M0 0 Q4 -120 10 -230" stroke={p.midTrees} strokeWidth="5.5" fill="none" />
+        <path
+          d="M460 615 C510 515, 620 490, 720 545 C810 470, 960 465, 1080 535 C1160 485, 1300 495, 1410 615 Z"
+          fill={p.midTrees}
+          opacity={0.78}
+        />
+        {/* Slender betel-nut (সুপারি) tree silhouettes with layered feathered fronds */}
+        {[610, 658, 742, 1175, 1230, 1318].map((tx, idx) => (
+          <g key={tx} transform={`translate(${tx}, 590) rotate(${palmSway * (idx % 2 === 0 ? 1 : -0.7)})`}>
+            <path d="M0 0 Q5 -115 11 -225" stroke={p.midTrees} strokeWidth="5.2" fill="none" />
+            <ellipse cx={11} cy={-228} rx={36} ry={16} fill={p.midTrees} opacity={0.62} />
             <path
-              d="M10 -230 Q-16 -242 -30 -224 M10 -230 Q-8 -254 8 -256 M10 -230 Q32 -246 44 -226 M10 -230 Q26 -222 36 -208 M10 -230 Q-14 -224 -24 -208"
+              d="M11 -228 Q-18 -244 -36 -222 M11 -228 Q-10 -256 8 -258 M11 -228 Q34 -248 48 -224 M11 -228 Q28 -220 38 -204 M11 -228 Q-16 -220 -28 -204"
               stroke={p.midTrees}
-              strokeWidth="4"
+              strokeWidth="4.2"
               fill="none"
               strokeLinecap="round"
             />
           </g>
         ))}
-        {/* Mid-distance village bamboo cluster behind dhekighor */}
-        <path
-          d="M660 610 C710 470, 820 445, 920 520 C990 460, 1110 470, 1180 610 Z"
-          fill={p.midTrees}
-          opacity={0.85}
-        />
       </g>
 
       {/* Back atmospheric mist layer */}

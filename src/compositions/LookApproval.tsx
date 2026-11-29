@@ -350,9 +350,9 @@ const EnvVerandahStill: React.FC = () => (
     </svg>
     <DialogueBubble
       text="দাদি, ক্যালেন্ডারের এই ঘরগুলোতে লাল দাগ কেন?"
-      x={860}
-      y={565}
-      maxWidth={470}
+      x={1045}
+      y={360}
+      maxWidth={430}
       tail="bottom-left"
       enabled={true}
     />
@@ -401,9 +401,9 @@ const EnvMemoryHutStill: React.FC = () => (
           expression="gentle_smile"
           mouthShape="B"
         />
-        {/* 7yo Rasel & 11yo Kamal seated across */}
-        <RaselRig x={1060} y={890} scale={1.5} facing="left" variant="child_7" expression="neutral" />
-        <KamalRig x={1235} y={892} scale={1.45} facing="left" variant="child_11" expression="neutral" />
+        {/* 7yo Rasel & 11yo Kamal seated cross-legged across from Ma */}
+        <RaselRig x={1060} y={895} scale={1.52} facing="left" variant="child_7" posture="seated" expression="neutral" />
+        <KamalRig x={1235} y={898} scale={1.48} facing="left" variant="child_11" posture="seated" expression="neutral" />
       </OldHutSet>
       <PaperGrainOverlay opacity={0.075} />
     </svg>

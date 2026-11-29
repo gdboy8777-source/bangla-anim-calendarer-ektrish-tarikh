@@ -49,17 +49,25 @@ export const DhekighorSet: React.FC<DhekighorSetProps> = ({
       {/* Cracked mud-plaster back wall of broken dhekighor */}
       <polygon
         points="440,145 1920,70 1920,760 440,760"
-        fill="#2C2C2E"
+        fill="#2A2B2E"
         stroke="#0E1217"
         strokeWidth="3"
       />
       <polygon points="440,145 1920,70 1920,760 440,760" fill="url(#plasterTex)" />
-      {/* Wall cracks */}
+      {/* Subtle damp wall base & organic mud plaster flaking */}
+      <rect x={440} y={620} width={1480} height={140} fill="#191B1E" fillOpacity="0.45" />
       <path
-        d="M680 260 L712 340 L696 420 M1420 220 L1390 310 L1412 410"
+        d="M680 250 L712 340 L696 420 L710 470 M1420 220 L1390 310 L1412 410 M1030 310 L1052 385"
         stroke="#15171A"
-        strokeWidth="3"
+        strokeWidth="2.8"
         fill="none"
+      />
+      {/* Slanted cold moonlight beam streaming through broken doorway onto mud hearth */}
+      <polygon
+        points="0,240 440,210 1240,940 380,980 0,880"
+        fill="#7DA2C2"
+        fillOpacity="0.11"
+        filter="url(#softMistBlur)"
       />
 
       {/* Slanted corroded corrugated tin roof overhead */}

@@ -16,11 +16,12 @@ type CommonRigProps = {
 
 /**
  * Character Rig: রাসেল (Rasel — Narrator)
- * Variants: adult (~30 office shirt), present (35-40 wearing Ma's blue wool sweater!), child_7 (7yo boy).
+ * Variants: adult (~30 office shirt), present (35-40 wearing Ma's blue wool sweater!), child_7 (standing or seated).
  */
 export const RaselRig: React.FC<
   CommonRigProps & {
     variant?: "adult" | "present" | "child_7";
+    posture?: "standing" | "seated";
     holdingBag?: boolean;
     headTiltDeg?: number;
   }
@@ -30,6 +31,7 @@ export const RaselRig: React.FC<
   scale = 1,
   facing = "right",
   variant = "adult",
+  posture = "standing",
   expression = "guilty",
   mouthShape = "X",
   blink = false,
@@ -42,134 +44,177 @@ export const RaselRig: React.FC<
   const isChild = variant === "child_7";
   const isPresent = variant === "present";
 
-  const skinBase = isPresent ? "#BC8C6D" : "#C79472";
+  const skinBase = isPresent ? "#BD8E6F" : "#C99674";
   const skinShadow = "#9D6E51";
 
   if (isChild) {
+    if (posture === "seated") {
+      return (
+        <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
+          {showContactShadow && <ellipse cx={0} cy={4} rx={34} ry={8} fill="#160F0A" fillOpacity="0.34" />}
+          {/* Cross-legged shorts & tucked calves */}
+          <path
+            d="M-32 -8 C-28 -26, 28 -26, 34 -8 C36 2, 16 6, 0 5 C-18 6, -34 2, -32 -8 Z"
+            fill="#59554C"
+            stroke="#221C18"
+            strokeWidth="1.8"
+          />
+          <ellipse cx={-24} cy={1} rx={9} ry={4} fill={skinShadow} stroke="#221C18" strokeWidth="1.4" />
+          <ellipse cx={22} cy={2} rx={9} ry={4} fill={skinBase} stroke="#221C18" strokeWidth="1.4" />
+          {/* Cotton shirt torso */}
+          <path
+            d="M-21 -74 C-14 -82, 14 -82, 21 -74 L24 -22 C8 -18, -8 -18, -24 -22 Z"
+            fill="#CCB792"
+            stroke="#221C18"
+            strokeWidth="1.9"
+          />
+          {/* Natural child arms leaning toward rice plate */}
+          <path d="M-19 -68 C-28 -54, -26 -38, -14 -30" stroke="#CCB792" strokeWidth="9" strokeLinecap="round" fill="none" />
+          <path d="M-19 -68 C-28 -54, -26 -38, -14 -30" stroke="#221C18" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <path d="M19 -68 C27 -52, 26 -34, 16 -24" stroke="#CCB792" strokeWidth="9" strokeLinecap="round" fill="none" />
+          <path d="M19 -68 C27 -52, 26 -34, 16 -24" stroke="#221C18" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <circle cx={15} cy={-23} r={5} fill={skinBase} stroke="#221C18" strokeWidth="1.3" />
+          {/* Head */}
+          <g transform={`translate(2, ${-102 + breathOffset})`}>
+            <rect x={-5.5} y={12} width={11} height={11} rx={4} fill={skinShadow} />
+            <ellipse cx={-16} cy={1} rx={3.5} ry={5} fill={skinBase} stroke="#221C18" strokeWidth="1.2" />
+            <ellipse cx={0} cy={0} rx={18} ry={20} fill={skinBase} stroke="#221C18" strokeWidth="1.8" />
+            <path d="M-19 -4 C-19 -24, 18 -25, 19 -6 C10 -14, -8 -14, -19 -4 Z" fill="#1F1A17" />
+            <ExpressiveEyes leftX={-4} rightX={9} y={-2} expression={expression} blink={blink} scale={0.82} />
+            <PhoneticMouth x={3} y={10.5} shape={mouthShape} expression={expression} scale={0.78} />
+          </g>
+        </g>
+      );
+    }
+
     return (
       <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
         {showContactShadow && <ellipse cx={0} cy={2} rx={26} ry={7} fill="#12161B" fillOpacity="0.3" />}
-        {/* Bare legs & sandals */}
         <rect x={-13} y={-44} width={9} height={42} rx={4} fill={skinBase} stroke="#231D1A" strokeWidth="1.7" />
         <rect x={5} y={-44} width={9} height={42} rx={4} fill={skinBase} stroke="#231D1A" strokeWidth="1.7" />
-        {/* Shorts */}
         <path d="M-19 -68 L19 -68 L22 -40 L2 -40 L0 -52 L-2 -40 L-22 -40 Z" fill="#5D5950" stroke="#231D1A" strokeWidth="1.8" />
-        {/* Simple cotton shirt */}
-        <path d="M-21 -116 C-16 -122, 16 -122, 21 -116 L24 -66 L-24 -66 Z" fill="#C9B48E" stroke="#231D1A" strokeWidth="1.9" />
-        {/* Head */}
+        <path d="M-21 -116 C-15 -123, 15 -123, 21 -116 L24 -66 L-24 -66 Z" fill="#C9B48E" stroke="#231D1A" strokeWidth="1.9" />
+        {/* Arms */}
+        <path d="M-20 -110 L-27 -72" stroke="#C9B48E" strokeWidth="8.5" strokeLinecap="round" />
+        <path d="M20 -110 L27 -72" stroke="#C9B48E" strokeWidth="8.5" strokeLinecap="round" />
+        <circle cx={-27} cy={-70} r={4.5} fill={skinBase} stroke="#231D1A" strokeWidth="1.3" />
+        <circle cx={27} cy={-70} r={4.5} fill={skinBase} stroke="#231D1A" strokeWidth="1.3" />
         <g transform={`translate(0, ${-144 + breathOffset})`}>
-          <ellipse cx={0} cy={0} rx={19} ry={21} fill={skinBase} stroke="#231D1A" strokeWidth="1.9" />
-          <path d="M-20 -4 C-20 -25, 19 -26, 20 -6 C10 -14, -8 -14, -20 -4 Z" fill="#1F1A17" stroke="#15110F" strokeWidth="1.5" />
-          <ExpressiveEyes leftX={-4} rightX={9} y={-2} expression={expression} blink={blink} scale={0.85} />
-          <PhoneticMouth x={3} y={11} shape={mouthShape} expression={expression} scale={0.8} />
+          <rect x={-5} y={12} width={10} height={10} rx={4} fill={skinShadow} />
+          <ellipse cx={-16} cy={1} rx={3.5} ry={5} fill={skinBase} stroke="#231D1A" strokeWidth="1.2" />
+          <ellipse cx={0} cy={0} rx={18} ry={20} fill={skinBase} stroke="#231D1A" strokeWidth="1.9" />
+          <path d="M-19 -4 C-19 -24, 18 -25, 19 -6 C10 -14, -8 -14, -19 -4 Z" fill="#1F1A17" />
+          <ExpressiveEyes leftX={-4} rightX={9} y={-2} expression={expression} blink={blink} scale={0.82} />
+          <PhoneticMouth x={3} y={11} shape={mouthShape} expression={expression} scale={0.78} />
         </g>
       </g>
     );
   }
 
-  const shirtFill = isPresent ? HERO_COLORS.sweaterBlueBase : "#D4D7D8";
-  const shirtShadow = isPresent ? HERO_COLORS.sweaterBlueDark : "#AEB4B8";
+  const shirtFill = isPresent ? HERO_COLORS.sweaterBlueBase : "#D5D9DA";
+  const shirtShadow = isPresent ? HERO_COLORS.sweaterBlueDark : "#ADB4B8";
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
-      {showContactShadow && <ellipse cx={0} cy={2} rx={46} ry={10} fill="#12161B" fillOpacity="0.34" />}
+      {showContactShadow && <ellipse cx={0} cy={2} rx={45} ry={10} fill="#12161B" fillOpacity="0.32" />}
       {/* Shoes */}
-      <ellipse cx={-12} cy={-3} rx={14} ry={5.5} fill="#2A2421" stroke="#141110" strokeWidth="1.5" />
-      <ellipse cx={16} cy={-3} rx={15} ry={5.5} fill="#2A2421" stroke="#141110" strokeWidth="1.5" />
-      {/* Trousers */}
+      <ellipse cx={-12} cy={-3} rx={14} ry={5.2} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+      <ellipse cx={16} cy={-3} rx={15} ry={5.2} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+      {/* Tapered trousers */}
       <path
-        d="M-26 -136 L26 -136 L28 -6 L6 -6 L0 -84 L-6 -6 L-28 -6 Z"
-        fill="#393D42"
+        d="M-25 -136 L25 -136 L27 -7 L7 -7 L0 -84 L-7 -7 L-27 -7 Z"
+        fill="#393E44"
         stroke="#1C1F22"
-        strokeWidth="2.1"
+        strokeWidth="2"
       />
-      <path d="M-25 -134 L-25 -6 L-8 -6 L-4 -86 Z" fill="#2A2E33" fillOpacity="0.5" />
-      {/* Belt */}
-      <rect x={-26} y={-140} width={52} height={7} fill="#2B221D" />
+      <path d="M-24 -134 L-24 -7 L-9 -7 L-4 -86 Z" fill="#272C31" fillOpacity="0.48" />
+      <rect x={-25} y={-140} width={50} height={6.5} fill="#2B221D" />
 
-      {/* Torso (Office shirt OR Ma's new blue wool sweater in present) */}
+      {/* Natural sloped torso (Office shirt OR Ma's new blue wool sweater) */}
       <path
-        d="M-31 -226 C-22 -236, 22 -236, 31 -226 L35 -138 L-35 -138 Z"
-        fill={shirtFill}
-        stroke="#1B1F24"
-        strokeWidth="2.1"
-      />
-      {isPresent && (
-        <path
-          d="M-30 -224 C-20 -234, 20 -234, 30 -224 L34 -139 L-34 -139 Z"
-          fill="url(#blueWoolKnitTex)"
-        />
-      )}
-      <path d="M-31 -224 L-12 -224 L-16 -139 L-34 -139 Z" fill={shirtShadow} fillOpacity="0.45" />
-      {/* Collar detail */}
-      {isPresent ? (
-        <g>
-          <path d="M-12 -234 L0 -216 L12 -234" fill="#CBD0D3" stroke="#1E2328" strokeWidth="1.6" />
-          <path d="M-15 -233 L0 -212 L15 -233" fill="none" stroke={HERO_COLORS.sweaterBlueLight} strokeWidth="4" />
-        </g>
-      ) : (
-        <g>
-          <path d="M-11 -234 L0 -218 L11 -234" fill="none" stroke="#858E94" strokeWidth="2" />
-          <line x1={0} y1={-218} x2={0} y2={-140} stroke="#9BA3A8" strokeWidth="1.4" />
-        </g>
-      )}
-
-      {/* Arms */}
-      <path
-        d="M-30 -220 L-42 -148 L-30 -145 L-21 -202 Z M30 -220 L42 -148 L30 -145 L21 -202 Z"
+        d="M-10 -234 C-22 -232, -31 -224, -33 -212 L-30 -138 L30 -138 L33 -212 C31 -224, 22 -232, 10 -234 Z"
         fill={shirtFill}
         stroke="#1B1F24"
         strokeWidth="2"
       />
-      <circle cx={-36} cy={-143} r={7.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.6" />
-      <circle cx={36} cy={-143} r={7.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.6" />
-      {/* Wristwatch */}
-      <rect x={30} y={-152} width={11} height={4.5} rx={1.5} fill="#2A2624" />
-      {/* Optional office bag */}
-      {holdingBag && (
-        <g transform="translate(42, -138)">
-          <path d="M-10 0 C-10 -12, 10 -12, 10 0" fill="none" stroke="#2D231C" strokeWidth="3" />
-          <rect x={-24} y={0} width={48} height={38} rx={4} fill="#4A392E" stroke="#1E1612" strokeWidth="2" />
-          <path d="M-24 12 L24 12" stroke="#2A1F18" strokeWidth="2" />
+      {isPresent && (
+        <path
+          d="M-10 -233 C-21 -231, -30 -223, -32 -211 L-29 -139 L29 -139 L32 -211 C30 -223, 21 -231, 10 -233 Z"
+          fill="url(#blueWoolKnitTex)"
+        />
+      )}
+      <path d="M-31 -216 L-12 -224 L-15 -139 L-29 -139 Z" fill={shirtShadow} fillOpacity="0.42" />
+      {isPresent ? (
+        <g>
+          <path d="M-11 -234 L0 -216 L11 -234" fill="#CBD0D3" stroke="#1E2328" strokeWidth="1.5" />
+          <path d="M-14 -233 L0 -212 L14 -233" fill="none" stroke={HERO_COLORS.sweaterBlueLight} strokeWidth="3.8" />
+          <rect x={-30} y={-147} width={60} height={9} fill={HERO_COLORS.sweaterBlueDark} />
+        </g>
+      ) : (
+        <g>
+          <path d="M-10 -234 L0 -218 L10 -234" fill="none" stroke="#858E94" strokeWidth="1.9" />
+          <line x1={0} y1={-218} x2={0} y2={-140} stroke="#9BA3A8" strokeWidth="1.3" />
         </g>
       )}
 
-      {/* Head */}
-      <g transform={`translate(0, ${-262 + breathOffset}) rotate(${headTiltDeg})`}>
-        <rect x={-9} y={14} width={18} height={18} rx={6} fill={skinShadow} />
+      {/* Natural curved sleeves & tapered hands */}
+      <path
+        d="M-31 -218 C-38 -194, -40 -168, -38 -144 L-27 -144 C-26 -166, -24 -188, -22 -204 Z"
+        fill={shirtFill}
+        stroke="#1B1F24"
+        strokeWidth="1.9"
+      />
+      <path
+        d="M31 -218 C38 -194, 40 -168, 38 -144 L27 -144 C26 -166, 24 -188, 22 -204 Z"
+        fill={shirtFill}
+        stroke="#1B1F24"
+        strokeWidth="1.9"
+      />
+      {/* Sculpted hands */}
+      <path d="M-37 -144 C-39 -136, -34 -131, -29 -133 C-26 -136, -27 -142, -29 -144 Z" fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
+      <path d="M37 -144 C39 -136, 34 -131, 29 -133 C26 -136, 27 -142, 29 -144 Z" fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
+      <rect x={27} y={-150} width={11} height={4.5} rx={1.5} fill="#2A2624" />
+
+      {holdingBag && (
+        <g transform="translate(39, -133)">
+          <path d="M-9 0 C-9 -10, 9 -10, 9 0" fill="none" stroke="#2D231C" strokeWidth="2.8" />
+          <rect x={-23} y={0} width={46} height={36} rx={4} fill="#4A392E" stroke="#1E1612" strokeWidth="2" />
+          <path d="M-23 12 L23 12" stroke="#2A1F18" strokeWidth="1.8" />
+        </g>
+      )}
+
+      {/* Head with ears & natural hairline */}
+      <g transform={`translate(0, ${-261 + breathOffset}) rotate(${headTiltDeg})`}>
+        <rect x={-8.5} y={13} width={17} height={18} rx={6} fill={skinShadow} />
+        <ellipse cx={-19.5} cy={1} rx={3.8} ry={6.2} fill={skinShadow} stroke="#211D1A" strokeWidth="1.4" />
+        <ellipse cx={19.5} cy={1} rx={3.6} ry={5.8} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
         <path
-          d="M-20 -8 C-21 -29, 20 -30, 22 -6 C23 12, 14 26, 0 26 C-14 26, -21 13, -20 -8 Z"
+          d="M-19 -8 C-20 -28, 19 -29, 20 -6 C21 12, 13 25, 0 25 C-13 25, -20 13, -19 -8 Z"
           fill={skinBase}
           stroke="#211D1A"
-          strokeWidth="2"
+          strokeWidth="1.9"
         />
-        <path d="M-19 2 C-17 16, -8 24, 3 24 C-6 19, -12 12, -13 0 Z" fill={skinShadow} fillOpacity="0.45" />
-        {/* Neatly combed side-part Bengali hair */}
+        <path d="M-18 2 C-16 15, -8 23, 3 23 C-6 18, -11 11, -12 0 Z" fill={skinShadow} fillOpacity="0.42" />
         <path
-          d="M-22 -5 C-23 -32, 16 -35, 23 -12 C18 -18, 8 -20, -4 -17 C-12 -15, -16 -10, -22 -5 Z"
+          d="M-21 -5 C-22 -31, 15 -34, 21 -11 C16 -17, 7 -19, -4 -16 C-11 -14, -15 -9, -21 -5 Z"
           fill="#1D1917"
           stroke="#120F0E"
-          strokeWidth="1.6"
+          strokeWidth="1.5"
         />
-        {/* Subtle stubble in present */}
         {isPresent && (
-          <path
-            d="M-14 11 C-10 23, 10 23, 15 11 C8 19, -8 19, -14 11 Z"
-            fill="#473A32"
-            fillOpacity="0.28"
-          />
+          <path d="M-13 11 C-9 22, 9 22, 14 11 C7 18, -7 18, -13 11 Z" fill="#473A32" fillOpacity="0.26" />
         )}
-        <path d="M4 -2 L7 7 L2 9" stroke="#7A5640" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        <path d="M3.5 -2 L6.5 6.8 L2 8.5" stroke="#7A5640" strokeWidth="1.4" fill="none" strokeLinecap="round" />
         <ExpressiveEyes
-          leftX={-4}
-          rightX={11}
+          leftX={-5}
+          rightX={9.5}
           y={-3}
           expression={expression}
           blink={blink}
           lookOffsetY={expression === "guilty" ? 1.5 : 0}
-          scale={0.85}
+          scale={0.82}
         />
-        <PhoneticMouth x={3} y={14} shape={mouthShape} expression={expression} scale={0.85} />
+        <PhoneticMouth x={2.5} y={14} shape={mouthShape} expression={expression} scale={0.82} />
       </g>
     </g>
   );
@@ -178,12 +223,15 @@ export const RaselRig: React.FC<
 /**
  * Character Rig: কামাল (Kamal — Elder brother, heavier build, rural grocer)
  */
-export const KamalRig: React.FC<CommonRigProps & { variant?: "adult" | "present" | "child_11" }> = ({
+export const KamalRig: React.FC<
+  CommonRigProps & { variant?: "adult" | "present" | "child_11"; posture?: "standing" | "seated" }
+> = ({
   x,
   y,
   scale = 1,
   facing = "right",
   variant = "adult",
+  posture = "standing",
   expression = "stern",
   mouthShape = "X",
   blink = false,
@@ -191,17 +239,54 @@ export const KamalRig: React.FC<CommonRigProps & { variant?: "adult" | "present"
   showContactShadow = true,
 }) => {
   const flipX = facing === "left" ? -1 : 1;
-  const skinBase = "#BD8966";
+  const skinBase = "#BF8B68";
   const skinShadow = "#966749";
 
   if (variant === "child_11") {
+    if (posture === "seated") {
+      return (
+        <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
+          {showContactShadow && <ellipse cx={0} cy={4} rx={38} ry={9} fill="#160F0A" fillOpacity="0.34" />}
+          <path
+            d="M-36 -8 C-32 -28, 32 -28, 38 -8 C40 3, 18 7, 0 6 C-20 7, -38 3, -36 -8 Z"
+            fill="#4C544B"
+            stroke="#221C18"
+            strokeWidth="1.8"
+          />
+          <ellipse cx={-26} cy={2} rx={10} ry={4.2} fill={skinShadow} stroke="#221C18" strokeWidth="1.4" />
+          <ellipse cx={24} cy={2} rx={10} ry={4.2} fill={skinBase} stroke="#221C18" strokeWidth="1.4" />
+          <path
+            d="M-24 -86 C-16 -94, 16 -94, 24 -86 L28 -24 C10 -19, -10 -19, -28 -24 Z"
+            fill="#B7A68C"
+            stroke="#221C18"
+            strokeWidth="1.9"
+          />
+          <path d="M-22 -78 C-32 -60, -30 -40, -16 -30" stroke="#B7A68C" strokeWidth="10" strokeLinecap="round" fill="none" />
+          <path d="M-22 -78 C-32 -60, -30 -40, -16 -30" stroke="#221C18" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <path d="M22 -78 C31 -60, 29 -38, 18 -26" stroke="#B7A68C" strokeWidth="10" strokeLinecap="round" fill="none" />
+          <path d="M22 -78 C31 -60, 29 -38, 18 -26" stroke="#221C18" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+          <circle cx={17} cy={-25} r={5.5} fill={skinBase} stroke="#221C18" strokeWidth="1.3" />
+          <g transform={`translate(2, ${-116 + breathOffset})`}>
+            <rect x={-6} y={13} width={12} height={12} rx={4} fill={skinShadow} />
+            <ellipse cx={-17.5} cy={1} rx={3.5} ry={5.5} fill={skinBase} stroke="#221C18" strokeWidth="1.2" />
+            <ellipse cx={0} cy={0} rx={19} ry={21} fill={skinBase} stroke="#221C18" strokeWidth="1.8" />
+            <path d="M-20 -5 C-21 -26, 19 -27, 20 -7 C10 -15, -8 -15, -20 -5 Z" fill="#1F1A17" />
+            <ExpressiveEyes leftX={-4} rightX={9.5} y={-2} expression={expression} blink={blink} scale={0.83} />
+            <PhoneticMouth x={3} y={11.5} shape={mouthShape} expression={expression} scale={0.8} />
+          </g>
+        </g>
+      );
+    }
+
     return (
       <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
         {showContactShadow && <ellipse cx={0} cy={2} rx={30} ry={8} fill="#12161B" fillOpacity="0.3" />}
         <rect x={-15} y={-58} width={10} height={56} rx={4} fill={skinBase} stroke="#231D1A" strokeWidth="1.8" />
         <rect x={6} y={-58} width={10} height={56} rx={4} fill={skinBase} stroke="#231D1A" strokeWidth="1.8" />
         <path d="M-22 -86 L22 -86 L24 -54 L2 -54 L0 -68 L-2 -54 L-24 -54 Z" fill="#4C544B" stroke="#231D1A" strokeWidth="1.8" />
-        <path d="M-24 -144 C-18 -150, 18 -150, 24 -144 L27 -84 L-27 -84 Z" fill="#B5A48B" stroke="#231D1A" strokeWidth="1.9" />
+        <path d="M-24 -144 C-18 -151, 18 -151, 24 -144 L27 -84 L-27 -84 Z" fill="#B5A48B" stroke="#231D1A" strokeWidth="1.9" />
+        <path d="M-23 -138 L-30 -92" stroke="#B5A48B" strokeWidth="9.5" strokeLinecap="round" />
+        <path d="M23 -138 L30 -92" stroke="#B5A48B" strokeWidth="9.5" strokeLinecap="round" />
         <g transform={`translate(0, ${-174 + breathOffset})`}>
           <ellipse cx={0} cy={0} rx={20} ry={22} fill={skinBase} stroke="#231D1A" strokeWidth="1.9" />
           <path d="M-21 -5 C-22 -27, 20 -28, 21 -7 C10 -15, -8 -15, -21 -5 Z" fill="#1F1A17" />
@@ -214,62 +299,65 @@ export const KamalRig: React.FC<CommonRigProps & { variant?: "adult" | "present"
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
-      {showContactShadow && <ellipse cx={0} cy={2} rx={52} ry={11} fill="#12161B" fillOpacity="0.35" />}
-      {/* Sandals */}
-      <ellipse cx={-13} cy={-2} rx={14} ry={5} fill="#46372C" stroke="#1A1410" strokeWidth="1.5" />
-      <ellipse cx={16} cy={-2} rx={14} ry={5} fill="#46372C" stroke="#1A1410" strokeWidth="1.5" />
-      {/* Checked rural lungi */}
-      <path d="M-33 -134 L33 -134 L36 -10 C12 -4, -12 -4, -36 -10 Z" fill="#465D66" stroke="#1C2327" strokeWidth="2.1" />
-      <path d="M-33 -104 H34 M-34 -72 H35 M-35 -40 H35 M-14 -134 V-8 M12 -134 V-8" stroke="#2A3B42" strokeWidth="2.2" strokeOpacity="0.65" />
-      <path d="M-33 -134 L-12 -134 L-16 -8 L-36 -10 Z" fill="#233138" fillOpacity="0.35" />
+      {showContactShadow && <ellipse cx={0} cy={2} rx={50} ry={11} fill="#12161B" fillOpacity="0.34" />}
+      <ellipse cx={-13} cy={-2} rx={14} ry={4.8} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
+      <ellipse cx={16} cy={-2} rx={14} ry={4.8} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
+      <path d="M-32 -134 L32 -134 L35 -10 C12 -4, -12 -4, -35 -10 Z" fill="#465D66" stroke="#1C2327" strokeWidth="2" />
+      <path d="M-32 -104 H33 M-33 -72 H34 M-34 -40 H34 M-13 -134 V-8 M12 -134 V-8" stroke="#2A3B42" strokeWidth="2" strokeOpacity="0.62" />
+      <path d="M-32 -134 L-12 -134 L-16 -8 L-35 -10 Z" fill="#233138" fillOpacity="0.34" />
 
-      {/* Heavier torso (casual cream-ochre shirt/panjabi) */}
+      {/* Sloped broader torso */}
       <path
-        d="M-39 -226 C-26 -238, 26 -238, 39 -226 L44 -130 C16 -124, -16 -124, -44 -130 Z"
-        fill={variant === "present" ? "#8E8A80" : "#C5BA9F"}
+        d="M-12 -236 C-26 -234, -38 -224, -40 -210 L-41 -130 C-15 -124, 15 -124, 41 -130 L40 -210 C38 -224, 26 -234, 12 -236 Z"
+        fill={variant === "present" ? "#8E8A80" : "#C6BB9F"}
         stroke="#221E1A"
-        strokeWidth="2.2"
+        strokeWidth="2.1"
       />
-      <path d="M-38 -224 L-14 -224 L-18 -128 L-43 -130 Z" fill="#8E846C" fillOpacity="0.45" />
-      {/* Collar placket */}
-      <path d="M-9 -235 L0 -216 L9 -235 M0 -216 L0 -175" stroke="#5A5344" strokeWidth="2" fill="none" />
+      <path d="M-38 -216 L-14 -226 L-18 -128 L-40 -130 Z" fill="#8E846C" fillOpacity="0.42" />
+      <path d="M-9 -235 L0 -216 L9 -235 M0 -216 L0 -175" stroke="#5A5344" strokeWidth="1.9" fill="none" />
 
-      {/* Heavier arms */}
+      {/* Natural arms & hands */}
       <path
-        d="M-38 -218 L-50 -146 L-36 -143 L-28 -198 Z M38 -218 L50 -146 L36 -143 L28 -198 Z"
-        fill={variant === "present" ? "#8E8A80" : "#C5BA9F"}
+        d="M-38 -216 C-46 -192, -48 -166, -45 -142 L-33 -142 C-32 -164, -30 -186, -28 -202 Z"
+        fill={variant === "present" ? "#8E8A80" : "#C6BB9F"}
         stroke="#221E1A"
-        strokeWidth="2"
+        strokeWidth="1.9"
       />
-      <circle cx={-43} cy={-140} r={8.5} fill={skinBase} stroke="#221E1A" strokeWidth="1.6" />
-      <circle cx={43} cy={-140} r={8.5} fill={skinBase} stroke="#221E1A" strokeWidth="1.6" />
+      <path
+        d="M38 -216 C46 -192, 48 -166, 45 -142 L33 -142 C32 -164, 30 -186, 28 -202 Z"
+        fill={variant === "present" ? "#8E8A80" : "#C6BB9F"}
+        stroke="#221E1A"
+        strokeWidth="1.9"
+      />
+      <path d="M-44 -142 C-47 -133, -41 -128, -35 -130 C-32 -134, -33 -140, -35 -142 Z" fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
+      <path d="M44 -142 C47 -133, 41 -128, 35 -130 C32 -134, 33 -140, 35 -142 Z" fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
 
-      {/* Broader head & short moustache */}
       <g transform={`translate(0, ${-262 + breathOffset})`}>
-        <rect x={-11} y={14} width={22} height={18} rx={6} fill={skinShadow} />
+        <rect x={-10} y={13} width={20} height={18} rx={6} fill={skinShadow} />
+        <ellipse cx={-22} cy={1} rx={3.8} ry={6.2} fill={skinShadow} stroke="#221E1A" strokeWidth="1.4" />
+        <ellipse cx={22} cy={1} rx={3.6} ry={6} fill={skinBase} stroke="#221E1A" strokeWidth="1.4" />
         <path
-          d="M-23 -8 C-24 -29, 22 -30, 24 -6 C25 13, 16 26, 0 26 C-16 26, -24 14, -23 -8 Z"
+          d="M-22 -8 C-23 -28, 21 -29, 23 -6 C24 12, 15 25, 0 25 C-15 25, -23 13, -22 -8 Z"
           fill={skinBase}
           stroke="#221E1A"
-          strokeWidth="2.1"
+          strokeWidth="2"
         />
-        <path d="M-22 2 C-20 17, -9 24, 3 24 C-7 19, -14 11, -15 0 Z" fill={skinShadow} fillOpacity="0.45" />
+        <path d="M-21 2 C-19 16, -9 23, 3 23 C-7 18, -13 11, -14 0 Z" fill={skinShadow} fillOpacity="0.42" />
         <path
-          d="M-24 -6 C-24 -32, 20 -34, 24 -10 C15 -18, -8 -18, -24 -6 Z"
+          d="M-23 -6 C-23 -31, 19 -33, 23 -10 C14 -18, -8 -18, -23 -6 Z"
           fill={variant === "present" ? "#3A3735" : "#1C1816"}
         />
-        <path d="M5 -2 L8 6 L3 8" stroke="#754F3B" strokeWidth="1.6" fill="none" />
-        {/* Short Bengali moustache */}
-        <path d="M-4 11 Q4 8 12 11" stroke="#221D1A" strokeWidth="3.2" fill="none" strokeLinecap="round" />
-        <ExpressiveEyes leftX={-4} rightX={12} y={-3} expression={expression} blink={blink} scale={0.86} />
-        <PhoneticMouth x={4} y={15} shape={mouthShape} expression={expression} scale={0.85} />
+        <path d="M4 -2 L7 6 L2.5 8" stroke="#754F3B" strokeWidth="1.5" fill="none" />
+        <path d="M-4 11 Q3.5 8 11 11" stroke="#221D1A" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <ExpressiveEyes leftX={-5} rightX={11} y={-3} expression={expression} blink={blink} scale={0.84} />
+        <PhoneticMouth x={3.5} y={15} shape={mouthShape} expression={expression} scale={0.82} />
       </g>
     </g>
   );
 };
 
 /**
- * Character Rig: রুনা (Runa — Rasel's wife; realistic composed controlling presence, never cartoon villain)
+ * Character Rig: রুনা (Runa — Rasel's wife; realistic composed controlling presence)
  */
 export const RunaRig: React.FC<CommonRigProps & { armPose?: "neutral" | "pointing" | "akimbo" }> = ({
   x,
@@ -289,68 +377,72 @@ export const RunaRig: React.FC<CommonRigProps & { armPose?: "neutral" | "pointin
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
-      {showContactShadow && <ellipse cx={0} cy={2} rx={42} ry={9.5} fill="#12161B" fillOpacity="0.32" />}
-      {/* Feet */}
-      <ellipse cx={-8} cy={-2} rx={11} ry={4.5} fill={skinBase} stroke="#231D1A" strokeWidth="1.4" />
-      <ellipse cx={12} cy={-2} rx={11} ry={4.5} fill={skinBase} stroke="#231D1A" strokeWidth="1.4" />
+      {showContactShadow && <ellipse cx={0} cy={2} rx={40} ry={9} fill="#12161B" fillOpacity="0.3" />}
+      <ellipse cx={-8} cy={-2} rx={10.5} ry={4.2} fill={skinBase} stroke="#231D1A" strokeWidth="1.3" />
+      <ellipse cx={12} cy={-2} rx={10.5} ry={4.2} fill={skinBase} stroke="#231D1A" strokeWidth="1.3" />
 
-      {/* Maroon printed cotton sari */}
-      <path d="M-28 -10 L-22 -142 L24 -142 L30 -10 C12 -3, -12 -3, -28 -10 Z" fill={HERO_COLORS.runaSariBase} stroke="#24191B" strokeWidth="2.1" />
-      <path d="M-28 -10 L-22 -142 L24 -142 L30 -10 Z" fill="url(#cottonWeaveTex)" />
-      {/* Gold-ochre border */}
-      <path d="M-28 -14 C-10 -8, 12 -8, 30 -14" stroke={HERO_COLORS.runaSariBorder} strokeWidth="6" fill="none" />
-      <path d="M-8 -138 L-11 -10 M6 -138 L9 -10" stroke="#57222B" strokeWidth="2" strokeOpacity="0.6" />
+      <path d="M-27 -10 L-21 -142 L23 -142 L29 -10 C12 -3, -12 -3, -27 -10 Z" fill={HERO_COLORS.runaSariBase} stroke="#24191B" strokeWidth="2" />
+      <path d="M-27 -10 L-21 -142 L23 -142 L29 -10 Z" fill="url(#cottonWeaveTex)" />
+      <path d="M-27 -14 C-10 -8, 12 -8, 29 -14" stroke={HERO_COLORS.runaSariBorder} strokeWidth="5.5" fill="none" />
+      <path d="M-8 -138 L-11 -10 M6 -138 L9 -10" stroke="#57222B" strokeWidth="1.8" strokeOpacity="0.58" />
 
-      {/* Fitted blouse & draped anchal */}
-      <path d="M-24 -142 L-22 -214 C-12 -224, 12 -224, 22 -214 L24 -142 Z" fill="#632933" stroke="#24191B" strokeWidth="2" />
+      {/* Sloped blouse & draped anchal */}
+      <path d="M-23 -142 L-22 -210 C-14 -223, 14 -223, 22 -210 L23 -142 Z" fill="#632933" stroke="#24191B" strokeWidth="1.9" />
       <path
-        d="M-20 -216 C-2 -198, 14 -168, 26 -134 L8 -132 C-6 -164, -22 -192, -26 -204 Z"
+        d="M-19 -215 C-2 -198, 14 -168, 25 -134 L8 -132 C-6 -164, -21 -192, -25 -204 Z"
         fill={HERO_COLORS.runaSariBase}
         stroke="#24191B"
-        strokeWidth="1.8"
+        strokeWidth="1.7"
       />
-      <path d="M-20 -214 Q4 -176 24 -134" stroke={HERO_COLORS.runaSariBorder} strokeWidth="4" fill="none" />
+      <path d="M-19 -213 Q4 -176 23 -134" stroke={HERO_COLORS.runaSariBorder} strokeWidth="3.8" fill="none" />
 
-      {/* Arms with glass bangles */}
+      {/* Natural anatomical arms */}
       {armPose === "pointing" ? (
         <g>
-          <path d="M18 -206 L58 -196" stroke={skinBase} strokeWidth="11" strokeLinecap="round" />
-          <path d="M18 -206 L58 -196" stroke="#24191B" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-          <line x1={44} y1={-204} x2={44} y2={-193} stroke="#C59859" strokeWidth="3.2" />
+          {/* Back arm resting near hip */}
+          <path d="M-20 -206 C-31 -184, -29 -158, -14 -148" stroke={skinBase} strokeWidth="9" strokeLinecap="round" fill="none" />
+          <path d="M-20 -206 C-31 -184, -29 -158, -14 -148" stroke="#24191B" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          {/* Blouse short sleeve */}
+          <path d="M14 -215 L32 -198 L24 -186 L12 -198 Z" fill="#632933" stroke="#24191B" strokeWidth="1.6" />
+          {/* Bent pointing forearm + glass bangles + pointing hand */}
+          <path d="M25 -193 Q40 -184 56 -194" stroke={skinBase} strokeWidth="8.5" strokeLinecap="round" fill="none" />
+          <path d="M25 -193 Q40 -184 56 -194" stroke="#24191B" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          <line x1={46} y1={-196} x2={47} y2={-186} stroke="#C59859" strokeWidth="2.8" />
+          <path d="M55 -195 L66 -197 L64 -192 L54 -191 Z" fill={skinBase} stroke="#24191B" strokeWidth="1.2" />
         </g>
       ) : (
         <g>
-          <path d="M-20 -206 C-34 -182, -32 -156, -14 -148" stroke={skinBase} strokeWidth="10" strokeLinecap="round" fill="none" />
-          <path d="M20 -206 C34 -182, 30 -156, 12 -148" stroke={skinBase} strokeWidth="10" strokeLinecap="round" fill="none" />
-          <circle cx={-15} cy={-148} r={5} fill={skinBase} stroke="#24191B" strokeWidth="1.5" />
-          <circle cx={13} cy={-148} r={5} fill={skinBase} stroke="#24191B" strokeWidth="1.5" />
+          <path d="M-20 -206 C-32 -182, -30 -156, -13 -148" stroke={skinBase} strokeWidth="9" strokeLinecap="round" fill="none" />
+          <path d="M-20 -206 C-32 -182, -30 -156, -13 -148" stroke="#24191B" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          <path d="M20 -206 C32 -182, 28 -156, 12 -148" stroke={skinBase} strokeWidth="9" strokeLinecap="round" fill="none" />
+          <path d="M20 -206 C32 -182, 28 -156, 12 -148" stroke="#24191B" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+          <circle cx={-13} cy={-148} r={4.5} fill={skinBase} stroke="#24191B" strokeWidth="1.3" />
+          <circle cx={12} cy={-148} r={4.5} fill={skinBase} stroke="#24191B" strokeWidth="1.3" />
         </g>
       )}
 
-      {/* Head */}
-      <g transform={`translate(0, ${-248 + breathOffset})`}>
-        <rect x={-7} y={14} width={14} height={16} rx={5} fill={skinShadow} />
-        {/* Neat dark low bun */}
-        <circle cx={-19} cy={4} r={12} fill="#1A1514" stroke="#110E0D" strokeWidth="1.6" />
+      <g transform={`translate(0, ${-247 + breathOffset})`}>
+        <rect x={-6.5} y={13} width={13} height={15} rx={5} fill={skinShadow} />
+        <circle cx={-18.5} cy={4} r={11.5} fill="#1A1514" stroke="#110E0D" strokeWidth="1.5" />
+        <ellipse cx={-15.5} cy={2} rx={3.2} ry={5} fill={skinBase} stroke="#24191B" strokeWidth="1.2" />
         <path
-          d="M-18 -7 C-19 -27, 16 -28, 19 -6 C20 11, 11 23, 0 23 C-12 23, -18 11, -18 -7 Z"
+          d="M-17 -7 C-18 -26, 15 -27, 18 -6 C19 11, 10 22, 0 22 C-11 22, -17 11, -17 -7 Z"
           fill={skinBase}
           stroke="#24191B"
-          strokeWidth="2"
+          strokeWidth="1.9"
         />
-        <path d="M-19 -5 C-19 -28, 16 -30, 19 -9 C10 -17, -6 -17, -15 -5 Z" fill="#1C1716" />
-        {/* Small bindi / tip */}
-        <circle cx={4} cy={-9} r={1.8} fill="#8F2830" />
-        <path d="M4 -2 L7 6 L2 7.5" stroke="#855C45" strokeWidth="1.4" fill="none" />
-        <ExpressiveEyes leftX={-3} rightX={10} y={-3} expression={expression} blink={blink} scale={0.82} />
-        <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor="#7B353B" scale={0.8} />
+        <path d="M-18 -5 C-18 -27, 15 -29, 18 -9 C10 -17, -6 -17, -14 -5 Z" fill="#1C1716" />
+        <circle cx={3.5} cy={-9} r={1.7} fill="#8F2830" />
+        <path d="M3.5 -2 L6.5 5.8 L2 7.3" stroke="#855C45" strokeWidth="1.3" fill="none" />
+        <ExpressiveEyes leftX={-4} rightX={9.5} y={-3} expression={expression} blink={blink} scale={0.8} />
+        <PhoneticMouth x={3} y={13} shape={mouthShape} expression={expression} lipColor="#7B353B" scale={0.78} />
       </g>
     </g>
   );
 };
 
 /**
- * Character Rig: বড় ভাবি (Boro Bhabi — Kamal's wife; cold, procedural boundary-keeper)
+ * Character Rig: বড় ভাবি (Boro Bhabi — Kamal's wife)
  */
 export const BoroBhabiRig: React.FC<CommonRigProps> = ({
   x,
@@ -369,27 +461,27 @@ export const BoroBhabiRig: React.FC<CommonRigProps> = ({
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
-      {showContactShadow && <ellipse cx={0} cy={2} rx={45} ry={10} fill="#12161B" fillOpacity="0.33" />}
-      <path d="M-32 -10 L-26 -140 L26 -140 L33 -10 C12 -3, -12 -3, -32 -10 Z" fill={HERO_COLORS.bhabiSariBase} stroke="#20221D" strokeWidth="2.1" />
-      <path d="M-32 -14 C-10 -8, 12 -8, 33 -14" stroke={HERO_COLORS.bhabiSariBorder} strokeWidth="6" fill="none" />
-      <path d="M-28 -140 L-26 -214 C-14 -225, 14 -225, 26 -214 L28 -140 Z" fill="#46503E" stroke="#20221D" strokeWidth="2" />
-      <path d="M-24 -216 C-2 -198, 16 -166, 28 -134 L10 -132 C-6 -164, -24 -192, -30 -204 Z" fill={HERO_COLORS.bhabiSariBase} stroke="#20221D" strokeWidth="1.8" />
-      <path d="M-24 -214 Q4 -176 26 -134" stroke={HERO_COLORS.bhabiSariBorder} strokeWidth="4" fill="none" />
-      {/* Folded procedural arms */}
-      <path d="M-26 -178 Q0 -164 26 -178 L24 -162 Q0 -150 -24 -162 Z" fill={HERO_COLORS.bhabiSariBase} stroke="#20221D" strokeWidth="1.8" />
-      <g transform={`translate(0, ${-248 + breathOffset})`}>
-        <rect x={-8} y={14} width={16} height={16} rx={5} fill={skinShadow} />
-        <circle cx={-20} cy={4} r={13} fill="#1C1917" />
+      {showContactShadow && <ellipse cx={0} cy={2} rx={44} ry={9.5} fill="#12161B" fillOpacity="0.32" />}
+      <path d="M-31 -10 L-25 -140 L25 -140 L31 -10 C12 -3, -12 -3, -31 -10 Z" fill={HERO_COLORS.bhabiSariBase} stroke="#20221D" strokeWidth="2" />
+      <path d="M-31 -14 C-10 -8, 12 -8, 31 -14" stroke={HERO_COLORS.bhabiSariBorder} strokeWidth="5.5" fill="none" />
+      <path d="M-26 -140 L-25 -210 C-15 -224, 15 -224, 25 -210 L26 -140 Z" fill="#46503E" stroke="#20221D" strokeWidth="1.9" />
+      <path d="M-23 -214 C-2 -198, 15 -166, 27 -134 L10 -132 C-6 -164, -23 -192, -29 -204 Z" fill={HERO_COLORS.bhabiSariBase} stroke="#20221D" strokeWidth="1.7" />
+      <path d="M-23 -213 Q4 -176 25 -134" stroke={HERO_COLORS.bhabiSariBorder} strokeWidth="3.8" fill="none" />
+      <path d="M-25 -178 Q0 -164 25 -178 L23 -162 Q0 -150 -23 -162 Z" fill={HERO_COLORS.bhabiSariBase} stroke="#20221D" strokeWidth="1.7" />
+      <g transform={`translate(0, ${-247 + breathOffset})`}>
+        <rect x={-7.5} y={13} width={15} height={15} rx={5} fill={skinShadow} />
+        <circle cx={-19.5} cy={4} r={12.5} fill="#1C1917" />
+        <ellipse cx={-16.5} cy={2} rx={3.3} ry={5.2} fill={skinBase} stroke="#20221D" strokeWidth="1.2" />
         <path
-          d="M-20 -7 C-21 -27, 18 -28, 21 -6 C22 11, 13 24, 0 24 C-14 24, -20 12, -20 -7 Z"
+          d="M-19 -7 C-20 -26, 17 -27, 20 -6 C21 11, 12 23, 0 23 C-13 23, -19 12, -19 -7 Z"
           fill={skinBase}
           stroke="#20221D"
-          strokeWidth="2"
+          strokeWidth="1.9"
         />
-        <path d="M-21 -5 C-21 -28, 18 -30, 21 -9 C10 -17, -6 -17, -17 -5 Z" fill="#211D1B" />
-        <path d="M4 -2 L7 6 L2 7.5" stroke="#7A543E" strokeWidth="1.5" fill="none" />
-        <ExpressiveEyes leftX={-4} rightX={10} y={-3} expression={expression} blink={blink} scale={0.83} />
-        <PhoneticMouth x={3} y={13} shape={mouthShape} expression={expression} scale={0.82} />
+        <path d="M-20 -5 C-20 -27, 17 -29, 20 -9 C10 -17, -6 -17, -16 -5 Z" fill="#211D1B" />
+        <path d="M3.5 -2 L6.5 5.8 L2 7.3" stroke="#7A543E" strokeWidth="1.4" fill="none" />
+        <ExpressiveEyes leftX={-4.5} rightX={9.5} y={-3} expression={expression} blink={blink} scale={0.81} />
+        <PhoneticMouth x={3} y={13} shape={mouthShape} expression={expression} scale={0.8} />
       </g>
     </g>
   );
@@ -412,38 +504,47 @@ export const NatiRig: React.FC<CommonRigProps & { pointingUp?: boolean }> = ({
 }) => {
   const flipX = facing === "left" ? -1 : 1;
   const skinBase = "#CFA07E";
+  const skinShadow = "#AA7C5D";
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
       {showContactShadow && <ellipse cx={0} cy={2} rx={24} ry={6.5} fill="#12161B" fillOpacity="0.28" />}
-      {/* Short toddler legs */}
-      <rect x={-11} y={-36} width={8} height={34} rx={4} fill={skinBase} stroke="#231D1A" strokeWidth="1.7" />
-      <rect x={4} y={-36} width={8} height={34} rx={4} fill={skinBase} stroke="#231D1A" strokeWidth="1.7" />
-      {/* Shorts */}
-      <path d="M-16 -56 L16 -56 L18 -33 L2 -33 L0 -42 L-2 -33 L-18 -33 Z" fill="#4C5866" stroke="#20252B" strokeWidth="1.7" />
-      {/* Cozy striped cotton jersey */}
-      <path d="M-19 -96 C-12 -102, 12 -102, 19 -96 L21 -54 L-21 -54 Z" fill="#C98A54" stroke="#241C16" strokeWidth="1.9" />
-      <line x1={-19} y1={-82} x2={19} y2={-82} stroke="#EFE6D5" strokeWidth="3.5" />
-      <line x1={-20} y1={-68} x2={20} y2={-68} stroke="#EFE6D5" strokeWidth="3.5" />
-      {/* Arm pointing curiously up at calendar */}
+      <rect x={-11} y={-36} width={8} height={34} rx={4} fill={skinBase} stroke="#231D1A" strokeWidth="1.6" />
+      <rect x={4} y={-36} width={8} height={34} rx={4} fill={skinBase} stroke="#231D1A" strokeWidth="1.6" />
+      <path d="M-16 -56 L16 -56 L18 -33 L2 -33 L0 -42 L-2 -33 L-18 -33 Z" fill="#4C5866" stroke="#20252B" strokeWidth="1.6" />
+      {/* Cozy striped jersey */}
+      <path d="M-18 -96 C-12 -103, 12 -103, 18 -96 L20 -54 L-20 -54 Z" fill="#C98A54" stroke="#241C16" strokeWidth="1.8" />
+      <line x1={-18} y1={-82} x2={18} y2={-82} stroke="#EFE6D5" strokeWidth="3.2" />
+      <line x1={-19} y1={-68} x2={19} y2={-68} stroke="#EFE6D5" strokeWidth="3.2" />
+      {/* Both little toddler arms */}
+      <path d="M-17 -92 L-23 -64" stroke={skinBase} strokeWidth="7.5" strokeLinecap="round" />
+      <path d="M-17 -92 L-23 -64" stroke="#241C16" strokeWidth="1.4" strokeLinecap="round" fill="none" />
       {pointingUp ? (
-        <path d="M14 -92 L36 -124" stroke={skinBase} strokeWidth="8.5" strokeLinecap="round" />
+        <g>
+          <path d="M15 -92 L35 -124" stroke={skinBase} strokeWidth="7.8" strokeLinecap="round" />
+          <path d="M15 -92 L35 -124" stroke="#241C16" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+          <circle cx={36} cy={-126} r={3.8} fill={skinBase} stroke="#241C16" strokeWidth="1.2" />
+        </g>
       ) : (
-        <path d="M16 -92 L24 -64" stroke={skinBase} strokeWidth="8" strokeLinecap="round" />
+        <g>
+          <path d="M17 -92 L23 -64" stroke={skinBase} strokeWidth="7.5" strokeLinecap="round" />
+          <path d="M17 -92 L23 -64" stroke="#241C16" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+        </g>
       )}
-      {/* Head (authentic 4yo proportions) */}
-      <g transform={`translate(0, ${-122 + breathOffset})`}>
-        <ellipse cx={0} cy={0} rx={19} ry={20} fill={skinBase} stroke="#241C16" strokeWidth="1.9" />
-        <path d="M-20 -4 C-20 -25, 19 -26, 20 -6 C12 -14, -7 -14, -20 -4 Z" fill="#1F1A17" />
-        <ExpressiveEyes leftX={-4} rightX={9} y={-1} expression={expression} blink={blink} scale={0.9} />
-        <PhoneticMouth x={3} y={10.5} shape={mouthShape} expression={expression} scale={0.78} />
+      <g transform={`translate(0, ${-121 + breathOffset})`}>
+        <rect x={-5} y={12} width={10} height={10} rx={4} fill={skinShadow} />
+        <ellipse cx={-16.5} cy={1} rx={3.3} ry={5} fill={skinBase} stroke="#241C16" strokeWidth="1.2" />
+        <ellipse cx={0} cy={0} rx={18} ry={19} fill={skinBase} stroke="#241C16" strokeWidth="1.8" />
+        <path d="M-19 -4 C-19 -24, 18 -25, 19 -6 C12 -14, -7 -14, -19 -4 Z" fill="#1F1A17" />
+        <ExpressiveEyes leftX={-4.5} rightX={8.5} y={-1} expression={expression} blink={blink} scale={0.85} />
+        <PhoneticMouth x={2.5} y={10} shape={mouthShape} expression={expression} scale={0.75} />
       </g>
     </g>
   );
 };
 
 /**
- * Character Rig: ইমাম সাহেব (Imam Saheb — dignified elder in white panjabi, tupi, grey beard)
+ * Character Rig: ইমাম সাহেব (Imam Saheb — dignified village elder)
  */
 export const ImamSahebRig: React.FC<CommonRigProps & { holdingLetter?: boolean }> = ({
   x,
@@ -459,32 +560,50 @@ export const ImamSahebRig: React.FC<CommonRigProps & { holdingLetter?: boolean }
 }) => {
   const flipX = facing === "left" ? -1 : 1;
   const skinBase = "#BF8E6E";
+  const skinShadow = "#986B4E";
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
       {showContactShadow && <ellipse cx={0} cy={2} rx={44} ry={10} fill="#12161B" fillOpacity="0.32" />}
-      {/* White pajama */}
-      <path d="M-22 -110 L22 -110 L24 -6 L5 -6 L0 -68 L-5 -6 L-24 -6 Z" fill="#DCD9CF" stroke="#24221F" strokeWidth="1.9" />
-      {/* Long white panjabi */}
-      <path d="M-32 -224 C-20 -234, 20 -234, 32 -224 L36 -86 C14 -80, -14 -80, -36 -86 Z" fill="#EAE7DE" stroke="#24221F" strokeWidth="2.1" />
-      {/* Shawl over shoulder */}
-      <path d="M-24 -224 L-8 -224 L-12 -136 L-30 -136 Z" fill="#8C8678" stroke="#24221F" strokeWidth="1.6" />
-      {/* Hands holding Ma's letter */}
+      <path d="M-21 -110 L21 -110 L23 -6 L5 -6 L0 -68 L-5 -6 L-23 -6 Z" fill="#DCD9CF" stroke="#24221F" strokeWidth="1.9" />
+      <path
+        d="M-12 -232 C-24 -230, -32 -220, -33 -208 L-35 -86 C-14 -80, 14 -80, 35 -86 L33 -208 C32 -220, 24 -230, 12 -232 Z"
+        fill="#EAE7DE"
+        stroke="#24221F"
+        strokeWidth="2"
+      />
+      {/* Draped warm winter shawl */}
+      <path d="M-24 -226 L-8 -226 L-12 -132 L-29 -132 Z" fill="#8C8678" stroke="#24221F" strokeWidth="1.5" />
+      {/* Curved sleeves & hands gently holding Ma's letter */}
+      <path
+        d="M-31 -210 C-39 -186, -34 -164, -14 -158 L-12 -148 C-34 -152, -46 -174, -39 -202 Z"
+        fill="#EAE7DE"
+        stroke="#24221F"
+        strokeWidth="1.8"
+      />
+      <path
+        d="M31 -210 C40 -186, 36 -166, 22 -158 L16 -148 C34 -154, 46 -174, 39 -202 Z"
+        fill="#EAE7DE"
+        stroke="#24221F"
+        strokeWidth="1.8"
+      />
       {holdingLetter && (
-        <g transform="translate(26, -162)">
-          <rect x={-12} y={-16} width={28} height={34} rx={2} fill="#EFE9D8" stroke="#362F28" strokeWidth="1.6" transform="rotate(-8)" />
-          <line x1={-6} y1={-8} x2={10} y2={-10} stroke="#6A5F52" strokeWidth="1.2" />
-          <line x1={-5} y1={0} x2={11} y2={-2} stroke="#6A5F52" strokeWidth="1.2" />
-          <line x1={-4} y1={8} x2={8} y2={6} stroke="#6A5F52" strokeWidth="1.2" />
+        <g transform="translate(8, -156)">
+          <rect x={-14} y={-18} width={30} height={36} rx={2} fill="#EFE9D8" stroke="#362F28" strokeWidth="1.6" transform="rotate(-6)" />
+          <line x1={-7} y1={-9} x2={10} y2={-11} stroke="#6A5F52" strokeWidth="1.2" />
+          <line x1={-6} y1={-1} x2={11} y2={-3} stroke="#6A5F52" strokeWidth="1.2" />
+          <line x1={-5} y1={7} x2={8} y2={5} stroke="#6A5F52" strokeWidth="1.2" />
+          <circle cx={-12} cy={4} r={5.5} fill={skinBase} stroke="#24221F" strokeWidth="1.3" />
+          <circle cx={14} cy={3} r={5.5} fill={skinBase} stroke="#24221F" strokeWidth="1.3" />
         </g>
       )}
-      <g transform={`translate(0, ${-258 + breathOffset})`}>
-        <ellipse cx={0} cy={0} rx={20} ry={24} fill={skinBase} stroke="#24221F" strokeWidth="2" />
-        {/* Trimmed grey beard */}
-        <path d="M-17 4 C-16 24, 16 24, 18 4 C10 14, -10 14, -17 4 Z" fill="#C4C3BE" stroke="#353431" strokeWidth="1.5" />
-        {/* White skullcap (টুপি) */}
-        <path d="M-20 -10 C-19 -28, 19 -28, 20 -10 Z" fill="#F2EFE6" stroke="#2A2825" strokeWidth="1.8" />
-        <ExpressiveEyes leftX={-4} rightX={10} y={-4} expression={expression} blink={blink} browColor="#6B6A66" scale={0.82} />
-        <PhoneticMouth x={3} y={11} shape={mouthShape} expression={expression} scale={0.78} />
+      <g transform={`translate(0, ${-257 + breathOffset})`}>
+        <rect x={-8} y={13} width={16} height={16} rx={5} fill={skinShadow} />
+        <ellipse cx={-18.5} cy={1} rx={3.5} ry={5.5} fill={skinShadow} stroke="#24221F" strokeWidth="1.2" />
+        <ellipse cx={0} cy={0} rx={19} ry={23} fill={skinBase} stroke="#24221F" strokeWidth="1.9" />
+        <path d="M-16 4 C-15 23, 15 23, 17 4 C10 14, -10 14, -16 4 Z" fill="#C4C3BE" stroke="#353431" strokeWidth="1.4" />
+        <path d="M-19 -10 C-18 -27, 18 -27, 19 -10 Z" fill="#F2EFE6" stroke="#2A2825" strokeWidth="1.7" />
+        <ExpressiveEyes leftX={-4.5} rightX={9.5} y={-4} expression={expression} blink={blink} browColor="#6B6A66" scale={0.8} />
+        <PhoneticMouth x={2.5} y={11} shape={mouthShape} expression={expression} scale={0.76} />
       </g>
     </g>
   );
