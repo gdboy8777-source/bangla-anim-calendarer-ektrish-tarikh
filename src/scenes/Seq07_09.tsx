@@ -189,19 +189,26 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + eased * 0.12} focusX={960} focusY={555} frame={globalFrame} handheld={0.25}>
-              <BazaarStallSet mode="cloth" mood="memory_warm" frame={globalFrame} showHangingSweater={true}>
-                <SupportingAdultRig x={1240} y={840} scale={1.18} facing="left" role="shopkeeper" expression="neutral" />
-                <MaRig
-                  x={maX}
-                  y={855}
-                  scale={1.18}
-                  facing={walking ? "left" : "right"}
-                  age="elderly"
-                  posture={walking ? "walking" : "standing"}
-                  walkPhase={walking ? ((760 - maX) / 42) * Math.PI : 0}
-                  holdingStick={true}
-                  expression={walking ? "sad" : "tender"}
-                />
+              <BazaarStallSet
+                mode="cloth"
+                mood="memory_warm"
+                frame={globalFrame}
+                showHangingSweater={true}
+                foregroundChildren={
+                  <MaRig
+                    x={maX}
+                    y={1035}
+                    scale={1.52}
+                    facing={walking ? "left" : "right"}
+                    age="elderly"
+                    posture={walking ? "walking" : "standing"}
+                    walkPhase={walking ? ((760 - maX) / 42) * Math.PI : 0}
+                    holdingStick={true}
+                    expression={walking ? "sad" : "tender"}
+                  />
+                }
+              >
+                <SupportingAdultRig x={1235} y={875} scale={1.34} facing="left" role="shopkeeper" expression="neutral" />
               </BazaarStallSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />

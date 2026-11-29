@@ -330,15 +330,16 @@ export const RaselRig: React.FC<
         </g>
       ) : armPose === "writing" ? (
         <g>
-          {/* Front arm bent naturally onto study desk gripping a blue ballpoint pen */}
+          {/* Front arm resting forward at desk height gripping a blue ballpoint pen onto open notebook */}
           <path
-            d="M24 -216 C32 -188, 44 -166, 68 -154 L63 -143 C36 -156, 22 -180, 16 -204 Z"
+            d="M24 -216 C34 -198, 52 -192, 74 -196 L72 -184 C46 -180, 26 -188, 16 -204 Z"
             fill={shirtFill}
             stroke="#1B1F24"
             strokeWidth="1.9"
           />
-          <ellipse cx={68} cy={-148} rx={7} ry={5} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
-          <line x1={65} y1={-152} x2={82} y2={-140} stroke="#244B7A" strokeWidth="3.2" strokeLinecap="round" />
+          <ellipse cx={75} cy={-191} rx={7} ry={5} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
+          <line x1={71} y1={-196} x2={90} y2={-186} stroke="#244B7A" strokeWidth="3.4" strokeLinecap="round" />
+          <circle cx={91} cy={-185.5} r={1.6} fill="#142238" />
         </g>
       ) : armPose === "holding_inhaler" ? (
         <g>

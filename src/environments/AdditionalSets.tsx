@@ -26,8 +26,9 @@ export const BazaarStallSet: React.FC<{
   mood?: MoodPreset;
   showHeroSweater?: boolean;
   showHangingSweater?: boolean;
+  foregroundChildren?: React.ReactNode;
   children?: React.ReactNode;
-}> = ({ mode, frame = 0, mood = "day_muted", showHeroSweater = true, showHangingSweater, children }) => {
+}> = ({ mode, frame = 0, mood = "day_muted", showHeroSweater = true, showHangingSweater, foregroundChildren, children }) => {
   const showSweater = showHangingSweater !== undefined ? showHangingSweater : showHeroSweater;
   const p = SCENE_PALETTES[mood];
   const bulbGlow = 0.88 + Math.sin(frame * 0.16) * 0.08;
@@ -210,14 +211,14 @@ export const BazaarStallSet: React.FC<{
           <g transform="translate(116, 178)">
             <rect x={0} y={0} width={96} height={625} fill="#256E6D" stroke="#133837" strokeWidth="3" />
             <rect x={6} y={10} width={84} height={605} fill="none" stroke="#85C7C4" strokeWidth="1.6" opacity={0.55} />
-            {["এখানে", "চাল", "ডাল", "তেল", "চিনি", "মসলা", "সাবান", "বিস্কুট", "পাওয়া", "যায়"].map((w, idx) => (
+            {["এখানে", "চাল", "ডাল", "তেল", "চিনি", "মসলা", "সাবান", "বিস্কুট"].map((w, idx) => (
               <text
                 key={w}
                 x={48}
                 y={58 + idx * 54}
                 textAnchor="middle"
                 fill="#F7F2E2"
-                fontSize={idx === 0 || idx >= 8 ? 19 : 23}
+                fontSize={idx === 0 ? 19 : 23}
                 fontWeight={700}
                 fontFamily="Noto Sans Bengali, sans-serif"
               >
@@ -482,6 +483,9 @@ export const BazaarStallSet: React.FC<{
           </g>
         )}
       </g>
+
+      {/* Optional foreground customers/visitors standing IN FRONT of the shop counter */}
+      {foregroundChildren}
 
       <AmbientLifeLayer frame={frame} mode={mode === "cloth" ? "memory_warm" : "day_muted"} bulbPos={{ x: 1020, y: 230 }} />
       <rect x={0} y={0} width={1920} height={1080} fill={p.ambientCoolOverlay} fillOpacity={p.ambientCoolOpacity * 0.62} pointerEvents="none" />
@@ -1189,26 +1193,27 @@ export const SimpleRoomSet: React.FC<{
             <path d="M12 -24 Q190 -90 365 -24" fill="#E8ECEF" fillOpacity="0.65" stroke="#8C969E" strokeWidth="2" />
           </g>
 
-          {/* Wooden student study desk, glowing brass table lamp, open textbook & chair */}
-          <rect x={210} y={585} width={580} height={26} fill="#6B4D33" stroke="#24190F" strokeWidth="2.6" />
-          <rect x={240} y={611} width={22} height={225} fill="#523A25" />
-          <rect x={740} y={611} width={22} height={225} fill="#523A25" />
+          {/* Wooden student study desk (y=624), glowing brass table lamp, stacked textbooks left, open notebook right under Rasel's pen & chair */}
+          <rect x={210} y={624} width={540} height={24} fill="#6B4D33" stroke="#24190F" strokeWidth="2.6" />
+          <rect x={236} y={648} width={22} height={188} fill="#523A25" />
+          <rect x={706} y={648} width={22} height={188} fill="#523A25" />
           {/* Warm desk lamp glowing on open notebook */}
-          <circle cx={340} cy={520} r={165} fill="#FFD27A" fillOpacity="0.26" filter="url(#lampGlowBlur)" />
-          <path d="M292 585 L314 585 L306 512 L348 485" stroke="#2D2620" strokeWidth="5" fill="none" />
-          <polygon points="328,486 376,472 388,504 334,510" fill="#B88E46" stroke="#2D2212" strokeWidth="2.4" />
-          {/* Stacked college textbooks & open notebook */}
-          <rect x={605} y={548} width={145} height={18} fill="#3F5C78" stroke="#18232E" strokeWidth="1.8" />
-          <rect x={615} y={530} width={130} height={18} fill="#8C483B" stroke="#261411" strokeWidth="1.8" />
-          <rect x={621} y={514} width={118} height={16} fill="#5C7352" stroke="#1A2416" strokeWidth="1.8" />
-          <path d="M395 582 L475 568 L560 582 L555 552 L475 544 L400 552 Z" fill="#F2ECE0" stroke="#363026" strokeWidth="2.2" />
-          {/* Wooden student study chair aligned for chair-seated Rasel (backrest right, seat plank y=704) */}
-          <g transform="translate(760, 704)">
-            <rect x={46} y={-122} width={18} height={248} rx={3} fill="#543A24" stroke="#22160D" strokeWidth="2.4" />
-            <rect x={-52} y={0} width={112} height={18} rx={3} fill="#6B4C32" stroke="#22160D" strokeWidth="2.4" />
-            <rect x={-46} y={18} width={16} height={108} fill="#4D3520" stroke="#22160D" strokeWidth="2" />
-            <rect x={34} y={18} width={16} height={108} fill="#4D3520" stroke="#22160D" strokeWidth="2" />
-            <line x1={-40} y1={72} x2={42} y2={72} stroke="#442E1B" strokeWidth="7" />
+          <circle cx={430} cy={555} r={168} fill="#FFD27A" fillOpacity="0.26" filter="url(#lampGlowBlur)" />
+          <path d="M352 624 L374 624 L366 552 L408 525" stroke="#2D2620" strokeWidth="5" fill="none" />
+          <polygon points="388,526 436,512 448,544 394,550" fill="#B88E46" stroke="#2D2212" strokeWidth="2.4" />
+          {/* Stacked college textbooks left */}
+          <rect x={224} y={606} width={118} height={18} fill="#3F5C78" stroke="#18232E" strokeWidth="1.8" />
+          <rect x={232} y={588} width={104} height={18} fill="#8C483B" stroke="#261411" strokeWidth="1.8" />
+          <rect x={238} y={572} width={92} height={16} fill="#5C7352" stroke="#1A2416" strokeWidth="1.8" />
+          {/* Open study notebook right in front of Rasel's writing hand & blue pen! */}
+          <path d="M510 622 L592 610 L674 622 L668 594 L592 586 L516 594 Z" fill="#F2ECE0" stroke="#363026" strokeWidth="2.2" />
+          {/* Wooden student study chair aligned for chair-seated Rasel (backrest right, seat plank y=708) */}
+          <g transform="translate(736, 708)">
+            <rect x={44} y={-120} width={18} height={244} rx={3} fill="#543A24" stroke="#22160D" strokeWidth="2.4" />
+            <rect x={-52} y={0} width={108} height={18} rx={3} fill="#6B4C32" stroke="#22160D" strokeWidth="2.4" />
+            <rect x={-44} y={18} width={16} height={106} fill="#4D3520" stroke="#22160D" strokeWidth="2" />
+            <rect x={32} y={18} width={16} height={106} fill="#4D3520" stroke="#22160D" strokeWidth="2" />
+            <line x1={-38} y1={72} x2={40} y2={72} stroke="#442E1B" strokeWidth="7" />
           </g>
         </g>
       ) : (

@@ -894,11 +894,16 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.04 + eased * 0.12} focusX={960} focusY={585} frame={globalFrame} handheld={0.24}>
-              <BazaarStallSet mode="grocery" mood="memory_warm" frame={globalFrame}>
+              <BazaarStallSet
+                mode="grocery"
+                mood="memory_warm"
+                frame={globalFrame}
+                foregroundChildren={
+                  <MaRig x={625} y={1045} scale={1.58} facing="right" age="mid_age" posture="standing" expression="tender" frame={globalFrame} />
+                }
+              >
                 {/* Kamal stands proudly BEHIND his authentic Bangladeshi mudir dokan wooden counter! */}
-                <KamalRig x={1085} y={845} scale={1.34} facing="left" age="adult" expression="tender" frame={globalFrame} />
-                {/* Mid-age Ma stands left looking warmly at the grocery shop her jewelry built */}
-                <MaRig x={665} y={860} scale={1.24} facing="right" age="mid_age" posture="standing" expression="tender" frame={globalFrame} />
+                <KamalRig x={1115} y={885} scale={1.45} facing="left" age="adult" expression="tender" frame={globalFrame} />
               </BazaarStallSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -923,8 +928,8 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <CameraRig zoom={progress >= 0.72 ? 1.24 : 1.04 + eased * 0.12} focusX={progress >= 0.72 ? 640 : 880} focusY={570} frame={globalFrame} handheld={0.22}>
               <SimpleRoomSet mode="mess" mood="memory_warm" frame={globalFrame}>
                 <RaselRig
-                  x={760}
-                  y={828}
+                  x={736}
+                  y={832}
                   scale={1.48}
                   facing="left"
                   age="adult"
