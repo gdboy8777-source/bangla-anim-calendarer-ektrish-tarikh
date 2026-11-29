@@ -13,7 +13,10 @@ export type MaArmAction =
   | "reaching_out"
   | "stamping_thumb"
   | "offering_sweet"
-  | "pedaling_dheki";
+  | "offering_money"
+  | "clinging_pillar"
+  | "pedaling_dheki"
+  | "knocking";
 
 export type MaRigProps = {
   x: number;
@@ -22,12 +25,14 @@ export type MaRigProps = {
   facing?: "right" | "left";
   age?: MaAge;
   posture?: MaPosture;
+  seatStyle?: "floor" | "bench";
   armAction?: MaArmAction;
   /** 0..1 continuous lift factor for mug / inhaler / reaching actions */
   actionLift?: number;
   expression?: Expression;
   mouthShape?: MouthShape;
   blink?: boolean;
+  frame?: number;
   walkPhase?: number;
   breathOffset?: number;
   holdingStick?: boolean;
@@ -35,6 +40,7 @@ export type MaRigProps = {
   bundleFuller?: boolean;
   coldTint?: boolean;
   showContactShadow?: boolean;
+  idPrefix?: string;
 };
 
 /**
@@ -48,11 +54,13 @@ export const MaRig: React.FC<MaRigProps> = ({
   facing = "right",
   age = "elderly",
   posture = "standing",
+  seatStyle = "floor",
   armAction = "default",
   actionLift = 0,
   expression = "sad",
   mouthShape = "X",
   blink = false,
+  frame,
   walkPhase = 0,
   breathOffset = 0,
   holdingStick = false,
@@ -60,7 +68,12 @@ export const MaRig: React.FC<MaRigProps> = ({
   bundleFuller = false,
   coldTint = false,
   showContactShadow = true,
+  idPrefix,
 }) => {
+  const autoBlink = frame !== undefined ? frame % 126 >= 122 : false;
+  const effBlink = blink || autoBlink;
+  const effBreath = breathOffset !== 0 ? breathOffset : frame !== undefined ? Math.sin(frame * 0.068) * 2.2 : 0;
+  const eyePrefix = idPrefix || `maEye_${Math.round(x)}_${Math.round(y)}_${posture}`;
   const isElderly = age === "elderly";
   const isYoung = age === "young_widow";
 
@@ -161,6 +174,7 @@ export const MaRig: React.FC<MaRigProps> = ({
             cataract={true}
             browColor="#5D5C58"
             scale={0.76}
+            idPrefix={`${eyePrefix}_curled`}
           />
           <PhoneticMouth x={-4} y={11.5} shape="X" expression="still_half_open" lipColor={lipColor} scale={0.76} toothless={isElderly} coldBlue={coldTint} />
         </g>
@@ -168,26 +182,62 @@ export const MaRig: React.FC<MaRigProps> = ({
     );
   }
 
-  // Sitting posture (on bamboo chouki or woven floor mat)
+  // Sitting posture (on bamboo chouki/bench OR woven floor mat — TRUE ANATOMICAL LEGS & FEET, fixes #130!)
   if (posture === "sitting") {
+    const isBench = seatStyle === "bench";
     return (
       <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
         {showContactShadow && (
-          <ellipse cx={0} cy={2} rx={52} ry={10} fill="#12161B" fillOpacity="0.28" />
+          <ellipse cx={isBench ? 22 : 6} cy={isBench ? 44 : 2} rx={isBench ? 48 : 58} ry={10} fill="#12161B" fillOpacity="0.28" />
         )}
-        {/* Seated legs wrapped gracefully in cotton sari */}
-        <path
-          d="M-30 -64 C-12 -72, 24 -70, 40 -52 C48 -40, 46 -12, 36 -2 L-24 -2 C-36 -16, -40 -46, -30 -64 Z"
-          fill={sariMain}
-          stroke="#211D1A"
-          strokeWidth="2"
-        />
-        <path d="M-24 -2 C-8 -10, 18 -10, 36 -2" stroke={sariBorder} strokeWidth="4.5" fill="none" />
-        <ellipse cx={33} cy={-1} rx={11} ry={4.6} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
+
+        {isBench ? (
+          /* BENCH-SEATED LEGS: clear lap thighs projecting forward + knee bend + sari-draped shins hanging down + BOTH bare feet! */
+          <g>
+            {/* Back foot & shin */}
+            <path
+              d="M16 -52 C34 -50, 44 -40, 44 -20 L40 34 L22 34 L24 -16 C16 -22, 6 -28, 6 -44 Z"
+              fill={sariShadow}
+              stroke="#211D1A"
+              strokeWidth="1.8"
+            />
+            <ellipse cx={36} cy={38} rx={12.5} ry={5} fill={skinShadow} stroke="#211D1A" strokeWidth="1.5" />
+            {/* Front thigh projecting cleanly forward + bent knee + hanging shin draped in sari */}
+            <path
+              d="M-28 -64 C-8 -72, 34 -70, 56 -56 C64 -48, 62 -16, 56 36 L28 36 C28 2, 26 -24, 22 -30 C6 -28, -16 -30, -30 -36 C-38 -44, -36 -58, -28 -64 Z"
+              fill={sariMain}
+              stroke="#211D1A"
+              strokeWidth="2"
+            />
+            {/* Knee shadow crease & hem border */}
+            <path d="M22 -30 C34 -34, 48 -40, 56 -50" stroke={sariShadow} strokeWidth="2.4" fill="none" />
+            <path d="M28 32 Q42 36 56 32" stroke={sariBorder} strokeWidth="4.6" fill="none" />
+            {/* Front bare ankle & grounded foot */}
+            <path d="M36 35 L48 35 L56 41 C58 44, 52 46, 38 45 C32 45, 30 41, 36 35 Z" fill={skinBase} stroke="#211D1A" strokeWidth="1.6" />
+          </g>
+        ) : (
+          /* FLOOR-SEATED LEGS: real cross-legged / tucked knees, sari folds, and both visible bare feet! */
+          <g>
+            {/* Back tucked foot peeking under knee */}
+            <ellipse cx={-26} cy={-2} rx={11.5} ry={4.6} fill={skinShadow} stroke="#211D1A" strokeWidth="1.4" />
+            {/* Wide folded thighs & knees wrapped gracefully in cotton sari */}
+            <path
+              d="M-32 -66 C-10 -76, 30 -72, 54 -52 C62 -40, 60 -12, 46 -2 L-30 -2 C-44 -14, -46 -46, -32 -66 Z"
+              fill={sariMain}
+              stroke="#211D1A"
+              strokeWidth="2"
+            />
+            {/* Inner knee/thigh drapery crease showing clear bent legs */}
+            <path d="M-12 -52 C10 -46, 32 -36, 46 -24 M-26 -18 C-4 -24, 22 -22, 46 -12" stroke={sariShadow} strokeWidth="2.4" fill="none" />
+            <path d="M-30 -3 C-8 -10, 22 -10, 46 -3" stroke={sariBorder} strokeWidth="4.5" fill="none" />
+            {/* Front bare foot resting cleanly on floor */}
+            <ellipse cx={46} cy={-1} rx={12.5} ry={4.8} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
+          </g>
+        )}
 
         {/* Gently curved torso with realistic shoulder slope */}
         <path
-          d="M-24 -144 C-18 -160, 14 -158, 22 -138 C28 -116, 28 -84, 22 -64 L-26 -64 C-32 -88, -32 -120, -24 -144 Z"
+          d={`M-24 -144 C-18 -160, 14 -158, 22 -138 C28 -116, 28 -84, 22 -64 L-26 -64 C-32 -88, -32 -120, -24 -144 Z`}
           fill={sariMain}
           stroke="#211D1A"
           strokeWidth="2"
@@ -200,10 +250,9 @@ export const MaRig: React.FC<MaRigProps> = ({
         />
         <path d="M-20 -148 Q4 -116 22 -66" stroke={sariBorder} strokeWidth="3.2" fill="none" />
 
-        {/* Strictly owned front arm + hand (supports resting on lap, holding plate, lifting aluminum mug, or inhaler) */}
+        {/* Strictly owned front arm + hand (supports resting on lap, holding plate, lifting aluminum mug, inhaler, offering sweet/money, clinging pillar) */}
         {armAction === "holding_mug" ? (
           <g>
-            {/* Elbow bends smoothly upward as Ma lifts aluminum mug to drink */}
             <path
               d={`M-14 -132 C-12 -106, ${6 + actionLift * 6} ${-90 - actionLift * 22}, ${30 - actionLift * 8} ${-92 - actionLift * 64}`}
               stroke={sariMain}
@@ -218,7 +267,6 @@ export const MaRig: React.FC<MaRigProps> = ({
               strokeLinecap="round"
               fill="none"
             />
-            {/* Aluminum mug gripped directly inside Ma's hand */}
             <AluminumMug
               x={38 - actionLift * 14}
               y={-94 - actionLift * 64}
@@ -259,9 +307,8 @@ export const MaRig: React.FC<MaRigProps> = ({
             />
             <circle cx={24 - actionLift * 6} cy={-132 - actionLift * 28} r={6} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
           </g>
-        ) : armAction === "offering_sweet" ? (
+        ) : armAction === "offering_sweet" || armAction === "offering_money" ? (
           <g>
-            {/* Ma gently extends hand holding a small white batasha sweet toward grandson */}
             <path
               d={`M-14 -132 C-6 -108, 16 -100, ${44 + actionLift * 14} ${-104 - actionLift * 8}`}
               stroke={sariMain}
@@ -277,8 +324,18 @@ export const MaRig: React.FC<MaRigProps> = ({
               fill="none"
             />
             <ellipse cx={47 + actionLift * 14} cy={-104 - actionLift * 8} rx={7} ry={4.6} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
-            {/* Small white sugar batasha sweet resting cleanly in open palm */}
-            <ellipse cx={50 + actionLift * 14} cy={-109 - actionLift * 8} rx={5.5} ry={3.2} fill="#F2ECE0" stroke="#9B8E7A" strokeWidth="1.2" />
+            {armAction === "offering_sweet" ? (
+              <ellipse cx={50 + actionLift * 14} cy={-109 - actionLift * 8} rx={5.5} ry={3.2} fill="#F2ECE0" stroke="#9B8E7A" strokeWidth="1.2" />
+            ) : (
+              <rect x={44 + actionLift * 14} y={-114 - actionLift * 8} width={16} height={9} rx={1.5} fill="#8FA67B" stroke="#364A2B" strokeWidth="1.2" />
+            )}
+          </g>
+        ) : armAction === "clinging_pillar" ? (
+          <g>
+            {/* Both frail arms reaching forward/around to grip verandah pillar */}
+            <path d="M-12 -134 C8 -126, 26 -124, 46 -126" stroke={sariMain} strokeWidth="11.5" strokeLinecap="round" fill="none" />
+            <path d="M-12 -134 C8 -126, 26 -124, 46 -126" stroke="#211D1A" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+            <ellipse cx={48} cy={-126} rx={7} ry={5} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
           </g>
         ) : (
           <g>
@@ -302,7 +359,7 @@ export const MaRig: React.FC<MaRigProps> = ({
         {holdingBundle && <ClothBundle x={24} y={-88} scale={0.62} fuller={bundleFuller} />}
 
         {/* Head */}
-        <g transform={`translate(${isElderly ? 7 : 2}, ${-179 + breathOffset}) rotate(${isElderly ? 5 : 0})`}>
+        <g transform={`translate(${isElderly ? 7 : 2}, ${-179 + effBreath}) rotate(${isElderly ? 5 : 0})`}>
           <rect x={-6.5} y={13} width={13} height={14} rx={5} fill={skinShadow} />
           <circle cx={-20} cy={3} r={12.5} fill={hairShadow} stroke="#211D1A" strokeWidth="1.7" />
           <circle cx={-18} cy={1} r={9.5} fill={hairColor} />
@@ -342,10 +399,11 @@ export const MaRig: React.FC<MaRigProps> = ({
             rightX={10.5}
             y={-3}
             expression={expression}
-            blink={blink}
+            blink={effBlink}
             cataract={isElderly}
             browColor={isElderly ? "#6B6A64" : "#221D1A"}
             scale={0.8}
+            idPrefix={`${eyePrefix}_sit`}
           />
           <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.78} toothless={isElderly} coldBlue={coldTint} />
         </g>
@@ -481,6 +539,24 @@ export const MaRig: React.FC<MaRigProps> = ({
             />
             <circle cx={50 + stoop * 0.4} cy={-bodyH * 0.64} r={5.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
           </g>
+        ) : armAction === "knocking" ? (
+          <g>
+            {/* Raised trembling hand knocking rhythmically against Kamal's closed timber door! */}
+            {(() => {
+              const knockTap = frame !== undefined ? Math.max(0, Math.sin(frame * 0.45)) * 12 : 6;
+              return (
+                <>
+                  <path
+                    d={`M${8 + stoop * 0.7} ${-bodyH * 0.77} C${28 + knockTap * 0.4} ${-bodyH * 0.80}, ${42 + knockTap * 0.7} ${-bodyH * 0.86}, ${56 + knockTap} ${-bodyH * 0.84} L${52 + knockTap} ${-bodyH * 0.76} C${36 + knockTap * 0.6} ${-bodyH * 0.78}, ${22 + knockTap * 0.3} ${-bodyH * 0.73}, ${4 + stoop * 0.6} ${-bodyH * 0.70} Z`}
+                    fill={sariMain}
+                    stroke="#211D1A"
+                    strokeWidth="1.8"
+                  />
+                  <ellipse cx={58 + knockTap} cy={-bodyH * 0.80} rx={6.8} ry={5.4} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
+                </>
+              );
+            })()}
+          </g>
         ) : (
           <g>
             <path
@@ -507,7 +583,7 @@ export const MaRig: React.FC<MaRigProps> = ({
         )}
 
         {/* Head & Neck */}
-        <g transform={`translate(${stoop + 3}, ${-bodyH * 0.89 + breathOffset}) rotate(${isElderly ? 6 : 0})`}>
+        <g transform={`translate(${stoop + 3}, ${-bodyH * 0.89 + effBreath}) rotate(${isElderly ? 6 : 0})`}>
           <rect x={-6.5} y={13} width={13} height={14} rx={5} fill={skinShadow} />
           <circle cx={-19} cy={3} r={12.5} fill={hairShadow} stroke="#211D1A" strokeWidth="1.7" />
           <circle cx={-17} cy={1} r={9.5} fill={hairColor} />
@@ -546,10 +622,11 @@ export const MaRig: React.FC<MaRigProps> = ({
             rightX={10.5}
             y={-3}
             expression={expression}
-            blink={blink}
+            blink={effBlink}
             cataract={isElderly}
             browColor={isElderly ? "#6B6A64" : "#221D1A"}
             scale={0.8}
+            idPrefix={`${eyePrefix}_stand`}
           />
           <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.78} toothless={isElderly} coldBlue={coldTint} />
         </g>

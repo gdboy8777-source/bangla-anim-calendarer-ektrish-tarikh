@@ -11,9 +11,11 @@ type CommonRigProps = {
   expression?: Expression;
   mouthShape?: MouthShape;
   blink?: boolean;
+  frame?: number;
   breathOffset?: number;
   walkPhase?: number;
   showContactShadow?: boolean;
+  idPrefix?: string;
 };
 
 /**
@@ -25,8 +27,8 @@ export const RaselRig: React.FC<
     variant?: "adult" | "present" | "child_7";
     age?: "adult" | "present";
     wearingBlueSweater?: boolean;
-    posture?: "standing" | "seated" | "kneeling";
-    armPose?: "neutral" | "holding_torch" | "clutching_sweater" | "head_bowed";
+    posture?: "standing" | "seated" | "kneeling" | "hunched";
+    armPose?: "neutral" | "holding_torch" | "clutching_sweater" | "head_bowed" | "hugging_feet" | "holding_head";
     torchAngleDeg?: number;
     torchBeamLength?: number;
     holdingBag?: boolean;
@@ -47,12 +49,17 @@ export const RaselRig: React.FC<
   expression = "guilty",
   mouthShape = "X",
   blink = false,
+  frame,
   breathOffset = 0,
   walkPhase = 0,
   holdingBag = false,
   headTiltDeg = 0,
   showContactShadow = true,
+  idPrefix,
 }) => {
+  const effBlink = blink || (frame !== undefined ? frame % 118 >= 114 : false);
+  const effBreath = breathOffset !== 0 ? breathOffset : frame !== undefined ? Math.sin(frame * 0.072) * 2.0 : 0;
+  const eyePrefix = idPrefix || `raselEye_${Math.round(x)}_${Math.round(y)}_${posture}`;
   const resolvedVariant = variant ?? (wearingBlueSweater || age === "present" ? "present" : "adult");
   const flipX = facing === "left" ? -1 : 1;
   const isChild = resolvedVariant === "child_7";
@@ -89,12 +96,12 @@ export const RaselRig: React.FC<
           <path d="M19 -68 C27 -52, 26 -34, 16 -24" stroke="#221C18" strokeWidth="1.6" strokeLinecap="round" fill="none" />
           <circle cx={15} cy={-23} r={5} fill={skinBase} stroke="#221C18" strokeWidth="1.3" />
           {/* Head */}
-          <g transform={`translate(2, ${-102 + breathOffset})`}>
+          <g transform={`translate(2, ${-102 + effBreath})`}>
             <rect x={-5.5} y={12} width={11} height={11} rx={4} fill={skinShadow} />
             <ellipse cx={-16} cy={1} rx={3.5} ry={5} fill={skinBase} stroke="#221C18" strokeWidth="1.2" />
             <ellipse cx={0} cy={0} rx={18} ry={20} fill={skinBase} stroke="#221C18" strokeWidth="1.8" />
             <path d="M-19 -4 C-19 -24, 18 -25, 19 -6 C10 -14, -8 -14, -19 -4 Z" fill="#1F1A17" />
-            <ExpressiveEyes leftX={-4} rightX={9} y={-2} expression={expression} blink={blink} scale={0.82} />
+            <ExpressiveEyes leftX={-4} rightX={9} y={-2} expression={expression} blink={effBlink} scale={0.82} idPrefix={`${eyePrefix}_c7s`} />
             <PhoneticMouth x={3} y={10.5} shape={mouthShape} expression={expression} scale={0.78} />
           </g>
         </g>
@@ -113,12 +120,12 @@ export const RaselRig: React.FC<
         <path d="M20 -110 L27 -72" stroke="#C9B48E" strokeWidth="8.5" strokeLinecap="round" />
         <circle cx={-27} cy={-70} r={4.5} fill={skinBase} stroke="#231D1A" strokeWidth="1.3" />
         <circle cx={27} cy={-70} r={4.5} fill={skinBase} stroke="#231D1A" strokeWidth="1.3" />
-        <g transform={`translate(0, ${-144 + breathOffset})`}>
+        <g transform={`translate(0, ${-144 + effBreath})`}>
           <rect x={-5} y={12} width={10} height={10} rx={4} fill={skinShadow} />
           <ellipse cx={-16} cy={1} rx={3.5} ry={5} fill={skinBase} stroke="#231D1A" strokeWidth="1.2" />
           <ellipse cx={0} cy={0} rx={18} ry={20} fill={skinBase} stroke="#231D1A" strokeWidth="1.9" />
           <path d="M-19 -4 C-19 -24, 18 -25, 19 -6 C10 -14, -8 -14, -19 -4 Z" fill="#1F1A17" />
-          <ExpressiveEyes leftX={-4} rightX={9} y={-2} expression={expression} blink={blink} scale={0.82} />
+          <ExpressiveEyes leftX={-4} rightX={9} y={-2} expression={expression} blink={effBlink} scale={0.82} idPrefix={`${eyePrefix}_c7`} />
           <PhoneticMouth x={3} y={11} shape={mouthShape} expression={expression} scale={0.78} />
         </g>
       </g>
@@ -132,8 +139,8 @@ export const RaselRig: React.FC<
   const bob = isWalking ? Math.abs(Math.cos(walkPhase)) * 4.5 : 0;
   const leftFootLift = isWalking ? Math.max(0, -Math.cos(walkPhase)) * 6 : 0;
   const rightFootLift = isWalking ? Math.max(0, Math.cos(walkPhase)) * 6 : 0;
-  const torsoDropY = posture === "kneeling" ? 86 : posture === "seated" ? 68 : -bob;
-  const torsoLeanDeg = posture === "kneeling" ? 14 : 0;
+  const torsoDropY = posture === "kneeling" ? 86 : posture === "hunched" ? 18 : posture === "seated" ? 68 : -bob;
+  const torsoLeanDeg = posture === "kneeling" ? (armPose === "hugging_feet" ? 28 : 14) : posture === "hunched" ? 16 : 0;
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
@@ -277,7 +284,7 @@ export const RaselRig: React.FC<
       )}
 
       {/* Head with ears & natural hairline */}
-      <g transform={`translate(0, ${-261 + breathOffset}) rotate(${headTiltDeg})`}>
+      <g transform={`translate(0, ${-261 + effBreath}) rotate(${headTiltDeg})`}>
         <rect x={-8.5} y={13} width={17} height={18} rx={6} fill={skinShadow} />
         <ellipse cx={-19.5} cy={1} rx={3.8} ry={6.2} fill={skinShadow} stroke="#211D1A" strokeWidth="1.4" />
         <ellipse cx={19.5} cy={1} rx={3.6} ry={5.8} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
@@ -303,10 +310,11 @@ export const RaselRig: React.FC<
           rightX={9.5}
           y={-3}
           expression={expression}
-          blink={blink}
+          blink={effBlink}
           lookOffsetX={2.0}
           lookOffsetY={expression === "guilty" ? 1.5 : 0}
           scale={0.82}
+          idPrefix={`${eyePrefix}_adult`}
         />
         <PhoneticMouth x={2.5} y={14} shape={mouthShape} expression={expression} scale={0.82} />
       </g>
@@ -319,7 +327,12 @@ export const RaselRig: React.FC<
  * Character Rig: কামাল (Kamal — Elder brother, heavier build, rural grocer)
  */
 export const KamalRig: React.FC<
-  CommonRigProps & { variant?: "adult" | "present" | "child_11"; age?: "adult" | "present"; posture?: "standing" | "seated" | "kneeling" }
+  CommonRigProps & {
+    variant?: "adult" | "present" | "child_11";
+    age?: "adult" | "present";
+    posture?: "standing" | "seated" | "kneeling";
+    armPose?: "neutral" | "holding_head";
+  }
 > = ({
   x,
   y,
@@ -328,15 +341,21 @@ export const KamalRig: React.FC<
   variant,
   age,
   posture = "standing",
+  armPose = "neutral",
   expression = "stern",
   mouthShape = "X",
   blink = false,
+  frame,
   breathOffset = 0,
   walkPhase = 0,
   showContactShadow = true,
+  idPrefix,
 }) => {
   const resolvedVariant = variant ?? age ?? "adult";
   const flipX = facing === "left" ? -1 : 1;
+  const effBlink = blink || (frame !== undefined ? (frame + 23) % 124 >= 120 : false);
+  const effBreath = breathOffset !== 0 ? breathOffset : frame !== undefined ? Math.sin((frame + 11) * 0.066) * 2.1 : 0;
+  const eyePrefix = idPrefix || `kamalEye_${Math.round(x)}_${Math.round(y)}_${posture}`;
   const skinBase = "#BF8B68";
   const skinShadow = "#966749";
 
@@ -364,12 +383,12 @@ export const KamalRig: React.FC<
           <path d="M22 -78 C31 -60, 29 -38, 18 -26" stroke="#B7A68C" strokeWidth="10" strokeLinecap="round" fill="none" />
           <path d="M22 -78 C31 -60, 29 -38, 18 -26" stroke="#221C18" strokeWidth="1.6" strokeLinecap="round" fill="none" />
           <circle cx={17} cy={-25} r={5.5} fill={skinBase} stroke="#221C18" strokeWidth="1.3" />
-          <g transform={`translate(2, ${-116 + breathOffset})`}>
+          <g transform={`translate(2, ${-116 + effBreath})`}>
             <rect x={-6} y={13} width={12} height={12} rx={4} fill={skinShadow} />
             <ellipse cx={-17.5} cy={1} rx={3.5} ry={5.5} fill={skinBase} stroke="#221C18" strokeWidth="1.2" />
             <ellipse cx={0} cy={0} rx={19} ry={21} fill={skinBase} stroke="#221C18" strokeWidth="1.8" />
             <path d="M-20 -5 C-21 -26, 19 -27, 20 -7 C10 -15, -8 -15, -20 -5 Z" fill="#1F1A17" />
-            <ExpressiveEyes leftX={-4} rightX={9.5} y={-2} expression={expression} blink={blink} scale={0.83} />
+            <ExpressiveEyes leftX={-4} rightX={9.5} y={-2} expression={expression} blink={effBlink} scale={0.83} idPrefix={`${eyePrefix}_c11s`} />
             <PhoneticMouth x={3} y={11.5} shape={mouthShape} expression={expression} scale={0.8} />
           </g>
         </g>
@@ -385,10 +404,10 @@ export const KamalRig: React.FC<
         <path d="M-24 -144 C-18 -151, 18 -151, 24 -144 L27 -84 L-27 -84 Z" fill="#B5A48B" stroke="#231D1A" strokeWidth="1.9" />
         <path d="M-23 -138 L-30 -92" stroke="#B5A48B" strokeWidth="9.5" strokeLinecap="round" />
         <path d="M23 -138 L30 -92" stroke="#B5A48B" strokeWidth="9.5" strokeLinecap="round" />
-        <g transform={`translate(0, ${-174 + breathOffset})`}>
+        <g transform={`translate(0, ${-174 + effBreath})`}>
           <ellipse cx={0} cy={0} rx={20} ry={22} fill={skinBase} stroke="#231D1A" strokeWidth="1.9" />
           <path d="M-21 -5 C-22 -27, 20 -28, 21 -7 C10 -15, -8 -15, -21 -5 Z" fill="#1F1A17" />
-          <ExpressiveEyes leftX={-4} rightX={10} y={-2} expression={expression} blink={blink} scale={0.85} />
+          <ExpressiveEyes leftX={-4} rightX={10} y={-2} expression={expression} blink={effBlink} scale={0.85} idPrefix={`${eyePrefix}_c11`} />
           <PhoneticMouth x={3} y={12} shape={mouthShape} expression={expression} scale={0.82} />
         </g>
       </g>
@@ -436,23 +455,34 @@ export const KamalRig: React.FC<
       <path d="M-38 -216 L-14 -226 L-18 -128 L-40 -130 Z" fill="#8E846C" fillOpacity="0.42" />
       <path d="M-9 -235 L0 -216 L9 -235 M0 -216 L0 -175" stroke="#5A5344" strokeWidth="1.9" fill="none" />
 
-      {/* Natural arms & hands (with walk counter-swing) */}
-      <path
-        d={`M-38 -216 C${-46 + kStride * 8} -192, ${-48 + kStride * 11} -166, ${-45 + kStride * 12} -142 L${-33 + kStride * 12} -142 C${-32 + kStride * 8} -164, -30 -186, -28 -202 Z`}
-        fill={resolvedVariant === "present" ? "#8E8A80" : "#C6BB9F"}
-        stroke="#221E1A"
-        strokeWidth="1.9"
-      />
-      <path
-        d={`M38 -216 C${46 - kStride * 8} -192, ${48 - kStride * 11} -166, ${45 - kStride * 12} -142 L${33 - kStride * 12} -142 C${32 - kStride * 8} -164, 30 -186, 28 -202 Z`}
-        fill={resolvedVariant === "present" ? "#8E8A80" : "#C6BB9F"}
-        stroke="#221E1A"
-        strokeWidth="1.9"
-      />
-      <path d={`M${-44 + kStride * 12} -142 C${-47 + kStride * 12} -133, ${-41 + kStride * 12} -128, ${-35 + kStride * 12} -130 C${-32 + kStride * 12} -134, ${-33 + kStride * 12} -140, ${-35 + kStride * 12} -142 Z`} fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
-      <path d={`M${44 - kStride * 12} -142 C${47 - kStride * 12} -133, ${41 - kStride * 12} -128, ${35 - kStride * 12} -130 C${32 - kStride * 12} -134, ${33 - kStride * 12} -140, ${35 - kStride * 12} -142 Z`} fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
+      {/* Natural arms & hands (with walk counter-swing or holding head in grief!) */}
+      {armPose === "holding_head" ? (
+        <g>
+          <path d="M-38 -216 C-52 -232, -48 -260, -24 -268 L-18 -254 C-34 -248, -36 -232, -28 -206 Z" fill={resolvedVariant === "present" ? "#8E8A80" : "#C6BB9F"} stroke="#221E1A" strokeWidth="1.9" />
+          <path d="M38 -216 C52 -232, 48 -260, 24 -268 L18 -254 C34 -248, 36 -232, 28 -206 Z" fill={resolvedVariant === "present" ? "#8E8A80" : "#C6BB9F"} stroke="#221E1A" strokeWidth="1.9" />
+          <ellipse cx={-21} cy={-262} rx={6.5} ry={5} fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
+          <ellipse cx={21} cy={-262} rx={6.5} ry={5} fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
+        </g>
+      ) : (
+        <g>
+          <path
+            d={`M-38 -216 C${-46 + kStride * 8} -192, ${-48 + kStride * 11} -166, ${-45 + kStride * 12} -142 L${-33 + kStride * 12} -142 C${-32 + kStride * 8} -164, -30 -186, -28 -202 Z`}
+            fill={resolvedVariant === "present" ? "#8E8A80" : "#C6BB9F"}
+            stroke="#221E1A"
+            strokeWidth="1.9"
+          />
+          <path
+            d={`M38 -216 C${46 - kStride * 8} -192, ${48 - kStride * 11} -166, ${45 - kStride * 12} -142 L${33 - kStride * 12} -142 C${32 - kStride * 8} -164, 30 -186, 28 -202 Z`}
+            fill={resolvedVariant === "present" ? "#8E8A80" : "#C6BB9F"}
+            stroke="#221E1A"
+            strokeWidth="1.9"
+          />
+          <path d={`M${-44 + kStride * 12} -142 C${-47 + kStride * 12} -133, ${-41 + kStride * 12} -128, ${-35 + kStride * 12} -130 C${-32 + kStride * 12} -134, ${-33 + kStride * 12} -140, ${-35 + kStride * 12} -142 Z`} fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
+          <path d={`M${44 - kStride * 12} -142 C${47 - kStride * 12} -133, ${41 - kStride * 12} -128, ${35 - kStride * 12} -130 C${32 - kStride * 12} -134, ${33 - kStride * 12} -140, ${35 - kStride * 12} -142 Z`} fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
+        </g>
+      )}
 
-      <g transform={`translate(0, ${-262 + breathOffset})`}>
+      <g transform={`translate(0, ${-262 + effBreath})`}>
         <rect x={-10} y={13} width={20} height={18} rx={6} fill={skinShadow} />
         <ellipse cx={-22} cy={1} rx={3.8} ry={6.2} fill={skinShadow} stroke="#221E1A" strokeWidth="1.4" />
         <ellipse cx={22} cy={1} rx={3.6} ry={6} fill={skinBase} stroke="#221E1A" strokeWidth="1.4" />
@@ -469,7 +499,7 @@ export const KamalRig: React.FC<
         />
         <path d="M4 -2 L7 6 L2.5 8" stroke="#754F3B" strokeWidth="1.5" fill="none" />
         <path d="M-4 11 Q3.5 8 11 11" stroke="#221D1A" strokeWidth="3" fill="none" strokeLinecap="round" />
-        <ExpressiveEyes leftX={-5} rightX={11} y={-3} expression={expression} blink={blink} scale={0.84} />
+        <ExpressiveEyes leftX={-5} rightX={11} y={-3} expression={expression} blink={effBlink} scale={0.84} idPrefix={`${eyePrefix}_adult`} />
         <PhoneticMouth x={3.5} y={15} shape={mouthShape} expression={expression} scale={0.82} />
       </g>
       </g>
@@ -482,6 +512,7 @@ export const KamalRig: React.FC<
  */
 export const RunaRig: React.FC<
   CommonRigProps & {
+    posture?: "standing" | "seated";
     armPose?: "neutral" | "pointing" | "holding_pen" | "akimbo";
     /** Optional pen-tip offset in local rig units when armPose === "holding_pen" */
     penOffset?: { dx: number; dy: number };
@@ -491,45 +522,68 @@ export const RunaRig: React.FC<
   y,
   scale = 1,
   facing = "left",
+  posture = "standing",
   expression = "stern",
   mouthShape = "X",
   blink = false,
+  frame,
   breathOffset = 0,
   walkPhase = 0,
   armPose = "neutral",
   penOffset = { dx: 0, dy: 0 },
   showContactShadow = true,
+  idPrefix,
 }) => {
   const flipX = facing === "left" ? -1 : 1;
+  const effBlink = blink || (frame !== undefined ? (frame + 41) % 130 >= 126 : false);
+  const effBreath = breathOffset !== 0 ? breathOffset : frame !== undefined ? Math.sin((frame + 19) * 0.07) * 1.9 : 0;
+  const eyePrefix = idPrefix || `runaEye_${Math.round(x)}_${Math.round(y)}_${posture}`;
   const skinBase = "#CFA07E";
   const skinShadow = "#AA7B5B";
-  const stride = walkPhase !== 0 ? Math.sin(walkPhase) : 0;
-  const bob = walkPhase !== 0 ? Math.abs(Math.cos(walkPhase)) * 4 : 0;
+  const isSeated = posture === "seated";
+  const stride = !isSeated && walkPhase !== 0 ? Math.sin(walkPhase) : 0;
+  const bob = !isSeated && walkPhase !== 0 ? Math.abs(Math.cos(walkPhase)) * 4 : 0;
+  const seatDrop = isSeated ? 62 : 0;
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
       {showContactShadow && <ellipse cx={0} cy={2} rx={40} ry={9} fill="#12161B" fillOpacity="0.3" />}
-      <ellipse cx={-8 - stride * 12} cy={-2} rx={10.5} ry={4.2} fill={skinShadow} stroke="#231D1A" strokeWidth="1.3" />
-      <ellipse cx={12 + stride * 12} cy={-2} rx={10.5} ry={4.2} fill={skinBase} stroke="#231D1A" strokeWidth="1.3" />
+      {!isSeated && (
+        <g>
+          <ellipse cx={-8 - stride * 12} cy={-2} rx={10.5} ry={4.2} fill={skinShadow} stroke="#231D1A" strokeWidth="1.3" />
+          <ellipse cx={12 + stride * 12} cy={-2} rx={10.5} ry={4.2} fill={skinBase} stroke="#231D1A" strokeWidth="1.3" />
+        </g>
+      )}
 
-      <g transform={`translate(0, ${-bob})`}>
-        <path
-          d={`M${-27 - stride * 4} -10 L-21 -142 L23 -142 L${29 + stride * 6} -10 C12 -3, -12 -3, ${-27 - stride * 4} -10 Z`}
-          fill={HERO_COLORS.runaSariBase}
-          stroke="#24191B"
-          strokeWidth="2"
-        />
-        <path
-          d={`M${-27 - stride * 4} -10 L-21 -142 L23 -142 L${29 + stride * 6} -10 Z`}
-          fill="url(#cottonWeaveTex)"
-        />
-        <path
-          d={`M${-27 - stride * 4} -14 C-10 -8, 12 -8, ${29 + stride * 6} -14`}
-          stroke={HERO_COLORS.runaSariBorder}
-          strokeWidth="5.5"
-          fill="none"
-        />
-        <path d="M-8 -138 L-11 -10 M6 -138 L9 -10" stroke="#57222B" strokeWidth="1.8" strokeOpacity="0.58" />
+      <g transform={`translate(0, ${-bob + seatDrop})`}>
+        {isSeated ? (
+          /* Seated sari lap + bent knees + feet grounded neatly at dining table (fixes #131!) */
+          <g transform={`translate(0, ${-seatDrop})`}>
+            <path d="M-30 -82 C-6 -88, 34 -86, 52 -70 C58 -60, 54 -16, 48 -4 L22 -4 C24 -26, 22 -48, 16 -54 C2 -52, -16 -54, -28 -58 Z" fill={HERO_COLORS.runaSariBase} stroke="#24191B" strokeWidth="2" />
+            <path d="M22 -8 Q35 -4 48 -8" stroke={HERO_COLORS.runaSariBorder} strokeWidth="4.5" fill="none" />
+            <ellipse cx={38} cy={-2} rx={11} ry={4.4} fill={skinBase} stroke="#231D1A" strokeWidth="1.3" />
+          </g>
+        ) : (
+          <g>
+            <path
+              d={`M${-27 - stride * 4} -10 L-21 -142 L23 -142 L${29 + stride * 6} -10 C12 -3, -12 -3, ${-27 - stride * 4} -10 Z`}
+              fill={HERO_COLORS.runaSariBase}
+              stroke="#24191B"
+              strokeWidth="2"
+            />
+            <path
+              d={`M${-27 - stride * 4} -10 L-21 -142 L23 -142 L${29 + stride * 6} -10 Z`}
+              fill="url(#cottonWeaveTex)"
+            />
+            <path
+              d={`M${-27 - stride * 4} -14 C-10 -8, 12 -8, ${29 + stride * 6} -14`}
+              stroke={HERO_COLORS.runaSariBorder}
+              strokeWidth="5.5"
+              fill="none"
+            />
+            <path d="M-8 -138 L-11 -10 M6 -138 L9 -10" stroke="#57222B" strokeWidth="1.8" strokeOpacity="0.58" />
+          </g>
+        )}
 
         {/* Sloped blouse & draped anchal */}
         <path d="M-23 -142 L-22 -210 C-14 -223, 14 -223, 22 -210 L23 -142 Z" fill="#632933" stroke="#24191B" strokeWidth="1.9" />
@@ -630,7 +684,7 @@ export const RunaRig: React.FC<
           </g>
         )}
 
-        <g transform={`translate(0, ${-247 + breathOffset})`}>
+        <g transform={`translate(0, ${-247 + effBreath})`}>
           <rect x={-6.5} y={13} width={13} height={15} rx={5} fill={skinShadow} />
           <circle cx={-18.5} cy={4} r={11.5} fill="#1A1514" stroke="#110E0D" strokeWidth="1.5" />
           <ellipse cx={-15.5} cy={2} rx={3.2} ry={5} fill={skinBase} stroke="#24191B" strokeWidth="1.2" />
@@ -643,7 +697,7 @@ export const RunaRig: React.FC<
           <path d="M-18 -5 C-18 -27, 15 -29, 18 -9 C10 -17, -6 -17, -14 -5 Z" fill="#1C1716" />
           <circle cx={3.5} cy={-9} r={1.7} fill="#8F2830" />
           <path d="M3.5 -2 L6.5 5.8 L2 7.3" stroke="#855C45" strokeWidth="1.3" fill="none" />
-          <ExpressiveEyes leftX={-4} rightX={9.5} y={-3} expression={expression} blink={blink} scale={0.8} />
+          <ExpressiveEyes leftX={-4} rightX={9.5} y={-3} expression={expression} blink={effBlink} scale={0.8} idPrefix={eyePrefix} />
           <PhoneticMouth x={3} y={13} shape={mouthShape} expression={expression} lipColor="#7B353B" scale={0.78} />
         </g>
       </g>
@@ -652,45 +706,63 @@ export const RunaRig: React.FC<
 };
 
 /**
- * Character Rig: বড় ভাবি (Boro Bhabi — Kamal's wife, with walk cycle & arm poses)
+ * Character Rig: বড় ভাবি (Boro Bhabi — Kamal's wife, with seated posture, walk cycle & arm poses)
  */
 export const BoroBhabiRig: React.FC<
-  CommonRigProps & { armPose?: "folded" | "pointing" | "lowering" }
+  CommonRigProps & { posture?: "standing" | "seated"; armPose?: "folded" | "pointing" | "lowering" }
 > = ({
   x,
   y,
   scale = 1,
   facing = "right",
+  posture = "standing",
   expression = "stern",
   mouthShape = "X",
   blink = false,
+  frame,
   breathOffset = 0,
   walkPhase = 0,
   armPose = "folded",
   showContactShadow = true,
+  idPrefix,
 }) => {
   const flipX = facing === "left" ? -1 : 1;
+  const effBlink = blink || (frame !== undefined ? (frame + 57) % 136 >= 132 : false);
+  const effBreath = breathOffset !== 0 ? breathOffset : frame !== undefined ? Math.sin((frame + 27) * 0.068) * 1.9 : 0;
+  const eyePrefix = idPrefix || `bhabiEye_${Math.round(x)}_${Math.round(y)}_${posture}`;
   const skinBase = "#C49373";
   const skinShadow = "#9D7054";
-  const stride = walkPhase !== 0 ? Math.sin(walkPhase) : 0;
-  const bob = walkPhase !== 0 ? Math.abs(Math.cos(walkPhase)) * 4 : 0;
+  const isSeated = posture === "seated";
+  const stride = !isSeated && walkPhase !== 0 ? Math.sin(walkPhase) : 0;
+  const bob = !isSeated && walkPhase !== 0 ? Math.abs(Math.cos(walkPhase)) * 4 : 0;
+  const seatDrop = isSeated ? 62 : 0;
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
       {showContactShadow && <ellipse cx={0} cy={2} rx={44} ry={9.5} fill="#12161B" fillOpacity="0.32" />}
-      <g transform={`translate(0, ${-bob})`}>
-        <path
-          d={`M${-31 - stride * 4} -10 L-25 -140 L25 -140 L${31 + stride * 6} -10 C12 -3, -12 -3, ${-31 - stride * 4} -10 Z`}
-          fill={HERO_COLORS.bhabiSariBase}
-          stroke="#20221D"
-          strokeWidth="2"
-        />
-        <path
-          d={`M${-31 - stride * 4} -14 C-10 -8, 12 -8, ${31 + stride * 6} -14`}
-          stroke={HERO_COLORS.bhabiSariBorder}
-          strokeWidth="5.5"
-          fill="none"
-        />
+      <g transform={`translate(0, ${-bob + seatDrop})`}>
+        {isSeated ? (
+          <g transform={`translate(0, ${-seatDrop})`}>
+            <path d="M-34 -82 C-8 -88, 36 -86, 54 -70 C60 -60, 56 -16, 50 -4 L22 -4 C24 -26, 22 -48, 16 -54 C2 -52, -18 -54, -32 -58 Z" fill={HERO_COLORS.bhabiSariBase} stroke="#20221D" strokeWidth="2" />
+            <path d="M22 -8 Q36 -4 50 -8" stroke={HERO_COLORS.bhabiSariBorder} strokeWidth="4.6" fill="none" />
+            <ellipse cx={40} cy={-2} rx={11.5} ry={4.6} fill={skinBase} stroke="#20221D" strokeWidth="1.3" />
+          </g>
+        ) : (
+          <g>
+            <path
+              d={`M${-31 - stride * 4} -10 L-25 -140 L25 -140 L${31 + stride * 6} -10 C12 -3, -12 -3, ${-31 - stride * 4} -10 Z`}
+              fill={HERO_COLORS.bhabiSariBase}
+              stroke="#20221D"
+              strokeWidth="2"
+            />
+            <path
+              d={`M${-31 - stride * 4} -14 C-10 -8, 12 -8, ${31 + stride * 6} -14`}
+              stroke={HERO_COLORS.bhabiSariBorder}
+              strokeWidth="5.5"
+              fill="none"
+            />
+          </g>
+        )}
         <path d="M-26 -140 L-25 -210 C-15 -224, 15 -224, 25 -210 L26 -140 Z" fill="#46503E" stroke="#20221D" strokeWidth="1.9" />
         <path d="M-23 -214 C-2 -198, 15 -166, 27 -134 L10 -132 C-6 -164, -23 -192, -29 -204 Z" fill={HERO_COLORS.bhabiSariBase} stroke="#20221D" strokeWidth="1.7" />
         <path d="M-23 -213 Q4 -176 25 -134" stroke={HERO_COLORS.bhabiSariBorder} strokeWidth="3.8" fill="none" />
@@ -711,7 +783,7 @@ export const BoroBhabiRig: React.FC<
           <path d="M-25 -178 Q0 -164 25 -178 L23 -162 Q0 -150 -23 -162 Z" fill={HERO_COLORS.bhabiSariBase} stroke="#20221D" strokeWidth="1.7" />
         )}
 
-        <g transform={`translate(0, ${-247 + breathOffset})`}>
+        <g transform={`translate(0, ${-247 + effBreath})`}>
           <rect x={-7.5} y={13} width={15} height={15} rx={5} fill={skinShadow} />
           <circle cx={-19.5} cy={4} r={12.5} fill="#1C1917" />
           <ellipse cx={-16.5} cy={2} rx={3.3} ry={5.2} fill={skinBase} stroke="#20221D" strokeWidth="1.2" />
@@ -723,7 +795,7 @@ export const BoroBhabiRig: React.FC<
           />
           <path d="M-20 -5 C-20 -27, 17 -29, 20 -9 C10 -17, -6 -17, -16 -5 Z" fill="#211D1B" />
           <path d="M3.5 -2 L6.5 5.8 L2 7.3" stroke="#7A543E" strokeWidth="1.4" fill="none" />
-          <ExpressiveEyes leftX={-4.5} rightX={9.5} y={-3} expression={expression} blink={blink} scale={0.81} />
+          <ExpressiveEyes leftX={-4.5} rightX={9.5} y={-3} expression={expression} blink={effBlink} scale={0.81} idPrefix={eyePrefix} />
           <PhoneticMouth x={3} y={13} shape={mouthShape} expression={expression} scale={0.8} />
         </g>
       </g>
@@ -742,11 +814,16 @@ export const NatiRig: React.FC<CommonRigProps & { pointingUp?: boolean }> = ({
   expression = "neutral",
   mouthShape = "X",
   blink = false,
+  frame,
   breathOffset = 0,
   pointingUp = false,
   showContactShadow = true,
+  idPrefix,
 }) => {
   const flipX = facing === "left" ? -1 : 1;
+  const effBlink = blink || (frame !== undefined ? (frame + 13) % 102 >= 99 : false);
+  const effBreath = breathOffset !== 0 ? breathOffset : frame !== undefined ? Math.sin((frame + 7) * 0.09) * 1.6 : 0;
+  const eyePrefix = idPrefix || `natiEye_${Math.round(x)}_${Math.round(y)}`;
   const skinBase = "#CFA07E";
   const skinShadow = "#AA7C5D";
 
@@ -775,12 +852,12 @@ export const NatiRig: React.FC<CommonRigProps & { pointingUp?: boolean }> = ({
           <path d="M17 -92 L23 -64" stroke="#241C16" strokeWidth="1.4" strokeLinecap="round" fill="none" />
         </g>
       )}
-      <g transform={`translate(0, ${-121 + breathOffset})`}>
+      <g transform={`translate(0, ${-121 + effBreath})`}>
         <rect x={-5} y={12} width={10} height={10} rx={4} fill={skinShadow} />
         <ellipse cx={-16.5} cy={1} rx={3.3} ry={5} fill={skinBase} stroke="#241C16" strokeWidth="1.2" />
         <ellipse cx={0} cy={0} rx={18} ry={19} fill={skinBase} stroke="#241C16" strokeWidth="1.8" />
         <path d="M-19 -4 C-19 -24, 18 -25, 19 -6 C12 -14, -7 -14, -19 -4 Z" fill="#1F1A17" />
-        <ExpressiveEyes leftX={-4.5} rightX={8.5} y={-1} expression={expression} blink={blink} scale={0.85} />
+        <ExpressiveEyes leftX={-4.5} rightX={8.5} y={-1} expression={expression} blink={effBlink} scale={0.92} eyeStyle="child_big" idPrefix={eyePrefix} />
         <PhoneticMouth x={2.5} y={10} shape={mouthShape} expression={expression} scale={0.75} />
       </g>
     </g>
@@ -788,7 +865,7 @@ export const NatiRig: React.FC<CommonRigProps & { pointingUp?: boolean }> = ({
 };
 
 /**
- * Character Rig: ইমাম সাহেব (Imam Saheb — dignified village elder)
+ * Character Rig: ইমাম সাহেব (Imam Saheb — dignified village elder with full layered silver beard)
  */
 export const ImamSahebRig: React.FC<CommonRigProps & { holdingLetter?: boolean }> = ({
   x,
@@ -798,11 +875,16 @@ export const ImamSahebRig: React.FC<CommonRigProps & { holdingLetter?: boolean }
   expression = "sad",
   mouthShape = "X",
   blink = false,
+  frame,
   breathOffset = 0,
   holdingLetter = true,
   showContactShadow = true,
+  idPrefix,
 }) => {
   const flipX = facing === "left" ? -1 : 1;
+  const effBlink = blink || (frame !== undefined ? (frame + 31) % 134 >= 130 : false);
+  const effBreath = breathOffset !== 0 ? breathOffset : frame !== undefined ? Math.sin((frame + 5) * 0.064) * 1.9 : 0;
+  const eyePrefix = idPrefix || `imamEye_${Math.round(x)}_${Math.round(y)}`;
   const skinBase = "#BF8E6E";
   const skinShadow = "#986B4E";
   return (
@@ -840,13 +922,14 @@ export const ImamSahebRig: React.FC<CommonRigProps & { holdingLetter?: boolean }
           <circle cx={14} cy={3} r={5.5} fill={skinBase} stroke="#24221F" strokeWidth="1.3" />
         </g>
       )}
-      <g transform={`translate(0, ${-257 + breathOffset})`}>
+      <g transform={`translate(0, ${-257 + effBreath})`}>
         <rect x={-8} y={13} width={16} height={16} rx={5} fill={skinShadow} />
         <ellipse cx={-18.5} cy={1} rx={3.5} ry={5.5} fill={skinShadow} stroke="#24221F" strokeWidth="1.2" />
         <ellipse cx={0} cy={0} rx={19} ry={23} fill={skinBase} stroke="#24221F" strokeWidth="1.9" />
-        <path d="M-16 4 C-15 23, 15 23, 17 4 C10 14, -10 14, -16 4 Z" fill="#C4C3BE" stroke="#353431" strokeWidth="1.4" />
+        {/* Full soft natural silver-grey beard extending gracefully below chin */}
+        <path d="M-18 4 C-20 22, -10 34, 2 36 C14 36, 20 22, 18 4 C13 10, 8 11, 2 10 C-6 11, -13 10, -18 4 Z" fill="#D4D2CA" stroke="#7A766E" strokeWidth="1.1" />
         <path d="M-19 -10 C-18 -27, 18 -27, 19 -10 Z" fill="#F2EFE6" stroke="#2A2825" strokeWidth="1.7" />
-        <ExpressiveEyes leftX={-4.5} rightX={9.5} y={-4} expression={expression} blink={blink} browColor="#6B6A66" scale={0.8} />
+        <ExpressiveEyes leftX={-4.5} rightX={9.5} y={-4} expression={expression} blink={effBlink} browColor="#6B6A66" scale={0.8} idPrefix={eyePrefix} />
         <PhoneticMouth x={2.5} y={11} shape={mouthShape} expression={expression} scale={0.76} />
       </g>
     </g>

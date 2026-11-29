@@ -131,9 +131,11 @@ export const VerandahSet: React.FC<VerandahSetProps> = ({
       {/* MIDGROUND CHARACTERS */}
       {children}
 
-      {/* Atmospheric life & color grade */}
+      {/* Atmospheric life & color grade (v6: soft shaded cinema vignette preventing daylight flashbangs!) */}
       <AmbientLifeLayer frame={frame} mode={isNight ? "winter_night" : isWarm ? "memory_warm" : "day_muted"} />
-      <rect x={0} y={0} width={1920} height={1080} fill={p.ambientCoolOverlay} fillOpacity={p.ambientCoolOpacity * 0.78} pointerEvents="none" />
+      <rect x={0} y={0} width={1920} height={1080} fill={p.ambientCoolOverlay} fillOpacity={p.ambientCoolOpacity * 0.85} pointerEvents="none" />
+      <rect x={0} y={0} width={1920} height={1080} fill="#181B20" fillOpacity={isNight ? 0.08 : 0.14} pointerEvents="none" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#cinemaVignette)" opacity={0.62} pointerEvents="none" />
     </g>
   );
 };

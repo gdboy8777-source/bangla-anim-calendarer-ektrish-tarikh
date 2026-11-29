@@ -32,7 +32,7 @@ import {
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
-  getStickyDialogue,
+  getShotStickyDialogue,
   isBlinkingAtFrame,
   isSpeakerActive,
 } from "../timeline/lipsync";
@@ -79,7 +79,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
   const dur = Math.max(1, shot.endFrame - shot.startFrame);
   const progress = localFrame / dur;
   const eased = easeInOutCubic(progress);
-  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  const sticky = getShotStickyDialogue(shot, globalFrame);
   const activeDlg = sticky.activeDlg;
   const framedDlg = sticky.framedDlg;
 
@@ -634,15 +634,16 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <TwoShotConversation
               leftCharacter="ma_young"
               rightCharacter="child_boy"
-              leftExpression="tender"
+              leftExpression="sad"
               rightExpression="sad"
+              leftTears={true}
               leftMouthShape={maMouth}
               rightMouthShape={boyMouth}
               activeSide={maFramed ? "left" : "right"}
               location="old_hut"
               mood="memory_warm"
               frame={globalFrame}
-              handheld={0.28}
+              handheld={0.36}
             />
             {activeDlg && (
               <DialogueBubble
@@ -693,12 +694,12 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                   posture="sitting"
                   armAction="holding_mug"
                   actionLift={0.35 + Math.sin(localFrame * 0.04) * 0.25}
-                  expression="tender"
+                  expression="sad"
                   mouthShape={maMouth}
-                  blink={isBlinkingAtFrame(globalFrame, 17)}
+                  frame={globalFrame}
                 />
-                <ChildBoyRig x={1135} y={855} scale={1.2} facing="left" posture="sitting" shirtColor="#8A998E" expression="neutral" breathOffset={getBreathOffset(globalFrame, 11, 0.9)} />
-                <ChildBoyRig x={1285} y={855} scale={1.34} facing="left" posture="sitting" shirtColor="#7D8FA3" expression="neutral" breathOffset={getBreathOffset(globalFrame, 17, 0.9)} />
+                <ChildBoyRig x={1135} y={855} scale={1.2} facing="left" posture="sitting" shirtColor="#8A998E" expression="sad" mouthShape={boyMouth} frame={globalFrame} />
+                <ChildBoyRig x={1285} y={855} scale={1.34} facing="left" posture="sitting" shirtColor="#7D8FA3" expression="sad" frame={globalFrame} />
               </OldHutSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -882,7 +883,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
       if (progress >= 0.72) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="courtyard" frame={globalFrame} facing="right" expression="sad" cameraStyle="slow_pull" handheld={0.28} />
+            <PortraitCloseUp character="ma_mid" mood="day_muted" location="courtyard" frame={globalFrame} facing="right" expression="sad" cameraStyle="slow_pull" handheld={0.36} />
           </AbsoluteFill>
         );
       }
@@ -900,13 +901,13 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                 <rect x={125} y={0} width={1670} height={1080} />
               </clipPath>
             </defs>
-            <CameraRig zoom={1.04 + eased * 0.14} focusX={960} focusY={610} frame={globalFrame} handheld={0.25}>
+            <CameraRig zoom={1.04 + eased * 0.16} focusX={960} focusY={610} frame={globalFrame} handheld={0.34}>
               <CourtyardTwoHouses mood="day_muted" frame={globalFrame} kamalDoorOpen={doorsOpen} raselDoorOpen={doorsOpen} calendarCrossedUntil={0}>
                 <g clipPath="url(#s0305CourtyardClip)">
-                  {kamalX > 150 && <KamalRig x={kamalX} y={775} scale={0.98} facing="left" walkPhase={kamalWalk} expression="neutral" />}
-                  {raselX < 1775 && <RaselRig x={raselX} y={775} scale={0.98} facing="right" walkPhase={raselWalk} expression="neutral" />}
+                  {kamalX > 150 && <KamalRig x={kamalX} y={775} scale={0.98} facing="left" walkPhase={kamalWalk} expression="neutral" frame={globalFrame} />}
+                  {raselX < 1775 && <RaselRig x={raselX} y={775} scale={0.98} facing="right" walkPhase={raselWalk} expression="neutral" frame={globalFrame} />}
                 </g>
-                <MaRig x={960} y={850} scale={1.04} facing="right" age="elderly" posture="standing" expression="sad" breathOffset={getBreathOffset(globalFrame, 4, 1.1)} />
+                <MaRig x={960} y={850} scale={1.04} facing="right" age="mid_age" posture="standing" expression="sad" frame={globalFrame} />
               </CourtyardTwoHouses>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -916,7 +917,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S03_06": {
-      // V5 8-CUT SEQUENCE: Anti-Strobe Sticky Dialogue + Courtyard Wedding Intro (both sons + wives!) + Registry + Animated ThumbprintDeedMacro + Ink-Stained Thumb Walk Home!
+      // V6 8-CUT SEQUENCE: Anti-Strobe Sticky Dialogue + Mid-Age Ma consistency + Courtyard Wedding Intro + Registry + Animated ThumbprintDeedMacro + Ink-Stained Thumb Walk Home!
       const stampFrame = getLineLocalFrame(shot, 30, 0.35, 0.52);
       const maFramed = isSpeakerActive(framedDlg, "ma");
       const clerkFramed = isSpeakerActive(framedDlg, "clerk");
@@ -929,7 +930,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         return (
           <AbsoluteFill>
             <PortraitCloseUp
-              character="ma_elderly"
+              character="ma_mid"
               mood="day_muted"
               location="registry"
               frame={globalFrame}
@@ -937,7 +938,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               expression="tender"
               mouthShape={maMouth}
               otsForeground="kamal"
-              handheld={0.28}
+              handheld={0.34}
             />
             {activeDlg && (
               <DialogueBubble
@@ -970,7 +971,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               otsForeground="ma"
               propHint="paper"
               cameraStyle="dutch_tense"
-              handheld={0.32}
+              handheld={0.36}
             />
             {activeDlg && (
               <DialogueBubble
@@ -989,19 +990,19 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         );
       }
 
-      // CUT 1 (0–13%): Both sons & newlywed wives (Boro Bhabi & Runa) standing by their two houses while Ma smiles!
+      // CUT 1 (0–13%): Both sons & newlywed wives (Boro Bhabi & Runa) standing by their two houses while mid-age Ma smiles!
       if (progress < 0.13) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.06} focusX={890 + (progress / 0.13) * 140} focusY={590} frame={globalFrame} handheld={0.22}>
+              <CameraRig zoom={1.06} focusX={890 + (progress / 0.13) * 140} focusY={590} frame={globalFrame} handheld={0.32}>
                 <CourtyardTwoHouses mood="day_muted" frame={globalFrame} kamalDoorOpen={true} raselDoorOpen={true} calendarCrossedUntil={0}>
-                  <KamalRig x={480} y={838} scale={0.96} facing="right" expression="neutral" />
-                  <BoroBhabiRig x={625} y={842} scale={0.94} facing="right" expression="stern" />
-                  <RunaRig x={1295} y={842} scale={0.94} facing="left" expression="stern" />
-                  <RaselRig x={1440} y={838} scale={0.96} facing="left" expression="neutral" />
-                  <MaRig x={960} y={850} scale={0.98} facing="right" age="elderly" posture="standing" expression="tender" />
+                  <KamalRig x={480} y={838} scale={0.96} facing="right" expression="neutral" frame={globalFrame} />
+                  <BoroBhabiRig x={625} y={842} scale={0.94} facing="right" expression="stern" frame={globalFrame} />
+                  <RunaRig x={1295} y={842} scale={0.94} facing="left" expression="stern" frame={globalFrame} />
+                  <RaselRig x={1440} y={838} scale={0.96} facing="left" expression="neutral" frame={globalFrame} />
+                  <MaRig x={960} y={850} scale={0.98} facing="right" age="mid_age" posture="standing" expression="tender" frame={globalFrame} />
                 </CourtyardTwoHouses>
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />
@@ -1010,7 +1011,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         );
       }
 
-      // CUT 3 (26–38%): Kamal's smooth persuasive reaction CU at registry desk
+      // CUT 3 (26–38%): Kamal's calculating persuasive reaction CU at registry desk
       if (progress >= 0.26 && progress < 0.38) {
         return (
           <AbsoluteFill>
@@ -1020,21 +1021,21 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               location="registry"
               frame={globalFrame}
               facing="right"
-              expression="gentle_smile"
+              expression="stern"
               otsForeground="ma"
-              handheld={0.24}
+              handheld={0.32}
             />
           </AbsoluteFill>
         );
       }
 
-      // CUT 5 (around stampFrame): NEW ANIMATED THUMBPRINT ON LAND DEED MACRO (`বসতভিটা বণ্টন দলিল`)!
+      // CUT 5 (around stampFrame): ANIMATED THUMBPRINT ON LAND DEED MACRO (`বসতভিটা বণ্টন দলিল`)!
       if (localFrame >= stampFrame - 24 && localFrame < stampFrame + 190) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.0 + ((localFrame - (stampFrame - 24)) / 214) * 0.08} focusX={960} focusY={540} frame={globalFrame} handheld={0.14}>
+              <CameraRig zoom={1.0 + ((localFrame - (stampFrame - 24)) / 214) * 0.12} focusX={960} focusY={540} frame={globalFrame} handheld={0.22}>
                 <ThumbprintDeedMacro progress={Math.min(1, (localFrame - (stampFrame - 24)) / 180)} frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />
@@ -1054,19 +1055,19 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               frame={globalFrame}
               facing="left"
               expression="guilty"
-              handheld={0.22}
+              handheld={0.32}
             />
           </AbsoluteFill>
         );
       }
 
-      // CUT 7 (75–89%): NEW INK-STAINED THUMB WALKING HOME MACRO!
+      // CUT 7 (75–89%): INK-STAINED THUMB WALKING HOME MACRO!
       if (progress >= 0.75 && progress < 0.89) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.02 + ((progress - 0.75) / 0.14) * 0.08} focusX={960} focusY={540} frame={globalFrame} handheld={0.24}>
+              <CameraRig zoom={1.02 + ((progress - 0.75) / 0.14) * 0.12} focusX={960} focusY={540} frame={globalFrame} handheld={0.34}>
                 <ThumbprintDeedMacro progress={1} inkThumbWalkMode={true} frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />
@@ -1075,18 +1076,18 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         );
       }
 
-      // CUT 8 (89–100%): Final poignant Portrait CU on elderly Ma walking home along rural road!
+      // CUT 8 (89–100%): Final poignant Portrait CU on Ma walking home along rural road!
       if (progress >= 0.89) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp
-              character="ma_elderly"
+              character="ma_mid"
               mood="day_muted"
               location="road"
               frame={globalFrame}
               facing="left"
-              expression="weary"
-              handheld={0.25}
+              expression="sad"
+              handheld={0.36}
             />
           </AbsoluteFill>
         );
@@ -1107,23 +1108,24 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               focusX={isStampingTight ? 970 : 960}
               focusY={isStampingTight ? 670 : 615}
               frame={globalFrame}
-              handheld={0.25}
+              handheld={0.32}
             >
               <RegistryOfficeSet mood="day_muted" frame={globalFrame} thumbStamped={localFrame >= stampFrame}>
-                <SupportingAdultRig x={1240} y={740} scale={1.16} facing="left" role="clerk" expression="stern" mouthShape={clerkMouth} />
-                <KamalRig x={540} y={748} scale={1.12} facing="right" expression="stern" />
-                <RaselRig x={1485} y={752} scale={1.12} facing="left" expression="guilty" />
+                <SupportingAdultRig x={1240} y={740} scale={1.16} facing="left" role="clerk" expression="stern" mouthShape={clerkMouth} frame={globalFrame} />
+                <KamalRig x={540} y={748} scale={1.12} facing="right" expression="stern" frame={globalFrame} />
+                <RaselRig x={1485} y={752} scale={1.12} facing="left" expression="guilty" frame={globalFrame} />
                 <MaRig
                   x={920}
                   y={760}
                   scale={1.18}
                   facing="right"
-                  age="elderly"
+                  age="mid_age"
                   posture="standing"
                   armAction={stampReach > 0.05 ? "stamping_thumb" : "default"}
                   actionLift={stampReach}
                   expression={localFrame >= stampFrame ? "weary" : "tender"}
-                  blink={isBlinkingAtFrame(globalFrame, 23)}
+                  mouthShape={maMouth}
+                  frame={globalFrame}
                 />
               </RegistryOfficeSet>
             </CameraRig>

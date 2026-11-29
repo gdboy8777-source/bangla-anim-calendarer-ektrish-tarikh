@@ -32,7 +32,7 @@ import {
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
-  getStickyDialogue,
+  getShotStickyDialogue,
   isBlinkingAtFrame,
   isSpeakerActive,
 } from "../timeline/lipsync";
@@ -51,8 +51,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
   const progress = localFrame / dur;
   const eased = easeInOutCubic(progress);
 
-  // Anti-strobe sticky dialogue state (ZERO 1-frame wide-shot flashes between sentences!)
-  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  // Anti-strobe sticky dialogue state (ZERO leading/trailing flash-cuts between sentences!)
+  const sticky = getShotStickyDialogue(shot, globalFrame);
   const activeDlg = sticky.activeDlg;
   const framedDlg = sticky.framedDlg;
 
@@ -175,8 +175,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <SharedTextureDefs />
             <CameraRig zoom={1.06} focusX={920 + eased * 130} focusY={575} frame={globalFrame} handheld={0.26}>
               <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={0} calendarMonth="জুলাই • শ্রাবণ" showBundleOnFloor={true}>
-                <BoroBhabiRig x={520} y={855} scale={1.52} facing="right" expression="stern" armPose="folded" blink={isBlinkingAtFrame(globalFrame, 19)} breathOffset={getBreathOffset(globalFrame, 1, 1.1)} />
-                <RunaRig x={885} y={855} scale={1.55} facing="right" expression="stern" armPose="neutral" blink={isBlinkingAtFrame(globalFrame, 31)} breathOffset={getBreathOffset(globalFrame, 7, 1.1)} />
+                <BoroBhabiRig x={520} y={855} scale={1.52} facing="right" expression="stern" armPose="folded" frame={globalFrame} />
+                <RunaRig x={885} y={855} scale={1.55} facing="right" expression="stern" armPose="neutral" frame={globalFrame} />
                 <MaRig
                   x={1345}
                   y={810}
@@ -184,9 +184,9 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                   facing="left"
                   age="elderly"
                   posture="sitting"
+                  seatStyle="bench"
                   expression="sad"
-                  blink={isBlinkingAtFrame(globalFrame, 11)}
-                  breathOffset={getBreathOffset(globalFrame, 3, 1.3)}
+                  frame={globalFrame}
                   showContactShadow={false}
                 />
               </VerandahSet>
@@ -349,9 +349,9 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + eased * 0.12} focusX={900 + eased * 80} focusY={575} frame={globalFrame} handheld={0.28}>
               <DiningWindowSet view="split" frame={globalFrame} showSteam={true}>
-                <MaRig x={480} y={845} scale={1.25} facing="right" age="elderly" posture="standing" expression="pleading" blink={isBlinkingAtFrame(globalFrame, 19)} breathOffset={getBreathOffset(globalFrame, 4, 1.2)} />
-                <RaselRig x={1110} y={850} scale={1.26} facing="right" posture="seated" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 27)} breathOffset={getBreathOffset(globalFrame, 9, 1.0)} />
-                <RunaRig x={1525} y={850} scale={1.26} facing="left" expression="stern" armPose="neutral" breathOffset={getBreathOffset(globalFrame, 15, 1.0)} />
+                <MaRig x={480} y={845} scale={1.25} facing="right" age="elderly" posture="standing" expression="pleading" frame={globalFrame} />
+                <RaselRig x={1110} y={850} scale={1.26} facing="right" posture="seated" expression="guilty" frame={globalFrame} />
+                <RunaRig x={1525} y={850} scale={1.26} facing="left" posture="seated" expression="stern" armPose="neutral" frame={globalFrame} />
               </DiningWindowSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
@@ -409,9 +409,9 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <SharedTextureDefs />
             <CameraRig zoom={1.16 + eased * 0.14} focusX={1120} focusY={610} frame={globalFrame} handheld={0.28}>
               <DiningWindowSet view="split" frame={globalFrame} showSteam={true}>
-                <MaRig x={485} y={845} scale={1.25} facing="right" age="elderly" posture="standing" expression="sad" />
-                <RaselRig x={1125} y={850} scale={1.28} facing="right" posture="seated" expression="guilty" />
-                <RunaRig x={1450} y={850} scale={1.28} facing="left" expression="angry" armPose="pointing" />
+                <MaRig x={485} y={845} scale={1.25} facing="right" age="elderly" posture="standing" expression="sad" frame={globalFrame} />
+                <RaselRig x={1125} y={850} scale={1.28} facing="right" posture="seated" expression="guilty" frame={globalFrame} />
+                <RunaRig x={1450} y={850} scale={1.28} facing="left" posture="seated" expression="angry" armPose="pointing" frame={globalFrame} />
               </DiningWindowSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
@@ -477,14 +477,14 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                   facing="left"
                   age="elderly"
                   posture="sitting"
+                  seatStyle="bench"
                   armAction="holding_plate"
                   expression="tender"
-                  blink={isBlinkingAtFrame(globalFrame, 21)}
-                  breathOffset={getBreathOffset(globalFrame, 4, 1.2)}
+                  frame={globalFrame}
                   showContactShadow={false}
                 />
                 <DentedTinPlate x={1145} y={848} scale={0.95} withFishHead={true} />
-                <RaselRig x={580} y={855} scale={1.48} facing="right" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 31)} breathOffset={getBreathOffset(globalFrame, 9, 1.0)} />
+                <RaselRig x={580} y={855} scale={1.48} facing="right" expression="guilty" frame={globalFrame} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
@@ -621,10 +621,11 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                   facing="left"
                   age="elderly"
                   posture="sitting"
+                  seatStyle="bench"
                   armAction={localFrame < pullStart ? "offering_sweet" : "default"}
                   actionLift={0.55 + Math.sin(localFrame * 0.08) * 0.25}
                   expression={localFrame < pullStart ? "tender" : "sad"}
-                  breathOffset={getBreathOffset(globalFrame, 3, 1.2)}
+                  frame={globalFrame}
                   showContactShadow={false}
                 />
               </VerandahSet>
@@ -787,7 +788,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <SharedTextureDefs />
             <CameraRig zoom={1.1 + eased * 0.16} focusX={1160} focusY={585} frame={globalFrame} handheld={0.32}>
               <VerandahSet mood={isNight ? "winter_night" : "day_muted"} frame={globalFrame} calendarCrossedUntil={24} calendarMonth="নভেম্বর • অগ্রহায়ণ" showBundleOnFloor={true}>
-                {!isNight && <RaselRig x={920} y={855} scale={1.54} facing="right" expression="guilty" breathOffset={getBreathOffset(globalFrame, 7, 1.0)} />}
+                {!isNight && <RaselRig x={920} y={855} scale={1.54} facing="right" expression="guilty" frame={globalFrame} />}
                 <MaRig
                   x={1325}
                   y={810}
@@ -795,9 +796,11 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                   facing="left"
                   age="elderly"
                   posture="sitting"
+                  seatStyle="bench"
                   armAction={isNight ? "holding_inhaler" : "default"}
                   actionLift={puffLift}
                   expression={isNight ? "weary" : "tender"}
+                  frame={globalFrame}
                   breathOffset={getBreathOffset(globalFrame, 2, isNight ? 3.2 : 1.2)}
                   showContactShadow={false}
                 />
@@ -872,9 +875,9 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <SharedTextureDefs />
             <CameraRig zoom={1.06} focusX={920 + eased * 120} focusY={590} frame={globalFrame} handheld={0.28}>
               <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={25} calendarMonth="নভেম্বর • অগ্রহায়ণ" showBundleOnFloor={false}>
-                <BoroBhabiRig x={430} y={855} scale={1.5} facing="right" expression="stern" armPose="folded" breathOffset={getBreathOffset(globalFrame, 2, 1.0)} />
-                <RunaRig x={725} y={855} scale={1.52} facing="right" expression="stern" armPose="neutral" breathOffset={getBreathOffset(globalFrame, 6, 1.0)} />
-                <RaselRig x={985} y={855} scale={1.52} facing="right" expression="guilty" breathOffset={getBreathOffset(globalFrame, 10, 1.0)} />
+                <BoroBhabiRig x={430} y={855} scale={1.5} facing="right" expression="stern" armPose="folded" frame={globalFrame} />
+                <RunaRig x={725} y={855} scale={1.52} facing="right" expression="stern" armPose="neutral" frame={globalFrame} />
+                <RaselRig x={985} y={855} scale={1.52} facing="right" expression="guilty" frame={globalFrame} />
                 <MaRig
                   x={1355}
                   y={810}
@@ -882,10 +885,11 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                   facing="left"
                   age="elderly"
                   posture="sitting"
+                  seatStyle="bench"
                   holdingBundle={true}
                   bundleFuller={false}
                   expression="sad"
-                  breathOffset={getBreathOffset(globalFrame, 14, 1.3)}
+                  frame={globalFrame}
                   showContactShadow={false}
                 />
                 <DentedTinPlate x={1220} y={850} scale={0.85} />

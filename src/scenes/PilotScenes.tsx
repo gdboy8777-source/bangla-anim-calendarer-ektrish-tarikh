@@ -13,11 +13,10 @@ import { ClothBundle, DentedTinPlate } from "../props/HeroProps";
 import { DialogueBubble } from "../bubbles/DialogueBubble";
 import {
   easeInOutCubic,
-  getActiveDialogue,
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
-  getStickyDialogue,
+  getShotStickyDialogue,
   isBlinkingAtFrame,
 } from "../timeline/lipsync";
 import type { LipsyncData, ShotRecord } from "../timeline/types";
@@ -80,7 +79,7 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const globalFrame = shot.startFrame + localFrame;
   const dur = Math.max(1, shot.endFrame - shot.startFrame);
 
-  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  const sticky = getShotStickyDialogue(shot, globalFrame);
   const activeDlg = sticky.activeDlg;
   const framedDlg = sticky.framedDlg;
   const runaFramed = framedDlg?.speaker === "runa";
@@ -92,7 +91,7 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const dlgStart = getLineLocalFrame(shot, 48, 0.0, 0.47);
   const dlgEnd = getLineLocalFrame(shot, 48, 1.0, 0.58);
   const reactionStart = dlgEnd + 6;
-  const reactionEnd = Math.min(dur - 45, reactionStart + Math.round((dur - reactionStart) * 0.52));
+  const reactionEnd = Math.min(dur - 48, reactionStart + Math.max(48, Math.round((dur - reactionStart) * 0.52)));
 
   // CUT 3: Intimate OTS Portrait Close-Up when Runa speaks harshly (sticky anti-strobe!)
   if (runaFramed && framedDlg) {
@@ -206,7 +205,7 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
           >
             <AnimatedRedCrossOverlay progress={drawProgress} />
 
-            {/* Elderly Ma safely seated on right side of bamboo chouki — ZERO overlap with Runa! */}
+            {/* Elderly Ma safely seated on right side of bamboo chouki with REAL hanging legs & feet! */}
             <MaRig
               x={1365}
               y={810}
@@ -214,11 +213,13 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
               facing="left"
               age="elderly"
               posture="sitting"
+              seatStyle="bench"
               armAction="holding_plate"
               expression={localFrame > dlgStart ? "sad" : "weary"}
               blink={isBlinkingAtFrame(globalFrame, 17)}
               breathOffset={getBreathOffset(globalFrame, 3, 1.4)}
               showContactShadow={false}
+              idPrefix="s0403_ma"
             />
 
             {runaX > 440 && (
@@ -256,7 +257,7 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const globalFrame = shot.startFrame + localFrame;
   const dur = Math.max(1, shot.endFrame - shot.startFrame);
 
-  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  const sticky = getShotStickyDialogue(shot, globalFrame);
   const activeDlg = sticky.activeDlg;
   const framedDlg = sticky.framedDlg;
   const bhabiFramed = framedDlg?.speaker === "boro_bhabi";
@@ -268,7 +269,7 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const l53Start = getLineLocalFrame(shot, 53, 0.0, 0.48);
   const l54Start = getLineLocalFrame(shot, 54, 0.0, 0.71);
   const l54End = dur - 4;
-  const maWalkCuStart = l54Start + Math.round((l54End - l54Start) * 0.64);
+  const maWalkCuStart = Math.min(dur - 48, l54Start + Math.round((l54End - l54Start) * 0.60));
 
   // CUT 2: Intimate OTS Portrait Close-Up on Boro Bhabi in COURTYARD (ZERO verandah teleport + anti-strobe!)
   if (bhabiFramed && framedDlg) {
@@ -465,7 +466,7 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const globalFrame = shot.startFrame + localFrame;
   const dur = Math.max(1, shot.endFrame - shot.startFrame);
 
-  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  const sticky = getShotStickyDialogue(shot, globalFrame);
   const activeDlg = sticky.activeDlg;
   const framedDlg = sticky.framedDlg;
   const runaFramed = framedDlg?.speaker === "runa";
@@ -514,7 +515,7 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   if (localFrame >= cutToTubeWell) {
     const cuLocal = localFrame - cutToTubeWell;
     const cuDur = Math.max(1, dur - cutToTubeWell);
-    if (cuLocal >= Math.round(cuDur * 0.72)) {
+    if (cuDur >= 110 && cuLocal >= Math.round(cuDur * 0.62)) {
       return (
         <AbsoluteFill>
           <PortraitCloseUp

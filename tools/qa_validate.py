@@ -210,6 +210,8 @@ def main():
             label = f"{idx+1:02d}. {sid}  ({mm:02d}:{ss:02d})"
             chk = analyze_frame(out_png, ts, vid_dur, label)
             chk["shot_id"] = sid
+            if chk["center_luma"] > 205.0:
+                warnings.append(f"Shot {sid} @{ts:.1f}s: high_exposure(center_luma={chk['center_luma']})")
             for iss in chk["issues"]:
                 errors.append(f"Shot {sid} @{ts:.1f}s: {iss}")
             shot_checks.append(chk)

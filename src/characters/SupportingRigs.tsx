@@ -9,9 +9,11 @@ type BaseProps = {
   expression?: Expression;
   mouthShape?: MouthShape;
   blink?: boolean;
+  frame?: number;
   breathOffset?: number;
   walkPhase?: number;
   showContactShadow?: boolean;
+  idPrefix?: string;
 };
 
 /**
@@ -32,14 +34,19 @@ export const ChildBoyRig: React.FC<
   expression = "neutral",
   mouthShape = "X",
   blink = false,
+  frame,
   breathOffset = 0,
   walkPhase = 0,
   shirtColor = "#7E93A6",
   shortsColor = "#4B5056",
   posture = "standing",
   showContactShadow = true,
+  idPrefix,
 }) => {
   const flipX = facing === "left" ? -1 : 1;
+  const effBlink = blink || (frame !== undefined ? (frame + 17) % 108 >= 105 : false);
+  const effBreath = breathOffset !== 0 ? breathOffset : frame !== undefined ? Math.sin((frame + 9) * 0.085) * 1.7 : 0;
+  const eyePrefix = idPrefix || `childEye_${Math.round(x)}_${Math.round(y)}`;
   const skinBase = "#C99B7B";
   const skinShadow = "#A4785B";
   const stride = walkPhase !== 0 ? Math.sin(walkPhase) : 0;
@@ -94,11 +101,11 @@ export const ChildBoyRig: React.FC<
         )}
 
         {/* Head */}
-        <g transform={`translate(0, ${(posture === "sitting" ? -96 : -144) + breathOffset})`}>
+        <g transform={`translate(0, ${(posture === "sitting" ? -96 : -144) + effBreath})`}>
           <rect x={-5} y={10} width={10} height={12} rx={4} fill={skinShadow} />
           <ellipse cx={0} cy={-2} rx={16.5} ry={18.5} fill={skinBase} stroke="#231F1D" strokeWidth="1.8" />
           <path d="M-17 -5 C-17 -23, 15 -24, 17 -6 C10 -14, -7 -14, -15 -5 Z" fill="#1A1716" />
-          <ExpressiveEyes leftX={-4} rightX={8} y={-2} expression={expression} blink={blink} scale={0.78} />
+          <ExpressiveEyes leftX={-4} rightX={8} y={-2} expression={expression} blink={effBlink} scale={0.84} eyeStyle="child_big" idPrefix={eyePrefix} />
           <PhoneticMouth x={2.5} y={10} shape={mouthShape} expression={expression} scale={0.72} />
         </g>
       </g>
@@ -126,11 +133,16 @@ export const SupportingAdultRig: React.FC<
   expression = "neutral",
   mouthShape = "X",
   blink = false,
+  frame,
   breathOffset = 0,
   walkPhase = 0,
   showContactShadow = true,
+  idPrefix,
 }) => {
   const flipX = facing === "left" ? -1 : 1;
+  const effBlink = blink || (frame !== undefined ? (frame + Math.round(x) % 53) % 128 >= 124 : false);
+  const effBreath = breathOffset !== 0 ? breathOffset : frame !== undefined ? Math.sin((frame + Math.round(x) * 0.1) * 0.068) * 1.8 : 0;
+  const eyePrefix = idPrefix || `supEye_${role}_${Math.round(x)}_${Math.round(y)}`;
   const skinBase = role === "auntie" ? "#C59474" : "#BA8B6B";
   const skinShadow = "#946A4F";
   const stride = walkPhase !== 0 ? Math.sin(walkPhase) : 0;
@@ -216,7 +228,7 @@ export const SupportingAdultRig: React.FC<
         )}
 
         {/* Head with directional eye gaze */}
-        <g transform={`translate(0, ${-248 + breathOffset})`}>
+        <g transform={`translate(0, ${-248 + effBreath})`}>
           <rect x={-7} y={13} width={14} height={15} rx={5} fill={skinShadow} />
           <path
             d="M-18 -7 C-19 -26, 17 -27, 19 -6 C20 12, 11 23, 0 23 C-12 23, -18 12, -18 -7 Z"
@@ -227,14 +239,14 @@ export const SupportingAdultRig: React.FC<
           {role === "imam" ? (
             <g>
               <path d="M-18 -10 C-17 -29, 17 -29, 18 -10 Z" fill="#EAE6DC" stroke="#221E1C" strokeWidth="1.7" />
-              <path d="M-15 8 C-14 26, 0 34, 14 25 C17 18, 17 10, 15 8 C8 16, -6 16, -15 8 Z" fill="#D5D2CB" stroke="#221E1C" strokeWidth="1.4" />
+              <path d="M-17 6 C-18 24, -6 36, 4 36 C14 35, 19 22, 17 6 C11 12, -8 12, -17 6 Z" fill="#D5D2CB" stroke="#7A766E" strokeWidth="1.1" />
             </g>
           ) : role === "auntie" ? (
             <path d="M-21 -6 C-21 -30, 19 -31, 21 -6 L24 22 L-24 22 Z" fill={mainCol} fillOpacity="0.32" stroke="#221E1C" strokeWidth="1.5" />
           ) : (
             <path d="M-19 -7 C-19 -27, 16 -28, 19 -8 C10 -16, -6 -16, -15 -7 Z" fill="#1F1C1A" />
           )}
-          <ExpressiveEyes leftX={-4} rightX={9} y={-3} expression={expression} blink={blink} lookOffsetX={1.8} scale={0.8} />
+          <ExpressiveEyes leftX={-4} rightX={9} y={-3} expression={expression} blink={effBlink} lookOffsetX={1.8} scale={0.8} idPrefix={eyePrefix} />
           <PhoneticMouth x={3} y={13} shape={mouthShape} expression={expression} scale={0.78} />
         </g>
       </g>

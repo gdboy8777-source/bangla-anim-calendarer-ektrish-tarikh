@@ -214,30 +214,63 @@ jobs:
           # Generate deterministic subtle low-level SFX bed & sound_cues.json
           python3 tools/build_sfx.py /tmp/asm/timeline.json "$START_F" "$END_F" /tmp/asm/sfx_bed.wav /tmp/asm/sound_cues.json
 
+          # Download sad Indian violin BGM score & build smoothly crossfade-looped ultra-low BGM bed
+          START_SEC=$(python3 -c "print(f'{${START_F}/${FPS}:.6f}')")
+          DUR_SEC=$(python3 -c "print(f'{(${END_F}-${START_F})/${FPS}:.6f}')")
+          HAS_BGM=0
+          if bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" bgm_main.mp3 /tmp/asm/bgm_main.mp3 2>/dev/null; then
+            python3 tools/build_bgm_bed.py /tmp/asm/bgm_main.mp3 "$START_SEC" "$DUR_SEC" /tmp/asm/bgm_bed.wav
+            HAS_BGM=1
+          fi
+
           OUT_NAME="film_${JOB_ID}.mp4"
           if [ "$RANGE_SPEC" = "all" ]; then
-            # Preserve immutable master narration untouched; mix subtle SFX underneath (normalize=0)
-            ffmpeg -y -hide_banner -loglevel error \
-              -i /tmp/asm/video_only.mp4 \
-              -i /tmp/asm/audio_main.wav \
-              -i /tmp/asm/sfx_bed.wav \
-              -filter_complex "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]" \
-              -map 0:v:0 -map "[aout]" \
-              -c:v copy -c:a aac -b:a 192k \
-              -movflags +faststart \
-              "/tmp/asm/${OUT_NAME}"
+            if [ "$HAS_BGM" = "1" ]; then
+              # Preserve immutable master narration untouched; sidechain-duck ultra-low BGM + mix subtle rural Foley underneath
+              ffmpeg -y -hide_banner -loglevel error \
+                -i /tmp/asm/video_only.mp4 \
+                -i /tmp/asm/audio_main.wav \
+                -i /tmp/asm/sfx_bed.wav \
+                -i /tmp/asm/bgm_bed.wav \
+                -filter_complex "[1:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[narr][narr_sc];[2:a]aformat=sample_rates=48000:channel_layouts=stereo[sfx];[3:a][narr_sc]sidechaincompress=threshold=0.02:ratio=2.4:attack=35:release=380:makeup=1[bgm_duck];[narr][bgm_duck][sfx]amix=inputs=3:duration=first:dropout_transition=0:normalize=0[aout]" \
+                -map 0:v:0 -map "[aout]" \
+                -c:v copy -c:a aac -b:a 192k \
+                -movflags +faststart \
+                "/tmp/asm/${OUT_NAME}"
+            else
+              ffmpeg -y -hide_banner -loglevel error \
+                -i /tmp/asm/video_only.mp4 \
+                -i /tmp/asm/audio_main.wav \
+                -i /tmp/asm/sfx_bed.wav \
+                -filter_complex "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]" \
+                -map 0:v:0 -map "[aout]" \
+                -c:v copy -c:a aac -b:a 192k \
+                -movflags +faststart \
+                "/tmp/asm/${OUT_NAME}"
+            fi
           else
-            START_SEC=$(python3 -c "print(f'{${START_F}/${FPS}:.6f}')")
-            DUR_SEC=$(python3 -c "print(f'{(${END_F}-${START_F})/${FPS}:.6f}')")
-            ffmpeg -y -hide_banner -loglevel error \
-              -i /tmp/asm/video_only.mp4 \
-              -ss "$START_SEC" -t "$DUR_SEC" -i /tmp/asm/audio_main.wav \
-              -i /tmp/asm/sfx_bed.wav \
-              -filter_complex "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]" \
-              -map 0:v:0 -map "[aout]" \
-              -c:v copy -c:a aac -b:a 192k \
-              -movflags +faststart \
-              "/tmp/asm/${OUT_NAME}"
+            if [ "$HAS_BGM" = "1" ]; then
+              ffmpeg -y -hide_banner -loglevel error \
+                -i /tmp/asm/video_only.mp4 \
+                -ss "$START_SEC" -t "$DUR_SEC" -i /tmp/asm/audio_main.wav \
+                -i /tmp/asm/sfx_bed.wav \
+                -i /tmp/asm/bgm_bed.wav \
+                -filter_complex "[1:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[narr][narr_sc];[2:a]aformat=sample_rates=48000:channel_layouts=stereo[sfx];[3:a][narr_sc]sidechaincompress=threshold=0.02:ratio=2.4:attack=35:release=380:makeup=1[bgm_duck];[narr][bgm_duck][sfx]amix=inputs=3:duration=first:dropout_transition=0:normalize=0[aout]" \
+                -map 0:v:0 -map "[aout]" \
+                -c:v copy -c:a aac -b:a 192k \
+                -movflags +faststart \
+                "/tmp/asm/${OUT_NAME}"
+            else
+              ffmpeg -y -hide_banner -loglevel error \
+                -i /tmp/asm/video_only.mp4 \
+                -ss "$START_SEC" -t "$DUR_SEC" -i /tmp/asm/audio_main.wav \
+                -i /tmp/asm/sfx_bed.wav \
+                -filter_complex "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]" \
+                -map 0:v:0 -map "[aout]" \
+                -c:v copy -c:a aac -b:a 192k \
+                -movflags +faststart \
+                "/tmp/asm/${OUT_NAME}"
+            fi
           fi
 
           # Mandatory Automated QA Gate: checks stream specs, exact frame count, A/V sync,

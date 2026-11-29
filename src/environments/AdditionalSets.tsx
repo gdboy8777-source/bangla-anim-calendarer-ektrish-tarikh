@@ -32,10 +32,10 @@ export const BazaarStallSet: React.FC<{
   const bulbGlow = 0.88 + Math.sin(frame * 0.16) * 0.08;
 
   const clothColors = [
-    ["#B83B3B", "#D98C3E", "#3B7A57", "#6B4B8A", "#C45B72", "#2D6B8E", "#B58932", "#7E354D", "#4F7D52"],
-    ["#355C7D", "#C06C84", "#8C583A", "#3D7A6E", "#A64444", "#5F6F52", "#9C7B41", "#4A5A7E", "#8A4F5A"],
-    ["#7A493A", "#4C6A5B", "#A67C46", "#6A4E6E", "#3F647A", "#9E4B4B", "#62734E", "#8F6544", "#4A5568"],
-    ["#9B5B3E", "#466E70", "#7D4858", "#B38A48", "#3D5B7A", "#687A4A", "#9E4C5E", "#5A6273", "#8A6340"],
+    ["#6B3232", "#7C5432", "#345944", "#4D3B60", "#723D4B", "#2A4E68", "#745B30", "#592B3A", "#3E5B40"],
+    ["#2D4962", "#6F4353", "#64412D", "#305B52", "#6A3333", "#48543F", "#6B552F", "#38445E", "#5E3942"],
+    ["#5C392E", "#3B5247", "#725734", "#4F3B52", "#314E5F", "#6C3838", "#4A573B", "#664932", "#3A4352"],
+    ["#6A402E", "#375557", "#5A3642", "#775C34", "#2E465E", "#4D5A38", "#6B3844", "#464C59", "#624730"],
   ];
 
   return (
@@ -113,22 +113,23 @@ export const BazaarStallSet: React.FC<{
                             y={ly}
                             width={142}
                             height={lh}
-                            rx={3}
-                            fill={layer % 2 === 0 ? col : "#D8CFC0"}
+                            rx={6}
+                            fill={layer % 2 === 0 ? col : "#8B8172"}
                             stroke="#1D1712"
-                            strokeWidth="1.5"
+                            strokeOpacity="0.65"
+                            strokeWidth="1.4"
                           />
-                          {/* Decorative sari border stripe / lungi check texture */}
+                          {/* Soft horizontal fold shading & subtle weave texture (NO Lego blocks!) */}
                           <rect
                             x={(layer % 2) * 3}
                             y={ly}
                             width={142}
                             height={lh}
-                            rx={3}
+                            rx={6}
                             fill={colIdx % 3 === 0 ? "url(#gamchaCheckTex)" : "url(#lungiCheckTex)"}
-                            opacity={0.34}
+                            opacity={0.28}
                           />
-                          <line x1={12} y1={ly + lh * 0.5} x2={132} y2={ly + lh * 0.5} stroke="#EFE4CA" strokeOpacity="0.45" strokeWidth="1.4" />
+                          <line x1={10} y1={ly + lh - 2} x2={136} y2={ly + lh - 2} stroke="#140F0B" strokeOpacity="0.38" strokeWidth="2.4" />
                         </g>
                       );
                     })}
@@ -213,13 +214,13 @@ export const BazaarStallSet: React.FC<{
               />
             ))}
 
-            {/* 3 Woven Bamboo FishBaskets brimming with scaled silver Rohu fish */}
-            <FishBasket x={360} y={824} scale={1.15} />
-            <FishBasket x={1565} y={826} scale={1.12} />
+            {/* 3 Woven Bamboo FishBaskets brimming with realistically scaled silver Rohu fish (fixes #141 whale fish!) */}
+            <FishBasket x={380} y={822} scale={0.86} />
+            <FishBasket x={1540} y={824} scale={0.84} />
 
-            {/* HERO LARGE ROHU FISH (বড় রুই মাছ) laid prominently center-left on banana leaf */}
-            <DetailedRohuFish x={885} y={814} scale={1.48} flipX={false} />
-            <DetailedRohuFish x={1190} y={828} scale={1.08} flipX={true} />
+            {/* Natural-sized Bengali Rohu Fish (বড় রুই মাছ — proportionate to hands & baskets!) */}
+            <DetailedRohuFish x={885} y={818} scale={0.78} flipX={false} />
+            <DetailedRohuFish x={1155} y={826} scale={0.68} flipX={true} />
 
             {/* Curved traditional Bengali iron boti fish-cutter (বঁটি) on wooden base right */}
             <g transform="translate(1335, 818)">
@@ -570,16 +571,31 @@ export const KamalDoorWindowSet: React.FC<{
       {/* Swaying banana plant silhouette at far left edge for authentic rural depth */}
       <BananaPlant x={95} y={850} scale={0.95} frame={frame} night={true} seed={3} />
 
-      {/* Kamal's heavy locked wooden front door left */}
+      {/* Kamal's deeply recessed heavy locked wooden front door left (v6: true architectural jamb depth — fixes #100!) */}
       <g transform="translate(275, 224)">
-        <rect x={-16} y={-24} width={412} height={24} fill="#8C8982" stroke="#202326" strokeWidth="2.4" />
-        <rect x={0} y={0} width={380} height={588} fill="#4E3626" stroke="#18120E" strokeWidth="4" />
-        <rect x={0} y={0} width={380} height={588} fill="url(#woodGrainTex)" />
-        <rect x={36} y={42} width={308} height={235} fill="none" stroke="#2B1C13" strokeWidth="3.5" />
-        <rect x={36} y={310} width={308} height={235} fill="none" stroke="#2B1C13" strokeWidth="3.5" />
-        {/* Iron padlock latch */}
-        <rect x={314} y={292} width={44} height={18} rx={3} fill="#252A2F" />
-        <circle cx={336} cy={318} r={10} fill="#1E2226" stroke="#6E757B" strokeWidth="2" />
+        {/* Deep concrete lintel + cast drop shadow onto top of door frame */}
+        <rect x={-26} y={-28} width={432} height={28} fill="#7A7872" stroke="#1E2024" strokeWidth="2.6" />
+        <rect x={-16} y={0} width={412} height={18} fill="#120E0B" fillOpacity="0.45" />
+        {/* Recessed masonry doorway reveal & thick timber door jamb */}
+        <rect x={-18} y={0} width={416} height={588} fill="#2A1D15" stroke="#140E0A" strokeWidth="3.5" />
+        <rect x={0} y={8} width={380} height={580} fill="#463022" stroke="#18120E" strokeWidth="3.6" />
+        <rect x={0} y={8} width={380} height={580} fill="url(#woodGrainTex)" />
+        {/* Inner cast shadow along left jamb & threshold showing real 3D architectural recess */}
+        <rect x={0} y={8} width={22} height={580} fill="#120C08" fillOpacity="0.46" />
+        <rect x={0} y={8} width={380} height={16} fill="#120C08" fillOpacity="0.42" />
+        {/* Vertical weathered plank seams & molded double door panels */}
+        <line x1={190} y1={8} x2={190} y2={588} stroke="#1B120C" strokeWidth="4" />
+        <rect x={30} y={48} width={132} height={224} fill="#3C281C" stroke="#24170F" strokeWidth="3" />
+        <rect x={218} y={48} width={132} height={224} fill="#3C281C" stroke="#24170F" strokeWidth="3" />
+        <rect x={30} y={310} width={132} height={232} fill="#3C281C" stroke="#24170F" strokeWidth="3" />
+        <rect x={218} y={310} width={132} height={232} fill="#3C281C" stroke="#24170F" strokeWidth="3" />
+        {/* Heavy iron hinges on left & right + locked brass padlock hasp in center */}
+        <rect x={2} y={96} width={28} height={14} rx={2} fill="#252A2F" />
+        <rect x={2} y={448} width={28} height={14} rx={2} fill="#252A2F" />
+        <rect x={162} y={292} width={56} height={18} rx={3} fill="#252A2F" stroke="#101316" strokeWidth="2" />
+        <rect x={178} y={308} width={24} height={28} rx={4} fill="#8C6B3C" stroke="#1E160C" strokeWidth="2" />
+        {/* Raised concrete threshold step */}
+        <rect x={-26} y={584} width={432} height={26} fill="#6B6E72" stroke="#1C2024" strokeWidth="2.5" />
       </g>
 
       {/* Kamal's iron-barred wooden window right with CLIPPED interior character */}

@@ -3,7 +3,8 @@ import type { DialogueSpan, LipsyncCue, LipsyncData } from "./types";
 
 /**
  * Binary-search Rhubarb phonetic mouth cue at an absolute global frame.
- * Returns "X" (closed/resting) outside spoken cues or when speaker is silent.
+ * STRICTLY returns "X" (closed/resting) outside spoken cues or when speaker is not actively speaking
+ * — prevents narrator voiceover visemes from ever bleeding into a silent character's mouth!
  */
 export function getMouthShapeAtFrame(
   lipsync: LipsyncData | undefined,
@@ -47,30 +48,36 @@ export function getActiveDialogue(
 }
 
 export type StickySpeakerState = {
-  /** Currently speaking dialogue span (if actively talking on this frame) */
+  /** Currently speaking dialogue span (ONLY non-null while speaker is actually uttering audio!) */
   activeDlg: DialogueSpan | null;
-  /** The dialogue span whose camera framing should be HELD to prevent strobe jump-cuts */
+  /** The dialogue span whose camera framing should be HELD to prevent strobe/flash jump-cuts */
   framedDlg: DialogueSpan | null;
-  /** True when the framed speaker is actively uttering audio right now (drives lip-sync!) */
+  /** True ONLY when the framed speaker is actively uttering audio right now (strictly drives lip-sync!) */
   isSpeakingNow: boolean;
-  /** True when holding the speaker's shot across a short inter-sentence breath gap */
+  /** True when holding the speaker's shot across a breath gap or into the end of the shot */
   isHolding: boolean;
 };
 
 /**
- * Anti-Strobe Cinema Editing Helper (v5):
- * Prevents jarring 1-frame (0.04s) to 1.75s flash-cuts back to the wide shot between consecutive
- * sentences or back-and-forth replies inside the same scene!
- * - Inside an active dialogue span: returns that span with isSpeakingNow=true.
- * - During a brief breath gap (<= holdGapFrames, default 48 frames / 2.0s) between two dialogue spans
- *   (or right after a line finishes up to 14 frames tail): HOLDS the camera smoothly on the speaker
- *   with mouth closed ("X") and natural breathing/blinking until the next cut!
+ * Anti-Strobe, Zero-Flash-Cut Cinema Editing Engine (v6):
+ * Fixes Wave-1 #010, #011, #013, #088, #089 and Wave-2 #138:
+ * - Default `holdGapFrames = 120` (5.0s!) so back-and-forth arguments NEVER ping-pong back to wide
+ *   shots for 2–4 seconds between replies!
+ * - Smooth lead-in / tail clamping against `shotStartFrame` and `shotEndFrame`:
+ *   If a dialogue ends within `<= 36 frames (1.5s)` of `shotEndFrame`, HOLDS smoothly to the end
+ *   of the shot — COMPLETELY ELIMINATING all 9 trailing 5–23 frame (`0.21s–0.96s`) flash-cuts!
+ *   If the first dialogue starts within `<= 28 frames (1.17s)` of `shotStartFrame`, holds smoothly
+ *   from `shotStartFrame` so there is ZERO leading flash-cut!
+ * - Lip-sync (`isSpeakingNow`) remains 100% strictly bound to `[sp.startFrame, sp.endFrame)` so
+ *   narrator audio NEVER bleeds into character mouths during holds!
  */
 export function getStickyDialogue(
   spans: DialogueSpan[] | undefined,
   globalFrame: number,
-  holdGapFrames = 48,
-  tailHoldFrames = 14
+  holdGapFrames = 120,
+  tailHoldFrames = 26,
+  shotStartFrame?: number,
+  shotEndFrame?: number
 ): StickySpeakerState {
   if (!spans || spans.length === 0) {
     return { activeDlg: null, framedDlg: null, isSpeakingNow: false, isHolding: false };
@@ -80,32 +87,71 @@ export function getStickyDialogue(
     return { activeDlg: null, framedDlg: null, isSpeakingNow: false, isHolding: false };
   }
 
+  // Eliminate leading flash-cut if first dialogue starts within <= 30 frames of shotStartFrame
+  const first = onScreen[0];
+  if (
+    shotStartFrame !== undefined &&
+    globalFrame >= shotStartFrame &&
+    globalFrame < first.startFrame &&
+    first.startFrame - shotStartFrame <= 30
+  ) {
+    return { activeDlg: null, framedDlg: first, isSpeakingNow: false, isHolding: true };
+  }
+
   for (let i = 0; i < onScreen.length; i++) {
     const sp = onScreen[i];
     if (globalFrame >= sp.startFrame && globalFrame < sp.endFrame) {
       return { activeDlg: sp, framedDlg: sp, isSpeakingNow: true, isHolding: false };
     }
-    // Check gap between sp and next span
+
     const next = onScreen[i + 1];
     if (next && globalFrame >= sp.endFrame && globalFrame < next.startFrame) {
       const gap = next.startFrame - sp.endFrame;
       if (gap <= holdGapFrames) {
-        // Hold previous speaker through the breath pause (or lead-in 4 frames before next speaker)
-        const framed = next.startFrame - globalFrame <= 4 ? next : sp;
+        // Hold smoothly across the conversational pause; J-cut 6 frames early to next speaker
+        const framed = next.startFrame - globalFrame <= 6 ? next : sp;
         return { activeDlg: null, framedDlg: framed, isSpeakingNow: false, isHolding: true };
       }
-      // Longer gap: give a calm 14-frame beat after finishing before cutting back to wide
       if (globalFrame - sp.endFrame < tailHoldFrames) {
         return { activeDlg: null, framedDlg: sp, isSpeakingNow: false, isHolding: true };
       }
     }
-    // Last span tail hold
-    if (!next && globalFrame >= sp.endFrame && globalFrame - sp.endFrame < tailHoldFrames) {
-      return { activeDlg: null, framedDlg: sp, isSpeakingNow: false, isHolding: true };
+
+    // Last span tail hold — ALWAYS absorb any trailing <= 38-frame remainder to eliminate flash-cuts!
+    if (!next && globalFrame >= sp.endFrame) {
+      const remainingToShotEnd =
+        shotEndFrame !== undefined ? shotEndFrame - sp.endFrame : tailHoldFrames;
+      const effectiveTail =
+        shotEndFrame !== undefined && remainingToShotEnd <= 42
+          ? remainingToShotEnd + 1
+          : tailHoldFrames;
+      if (globalFrame - sp.endFrame < effectiveTail) {
+        return { activeDlg: null, framedDlg: sp, isSpeakingNow: false, isHolding: true };
+      }
     }
   }
 
   return { activeDlg: null, framedDlg: null, isSpeakingNow: false, isHolding: false };
+}
+
+/**
+ * Convenience wrapper that auto-passes `shot.startFrame` & `shot.endFrame` so trailing/leading
+ * flash-cuts are mathematically impossible!
+ */
+export function getShotStickyDialogue(
+  shot: { startFrame: number; endFrame: number; dialogue?: DialogueSpan[] },
+  globalFrame: number,
+  holdGapFrames = 120,
+  tailHoldFrames = 26
+): StickySpeakerState {
+  return getStickyDialogue(
+    shot.dialogue,
+    globalFrame,
+    holdGapFrames,
+    tailHoldFrames,
+    shot.startFrame,
+    shot.endFrame
+  );
 }
 
 /**

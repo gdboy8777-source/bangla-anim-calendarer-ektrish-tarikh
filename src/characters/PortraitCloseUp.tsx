@@ -1,5 +1,5 @@
 import React from "react";
-import { ExpressiveEyes, Expression, getJawDropForMouth, MouthShape, PhoneticMouth } from "./MouthAndFace";
+import { ExpressiveEyes, Expression, EyeStyle, getJawDropForMouth, MouthShape, PhoneticMouth } from "./MouthAndFace";
 import { HERO_COLORS } from "../styles/palette";
 import { SharedTextureDefs, PaperGrainOverlay } from "../styles/textures";
 import { CameraRig, ParallaxLayer } from "../camera/CameraRig";
@@ -247,31 +247,50 @@ export const PortraitLocationBackdrop: React.FC<{
 
           {location === "dining" && (
             <g>
-              <rect x={-80} y={-40} width={2080} height={1160} fill={isNight ? "#222C38" : "#BAA686"} />
+              <defs>
+                <radialGradient id={`dinLamp_${facing}`} cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FFF0BC" stopOpacity={0.72} />
+                  <stop offset="35%" stopColor="#FFC05A" stopOpacity={0.38} />
+                  <stop offset="100%" stopColor="#FFC05A" stopOpacity={0} />
+                </radialGradient>
+              </defs>
+              <rect x={-80} y={-40} width={2080} height={1160} fill={isNight ? "#1D2632" : "#B4A080"} />
               <rect x={-80} y={-40} width={2080} height={1160} fill="url(#plasterTex)" opacity={0.55} />
-              <circle cx={openSideLeft ? 380 : 1540} cy={220} r={180} fill="#FFC664" opacity={0.44} />
-              <circle cx={openSideLeft ? 380 : 1540} cy={220} r={46} fill="#FFF4CC" opacity={0.78} />
+              <circle cx={openSideLeft ? 380 : 1540} cy={200} r={340} fill={`url(#dinLamp_${facing})`} />
               <g transform={`translate(${openSideLeft ? 120 : 1380}, 240)`}>
-                <rect x={0} y={0} width={420} height={380} fill={isNight ? "#E6AF5B" : "#141E2B"} opacity={isNight ? 0.42 : 0.85} stroke="#2E2016" strokeWidth="14" />
+                <rect x={0} y={0} width={420} height={380} fill={isNight ? "#C89048" : "#141E2B"} opacity={isNight ? 0.34 : 0.85} stroke="#2E2016" strokeWidth="14" />
                 {[105, 210, 315].map((bx) => (
                   <line key={bx} x1={bx} y1={0} x2={bx} y2={380} stroke="#14181E" strokeWidth="10" />
                 ))}
               </g>
               <rect x={openSideLeft ? 1280 : 160} y={320} width={440} height={24} fill="#523926" />
               {[40, 140, 240, 340].map((dx, i) => (
-                <rect key={dx} x={(openSideLeft ? 1280 : 160) + dx} y={240} width={66} height={80} rx={8} fill={i % 2 === 0 ? "#B4BCC0" : "#8A5638"} />
+                <rect key={dx} x={(openSideLeft ? 1280 : 160) + dx} y={240} width={66} height={80} rx={8} fill={i % 2 === 0 ? "#8E969B" : "#7A4C32"} />
               ))}
             </g>
           )}
 
           {location === "old_hut" && (
             <g>
-              <rect x={-80} y={-40} width={2080} height={1160} fill="#7B5D42" />
+              <defs>
+                <radialGradient id={`hutLamp_${facing}`} cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FFE49C" stopOpacity={0.62} />
+                  <stop offset="32%" stopColor="#EB9E3E" stopOpacity={0.32} />
+                  <stop offset="70%" stopColor="#8F5526" stopOpacity={0.12} />
+                  <stop offset="100%" stopColor="#5C381C" stopOpacity={0} />
+                </radialGradient>
+              </defs>
+              <rect x={-80} y={-40} width={2080} height={1160} fill="#6B4F37" />
               <rect x={-80} y={-40} width={2080} height={1160} fill="url(#bambooWeaveTex)" opacity={0.82} />
-              <rect x={-80} y={-40} width={2080} height={150} fill="#463322" />
-              <rect x={openSideLeft ? 240 : 1580} y={-40} width={62} height={1160} fill="#4A3624" />
-              <circle cx={openSideLeft ? 380 : 1540} cy={660} r={260 + Math.sin(frame * 0.23) * 14} fill="#FFB94E" opacity={0.40} />
-              <circle cx={openSideLeft ? 380 : 1540} cy={660} r={62} fill="#FFE9A8" opacity={0.65} />
+              <rect x={-80} y={-40} width={2080} height={160} fill="#3B291B" />
+              <rect x={openSideLeft ? 240 : 1580} y={-40} width={62} height={1160} fill="#423020" />
+              {/* Soft atmospheric kerosene lamp halo — ZERO bullseye archery target! */}
+              <circle
+                cx={openSideLeft ? 360 : 1560}
+                cy={640}
+                r={420 + Math.sin(frame * 0.21) * 18}
+                fill={`url(#hutLamp_${facing})`}
+              />
             </g>
           )}
 
@@ -295,33 +314,38 @@ export const PortraitLocationBackdrop: React.FC<{
 
           {(location === "market" || location === "cloth_shop") && (
             <g>
-              <rect x={-80} y={-40} width={2080} height={1160} fill="#544232" />
-              {[160, 380, 600].map((sy, r) => (
+              <defs>
+                <radialGradient id="shopWarmBulb" cx="50%" cy="22%" r="55%">
+                  <stop offset="0%" stopColor="#FFE1A3" stopOpacity={0.42} />
+                  <stop offset="100%" stopColor="#3B2C1F" stopOpacity={0} />
+                </radialGradient>
+              </defs>
+              <rect x={-80} y={-40} width={2080} height={1160} fill="#3D3127" />
+              <rect x={-80} y={-40} width={2080} height={1160} fill="url(#woodGrainTex)" opacity={0.35} />
+              {/* Wooden shop rafters & muted draped winter fabrics (NO bright pastel Lego blocks!) */}
+              {[180, 420, 660].map((sy, r) => (
                 <g key={sy}>
-                  <rect x={-80} y={sy} width={2080} height={24} fill="#38281A" />
-                  {[120, 340, 560, 1280, 1500, 1720].map((sx, c) => (
-                    <rect
-                      key={sx}
-                      x={sx}
-                      y={sy - 120}
-                      width={160}
-                      height={120}
-                      rx={8}
-                      fill={["#8A3C42", "#2B5C8F", "#B58E4E", "#4B6958", "#9A6244", "#6B5672"][(r * 3 + c) % 6]}
-                      opacity={0.82}
-                    />
+                  <rect x={-80} y={sy} width={2080} height={22} fill="#2A1F16" />
+                  {[90, 320, 560, 1240, 1480, 1710].map((sx, c) => (
+                    <g key={sx} opacity={0.78}>
+                      <path
+                        d={`M${sx} ${sy} L${sx + 185} ${sy} L${sx + 178} ${sy - 96} Q${sx + 92} ${sy - 114} ${sx + 8} ${sy - 94} Z`}
+                        fill={["#5E3A36", "#2B4666", "#6D5B42", "#3B4F43", "#5C4739", "#4B4354"][(r * 3 + c) % 6]}
+                      />
+                      <line x1={sx + 18} y1={sy - 32} x2={sx + 168} y2={sy - 32} stroke="#1B1510" strokeOpacity={0.35} strokeWidth="6" />
+                      <line x1={sx + 18} y1={sy - 64} x2={sx + 168} y2={sy - 64} stroke="#1B1510" strokeOpacity={0.3} strokeWidth="5" />
+                    </g>
                   ))}
                 </g>
               ))}
-              {/* Hanging sweaters bokeh in cloth shop */}
+              {/* Hanging winter wool shawls & sweaters softly swaying */}
               {location === "cloth_shop" && (
-                <g opacity={0.72}>
-                  <rect x={280} y={40} width={135} height={180} rx={22} fill="#2B5C8F" />
-                  <rect x={1490} y={40} width={135} height={180} rx={22} fill="#7B373E" />
+                <g opacity={0.74}>
+                  <path d={`M230 20 L380 20 L398 ${280 + sway * 0.4} Q305 ${298 + sway * 0.3} 214 ${275 + sway * 0.4} Z`} fill="#244C75" />
+                  <path d={`M1510 20 L1665 20 L1680 ${270 - sway * 0.4} Q1585 ${288 - sway * 0.3} 1495 ${266 - sway * 0.4} Z`} fill="#633238" />
                 </g>
               )}
-              <circle cx={420} cy={180} r={140} fill="#FFD27D" opacity={0.44} />
-              <circle cx={1520} cy={180} r={140} fill="#FFD27D" opacity={0.44} />
+              <rect x={-80} y={-40} width={2080} height={1160} fill="url(#shopWarmBulb)" />
             </g>
           )}
 
@@ -385,7 +409,7 @@ type CharacterModelSpec = {
   isToddler: boolean;
   isBoy7: boolean;
   toothless: boolean;
-  eyeStyle: "default" | "child_big" | "sharp" | "droopy_elderly" | "heavy_lid";
+  eyeStyle: EyeStyle;
   /** Shoulder curve & matched rim light curve (NEVER floats in midair!) */
   shoulderPath: string;
   rimPath: string;
@@ -412,13 +436,15 @@ type CharacterModelSpec = {
 };
 
 function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
-  // 1. 4-YEAR-OLD GRANDSON (NATI) — GENUINE TODDLER ANATOMY (big round head, short child neck, narrow striped jersey!)
+  // 1. 4-YEAR-OLD GRANDSON (NATI) — GENUINE TODDLER SKULL & ANATOMY (v6 Rebuild: Fixes #049!)
+  // Big round cranium (48% forehead), eyes BELOW head midline (eyeY=+12), huge glossy round eyes (4.05x),
+  // tiny upturned button nose (6px), puffed chubby rosy cheeks, short soft chin, hidden 24px toddler neck!
   if (character === "nati") {
     return {
-      skin: "#D1A280",
-      skinShadow: "#A87A5C",
+      skin: "#D6A887",
+      skinShadow: "#AE7F60",
       hairColor: "#1B1614",
-      lipColor: "#8A4E47",
+      lipColor: "#94544C",
       outfitMain: "#C98A54",
       outfitShadow: "#9E6739",
       outfitAccent: "#EFE6D5",
@@ -429,36 +455,36 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
       toothless: false,
       eyeStyle: "child_big",
       shoulderPath:
-        "M-168 450 C-164 315, -142 225, -92 184 C-62 162, -38 152, -26 140 L30 140 C42 152, 66 164, 96 186 C146 226, 168 315, 174 450 Z",
-      rimPath: "M-150 410 C-146 306, -126 228, -86 194",
-      neckPath: "M-26 146 L-24 92 L28 92 L30 146 C12 158, -10 158, -26 146 Z",
-      neckStroke: "M-26 146 L-24 94 M28 94 L30 146",
-      neckShadowPath: "M-24 106 C-6 124, 14 124, 28 106 L28 90 L-24 90 Z",
-      headY: -22,
-      headScale: 1.0,
+        "M-162 450 L-156 268 C-152 214, -124 186, -84 172 L-30 156 L32 156 L88 174 C128 188, 154 216, 160 270 L166 450 Z",
+      rimPath: "M-148 408 L-144 268 C-140 220, -116 196, -80 182",
+      neckPath: "M-22 162 L-20 124 L24 124 L26 162 C10 172, -8 172, -22 162 Z",
+      neckStroke: "M-22 162 L-20 126 M24 126 L26 162",
+      neckShadowPath: "M-20 132 C-4 146, 12 146, 24 132 L24 122 L-20 122 Z",
+      headY: 16,
+      headScale: 1.04,
       facePath: (j) =>
-        `M-96 -8 C-102 -84, -56 -124, 6 -122 C74 -120, 108 -72, 104 -2 C108 32, 102 68, 84 92 C62 114, 34 ${118 + j * 0.7}, 6 ${118 + j * 0.7} C-44 ${118 + j * 0.5}, -92 84, -96 34 Z`,
-      nosePath: "M34 6 C41 16, 44 23, 38 28 C33 31, 25 29, 22 25",
-      eyeLeftX: -18,
+        `M-104 -18 C-110 -98, -56 -140, 8 -138 C76 -136, 114 -86, 110 -12 C118 20, 114 54, 92 78 C70 98, 40 ${100 + j * 0.55}, 8 ${100 + j * 0.55} C-46 ${100 + j * 0.4}, -98 76, -104 28 Z`,
+      nosePath: "M30 22 Q38 27 30 32",
+      eyeLeftX: -20,
       eyeRightX: 60,
-      eyeY: -8,
-      eyeScale: 3.15,
-      mouthX: 28,
-      mouthY: 64,
-      mouthScale: 2.75,
+      eyeY: 10,
+      eyeScale: 3.95,
+      mouthX: 26,
+      mouthY: 62,
+      mouthScale: 2.55,
     };
   }
 
-  // 2. 7-YEAR-OLD BOY (Child Rasel / Child Kamal flashback) — genuine kid anatomy
+  // 2. 7-YEAR-OLD BOY (Child Rasel flashback) — GENUINE 7-YEAR-OLD ANATOMY (v6 Rebuild: Fixes #050!)
   if (character === "child_boy") {
     return {
-      skin: "#CC9B79",
+      skin: "#CE9E7C",
       skinShadow: "#A27455",
       hairColor: "#1D1715",
-      lipColor: "#7E4842",
-      outfitMain: "#CCB792",
-      outfitShadow: "#A5916D",
-      outfitAccent: "#6E5E44",
+      lipColor: "#824B44",
+      outfitMain: "#C9B48E",
+      outfitShadow: "#A28E6A",
+      outfitAccent: "#6B5A42",
       isFemale: false,
       isElderly: false,
       isToddler: false,
@@ -466,33 +492,33 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
       toothless: false,
       eyeStyle: "child_big",
       shoulderPath:
-        "M-192 450 C-188 308, -160 212, -104 168 C-68 144, -42 134, -30 122 L34 122 C48 134, 74 146, 110 170 C164 214, 190 308, 196 450 Z",
-      rimPath: "M-174 410 C-168 300, -144 216, -98 178",
-      neckPath: "M-30 128 L-28 66 L32 66 L34 128 C14 142, -12 142, -30 128 Z",
-      neckStroke: "M-30 128 L-28 68 M32 68 L34 128",
-      neckShadowPath: "M-28 84 C-8 106, 16 106, 32 84 L32 64 L-28 64 Z",
-      headY: -46,
-      headScale: 0.98,
+        "M-190 450 L-184 256 C-178 198, -144 166, -98 150 L-32 132 L36 132 L102 152 C148 168, 180 200, 186 258 L192 450 Z",
+      rimPath: "M-174 408 L-170 258 C-164 206, -134 176, -92 160",
+      neckPath: "M-26 138 L-24 94 L28 94 L30 138 C12 150, -10 150, -26 138 Z",
+      neckStroke: "M-26 138 L-24 96 M28 96 L30 138",
+      neckShadowPath: "M-24 104 C-6 122, 14 122, 28 104 L28 92 L-24 92 Z",
+      headY: -14,
+      headScale: 1.0,
       facePath: (j) =>
-        `M-94 -14 C-98 -90, -52 -128, 10 -126 C78 -124, 108 -74, 104 -4 C106 28, 102 64, 86 92 C66 116, 38 ${124 + j * 0.8}, 8 ${124 + j * 0.8} C-42 ${124 + j * 0.5}, -88 86, -94 34 Z`,
-      nosePath: "M36 -2 C44 12, 48 22, 42 29 C36 33, 27 31, 23 27",
-      eyeLeftX: -16,
+        `M-98 -18 C-102 -96, -54 -134, 10 -132 C78 -130, 110 -80, 106 -8 C110 24, 104 58, 86 84 C66 106, 38 ${110 + j * 0.65}, 8 ${110 + j * 0.65} C-44 ${110 + j * 0.45}, -92 80, -98 30 Z`,
+      nosePath: "M34 10 C40 19, 42 25, 34 29",
+      eyeLeftX: -18,
       eyeRightX: 62,
-      eyeY: -12,
-      eyeScale: 3.05,
-      mouthX: 30,
-      mouthY: 66,
-      mouthScale: 2.85,
+      eyeY: 2,
+      eyeScale: 3.55,
+      mouthX: 28,
+      mouthY: 64,
+      mouthScale: 2.75,
     };
   }
 
-  // 3. ELDERLY MA — frail slender shoulders, hollowed aged cheeks, soft drooping cataract eyes, toothless!
+  // 3. ELDERLY MA — frail stooped shoulders, gaunt sunken cheeks, narrow aged nose, soft cataract eyes, toothless!
   if (character === "ma_elderly") {
     return {
       skin: "#BA9177",
-      skinShadow: "#8C634B",
+      skinShadow: "#895F47",
       hairColor: "#C9C7C0",
-      lipColor: "#7A544C",
+      lipColor: "#78524A",
       outfitMain: HERO_COLORS.maSariBase,
       outfitShadow: HERO_COLORS.maSariShadow,
       outfitAccent: HERO_COLORS.maSariBorder,
@@ -503,33 +529,33 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
       toothless: true,
       eyeStyle: "droopy_elderly",
       shoulderPath:
-        "M-246 450 C-238 292, -206 196, -118 148 C-74 124, -44 112, -34 98 L40 98 C54 112, 82 126, 126 150 C208 196, 240 294, 248 450 Z",
-      rimPath: "M-226 408 C-218 286, -188 198, -112 158",
-      neckPath: "M-36 104 L-33 4 L37 4 L42 104 C20 122, -16 122, -36 104 Z",
-      neckStroke: "M-36 104 L-33 8 M37 8 L42 104",
-      neckShadowPath: "M-33 24 C-6 58, 22 58, 39 26 L37 2 L-33 2 Z",
-      headY: -98,
+        "M-242 450 L-224 276 C-214 210, -172 162, -110 136 L-36 106 L38 106 L116 140 C176 168, 214 218, 224 282 L244 450 Z",
+      rimPath: "M-224 408 L-208 276 C-198 218, -162 174, -104 148",
+      neckPath: "M-32 112 L-29 12 L33 12 L38 112 C18 128, -14 128, -32 112 Z",
+      neckStroke: "M-32 112 L-29 16 M33 16 L38 112",
+      neckShadowPath: "M-29 28 C-6 60, 20 60, 35 30 L33 10 L-29 10 Z",
+      headY: -94,
       headScale: 0.96,
       facePath: (j) =>
-        `M-88 -26 C-92 -102, -46 -138, 16 -134 C82 -130, 108 -80, 102 -12 C98 16, 100 34, 88 64 C74 102, 46 ${132 + j}, 10 ${134 + j} C-36 ${134 + j * 0.6}, -78 96, -88 38 Z`,
-      nosePath: "M40 -18 C51 4, 59 22, 52 32 C44 37, 30 34, 24 28",
+        `M-84 -28 C-90 -104, -44 -140, 14 -136 C78 -132, 104 -82, 98 -14 C94 12, 92 26, 82 58 C68 98, 42 ${130 + j}, 10 ${132 + j} C-32 ${132 + j * 0.6}, -72 96, -84 36 Z`,
+      nosePath: "M40 -22 C52 2, 60 22, 52 33 C44 38, 30 34, 24 28",
       eyeLeftX: -12,
-      eyeRightX: 64,
+      eyeRightX: 62,
       eyeY: -18,
       eyeScale: 2.75,
-      mouthX: 32,
+      mouthX: 30,
       mouthY: 74,
-      mouthScale: 3.1,
+      mouthScale: 3.05,
     };
   }
 
-  // 4. RUNA (Rasel's wife) — sharp heart-shaped chin, sculpted cheekbones, sharp kajal eyes, maroon sari + red bindi
+  // 4. RUNA (Rasel's wife) — sharp angular cheekbones, pointed heart chin, sharp winged kajal eyes, maroon sari
   if (character === "runa") {
     return {
-      skin: "#CCA082",
+      skin: "#CFA284",
       skinShadow: "#9B6F54",
       hairColor: "#171211",
-      lipColor: "#7F363B",
+      lipColor: "#86383E",
       outfitMain: HERO_COLORS.runaSari,
       outfitShadow: "#5B242E",
       outfitAccent: "#C9A15A",
@@ -540,27 +566,27 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
       toothless: false,
       eyeStyle: "sharp",
       shoulderPath:
-        "M-266 450 C-258 282, -218 184, -126 136 C-78 112, -48 100, -38 88 L44 88 C58 102, 88 116, 134 140 C222 184, 258 284, 268 450 Z",
-      rimPath: "M-244 405 C-236 276, -198 188, -118 146",
-      neckPath: "M-38 96 L-35 -6 L41 -6 L44 96 C22 114, -18 114, -38 96 Z",
-      neckStroke: "M-38 96 L-35 -2 M41 -2 L44 96",
-      neckShadowPath: "M-35 18 C-6 52, 24 52, 42 20 L41 -8 L-35 -8 Z",
-      headY: -106,
+        "M-266 450 L-252 250 C-244 188, -200 148, -126 124 L-40 94 L46 94 L134 128 C206 154, 246 196, 254 256 L268 450 Z",
+      rimPath: "M-246 405 L-234 252 C-226 198, -188 160, -118 136",
+      neckPath: "M-34 100 L-31 -6 L37 -6 L40 100 C20 116, -16 116, -34 100 Z",
+      neckStroke: "M-34 100 L-31 -2 M37 -2 L40 100",
+      neckShadowPath: "M-31 18 C-6 52, 22 52, 38 20 L37 -8 L-31 -8 Z",
+      headY: -108,
       headScale: 0.98,
       facePath: (j) =>
-        `M-90 -28 C-94 -102, -46 -138, 18 -134 C84 -130, 110 -78, 102 -12 C98 16, 98 38, 86 68 C70 104, 42 ${134 + j}, 16 ${136 + j} C-28 ${134 + j * 0.6}, -80 94, -90 36 Z`,
-      nosePath: "M40 -20 C51 2, 58 18, 52 26 C46 31, 34 29, 28 24",
+        `M-88 -30 C-92 -102, -46 -138, 18 -134 C82 -130, 108 -78, 100 -14 C96 14, 92 38, 78 72 C62 108, 38 ${134 + j}, 18 ${136 + j} C-22 ${132 + j * 0.6}, -76 92, -88 34 Z`,
+      nosePath: "M40 -22 C52 0, 60 16, 54 24 C47 29, 36 27, 30 22",
       eyeLeftX: -14,
       eyeRightX: 66,
       eyeY: -18,
       eyeScale: 2.95,
       mouthX: 34,
       mouthY: 72,
-      mouthScale: 3.15,
+      mouthScale: 3.1,
     };
   }
 
-  // 5. BORO BHABI (Kamal's wife) — DISTINCT fuller rounder face, heavier mature cheeks/eyelids, olive sari, NO green bindi!
+  // 5. BORO BHABI (Kamal's wife) — DISTINCT wide fuller cheeks, rounder chin, heavier jaw & shoulders, olive sari
   if (character === "boro_bhabi") {
     return {
       skin: "#C29475",
@@ -577,32 +603,32 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
       toothless: false,
       eyeStyle: "heavy_lid",
       shoulderPath:
-        "M-312 450 C-304 274, -258 172, -144 126 C-88 102, -56 92, -46 80 L54 80 C70 94, 106 108, 160 132 C264 176, 304 278, 314 450 Z",
-      rimPath: "M-286 405 C-278 268, -234 178, -134 136",
-      neckPath: "M-48 96 L-44 -4 L50 -4 L54 96 C26 116, -24 116, -48 96 Z",
-      neckStroke: "M-48 96 L-44 0 M50 0 L54 96",
+        "M-314 450 L-298 242 C-290 176, -236 138, -148 114 L-48 86 L56 86 L160 118 C246 144, 294 184, 302 248 L316 450 Z",
+      rimPath: "M-292 405 L-278 244 C-270 186, -222 150, -140 126",
+      neckPath: "M-48 98 L-44 -4 L50 -4 L54 98 C26 118, -24 118, -48 98 Z",
+      neckStroke: "M-48 98 L-44 0 M50 0 L54 98",
       neckShadowPath: "M-44 22 C-12 58, 30 58, 52 24 L50 -6 L-44 -6 Z",
       headY: -102,
-      headScale: 1.02,
+      headScale: 1.03,
       facePath: (j) =>
-        `M-100 -24 C-104 -98, -54 -138, 16 -136 C88 -134, 118 -80, 114 -10 C116 24, 118 54, 102 82 C84 116, 52 ${138 + j}, 12 ${140 + j} C-48 ${142 + j * 0.6}, -98 102, -100 38 Z`,
-      nosePath: "M38 -16 C48 4, 54 20, 48 30 C41 36, 28 34, 22 28",
-      eyeLeftX: -14,
+        `M-106 -22 C-110 -96, -56 -136, 16 -134 C90 -132, 122 -78, 118 -8 C124 28, 122 60, 104 88 C84 120, 52 ${140 + j}, 10 ${142 + j} C-52 ${144 + j * 0.6}, -104 104, -106 38 Z`,
+      nosePath: "M36 -14 C46 6, 52 22, 46 31 C39 36, 26 34, 20 28",
+      eyeLeftX: -16,
       eyeRightX: 68,
       eyeY: -18,
       eyeScale: 2.85,
       mouthX: 34,
       mouthY: 74,
-      mouthScale: 3.25,
+      mouthScale: 3.2,
     };
   }
 
-  // 6. KAMAL (Elder brother) — broader heavier shoulders, square heavy jaw, thick mustache, fuller cheeks
+  // 6. KAMAL (Elder brother) — broad square blocky rural shoulders, heavy square jaw, thick mustache
   if (character === "kamal" || character === "kamal_present") {
     const isPresent = character === "kamal_present";
     return {
       skin: "#BC8B69",
-      skinShadow: "#8C5F43",
+      skinShadow: "#8A5D41",
       hairColor: isPresent ? "#3D3A37" : "#1A1614",
       lipColor: "#6B3F38",
       outfitMain: isPresent ? "#8E8A80" : "#C8BFA8",
@@ -615,27 +641,27 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
       toothless: false,
       eyeStyle: "heavy_lid",
       shoulderPath:
-        "M-332 450 C-322 268, -274 166, -154 122 C-94 98, -62 88, -52 76 L58 76 C76 90, 114 104, 172 128 C280 172, 322 272, 334 450 Z",
-      rimPath: "M-304 404 C-294 262, -250 172, -144 132",
-      neckPath: "M-56 96 L-52 -8 L58 -8 L62 96 C28 118, -28 118, -56 96 Z",
-      neckStroke: "M-56 96 L-52 -4 M58 -4 L62 96",
+        "M-344 450 L-332 224 C-324 156, -264 122, -168 104 L-54 80 L60 80 L176 108 C272 128, 326 164, 334 232 L346 450 Z",
+      rimPath: "M-320 404 L-310 226 C-302 168, -248 134, -160 116",
+      neckPath: "M-56 98 L-52 -8 L58 -8 L62 98 C28 118, -28 118, -56 98 Z",
+      neckStroke: "M-56 98 L-52 -4 M58 -4 L62 98",
       neckShadowPath: "M-52 20 C-14 58, 36 58, 60 22 L58 -10 L-52 -10 Z",
       headY: -108,
-      headScale: 1.04,
+      headScale: 1.05,
       facePath: (j) =>
-        `M-102 -26 C-106 -104, -56 -144, 18 -140 C92 -136, 122 -82, 116 -12 C116 22, 120 52, 108 82 C94 114, 60 ${136 + j}, 16 ${138 + j} C-46 ${140 + j * 0.6}, -98 104, -102 40 Z`,
-      nosePath: "M42 -18 C54 4, 62 22, 55 32 C47 38, 32 36, 25 30",
+        `M-104 -26 C-108 -104, -56 -144, 18 -140 C94 -136, 124 -80, 118 -10 C120 26, 122 58, 112 88 C98 118, 66 ${136 + j}, 16 ${138 + j} C-48 ${140 + j * 0.6}, -100 108, -104 42 Z`,
+      nosePath: "M42 -16 C56 6, 66 24, 57 34 C48 40, 32 37, 25 31",
       eyeLeftX: -14,
       eyeRightX: 70,
       eyeY: -20,
       eyeScale: 2.9,
       mouthX: 36,
       mouthY: 76,
-      mouthScale: 3.3,
+      mouthScale: 3.25,
     };
   }
 
-  // 7. IMAM SAHEB — dignified slim elder, white tupi, full silver-white beard, grey wool winter shawl
+  // 7. IMAM SAHEB — dignified lean elder, authentic embroidered tupi, full layered natural silver beard
   if (character === "imam") {
     return {
       skin: "#B98F73",
@@ -652,60 +678,60 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
       toothless: false,
       eyeStyle: "droopy_elderly",
       shoulderPath:
-        "M-282 450 C-274 280, -234 180, -132 132 C-80 108, -50 96, -40 84 L48 84 C64 98, 96 112, 146 136 C238 182, 276 282, 284 450 Z",
-      rimPath: "M-256 405 C-248 274, -212 186, -124 142",
-      neckPath: "M-42 96 L-38 -6 L44 -6 L48 96 C22 116, -20 116, -42 96 Z",
-      neckStroke: "M-42 96 L-38 -2 M44 -2 L48 96",
+        "M-282 450 L-268 250 C-260 186, -214 146, -134 122 L-42 90 L50 90 L146 126 C224 152, 264 192, 272 256 L284 450 Z",
+      rimPath: "M-260 405 L-248 252 C-240 196, -198 158, -126 134",
+      neckPath: "M-42 98 L-38 -6 L44 -6 L48 98 C22 116, -20 116, -42 98 Z",
+      neckStroke: "M-42 98 L-38 -2 M44 -2 L48 98",
       neckShadowPath: "M-38 20 C-8 54, 28 54, 46 22 L44 -8 L-38 -8 Z",
-      headY: -106,
+      headY: -108,
       headScale: 1.0,
       facePath: (j) =>
         `M-90 -28 C-94 -102, -46 -138, 16 -136 C82 -132, 108 -80, 104 -14 C102 18, 104 44, 94 74 C78 112, 46 ${140 + j}, 12 ${142 + j} C-38 ${142 + j * 0.6}, -84 100, -90 38 Z`,
-      nosePath: "M40 -18 C52 6, 58 24, 50 32 C43 37, 30 34, 25 28",
+      nosePath: "M42 -20 C56 6, 62 24, 52 34 C44 38, 30 35, 25 28",
       eyeLeftX: -14,
       eyeRightX: 66,
       eyeY: -20,
       eyeScale: 2.8,
       mouthX: 34,
       mouthY: 70,
-      mouthScale: 3.1,
+      mouthScale: 3.05,
     };
   }
 
-  // 8. SHOPKEEPER / TRADER — weathered square face, gamcha on shoulder, olive kurta, stubble
+  // 8. SHOPKEEPER / TRADER — distinct sun-tanned weathered angular rural face, stubble, gamcha (NOT a Rasel clone!)
   if (character === "shopkeeper") {
     return {
-      skin: "#B68666",
-      skinShadow: "#865A3E",
+      skin: "#A67554",
+      skinShadow: "#784E34",
       hairColor: "#24201D",
-      lipColor: "#6A3E37",
-      outfitMain: "#6A7866",
-      outfitShadow: "#4D594A",
+      lipColor: "#653A33",
+      outfitMain: "#5E6E5A",
+      outfitShadow: "#435040",
       outfitAccent: "#9E3B33",
       isFemale: false,
       isElderly: false,
       isToddler: false,
       isBoy7: false,
       toothless: false,
-      eyeStyle: "default",
+      eyeStyle: "heavy_lid",
       shoulderPath:
-        "M-304 450 C-296 274, -252 172, -142 126 C-86 102, -54 92, -44 80 L52 80 C68 94, 102 108, 156 132 C256 176, 296 276, 306 450 Z",
-      rimPath: "M-278 404 C-270 268, -228 178, -134 136",
-      neckPath: "M-48 96 L-44 -6 L50 -6 L54 96 C26 116, -24 116, -48 96 Z",
-      neckStroke: "M-48 96 L-44 -2 M50 -2 L54 96",
+        "M-312 450 L-296 236 C-288 172, -238 134, -148 112 L-46 84 L54 84 L158 116 C246 140, 294 178, 302 242 L314 450 Z",
+      rimPath: "M-290 404 L-276 238 C-268 182, -222 146, -140 124",
+      neckPath: "M-48 98 L-44 -6 L50 -6 L54 98 C26 116, -24 116, -48 98 Z",
+      neckStroke: "M-48 98 L-44 -2 M50 -2 L54 98",
       neckShadowPath: "M-44 20 C-10 56, 30 56, 52 22 L50 -8 L-44 -8 Z",
       headY: -106,
-      headScale: 1.0,
+      headScale: 1.02,
       facePath: (j) =>
-        `M-94 -26 C-98 -102, -50 -140, 16 -138 C86 -134, 114 -82, 110 -14 C110 20, 112 48, 100 78 C84 110, 50 ${136 + j}, 12 ${138 + j} C-42 ${138 + j * 0.6}, -90 100, -94 38 Z`,
-      nosePath: "M40 -16 C52 6, 60 22, 52 32 C44 38, 30 35, 24 29",
+        `M-96 -26 C-100 -100, -52 -136, 16 -134 C88 -132, 118 -78, 114 -12 C114 24, 116 54, 102 82 C84 114, 52 ${136 + j}, 12 ${138 + j} C-44 ${138 + j * 0.6}, -94 102, -96 38 Z`,
+      nosePath: "M38 -14 C54 8, 62 24, 52 34 C42 40, 28 36, 22 29",
       eyeLeftX: -14,
       eyeRightX: 68,
       eyeY: -18,
-      eyeScale: 2.85,
+      eyeScale: 2.8,
       mouthX: 34,
       mouthY: 74,
-      mouthScale: 3.2,
+      mouthScale: 3.15,
     };
   }
 
@@ -726,10 +752,10 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
       toothless: false,
       eyeStyle: "sharp",
       shoulderPath:
-        "M-274 450 C-266 280, -226 182, -128 134 C-78 110, -48 98, -38 86 L46 86 C60 100, 92 114, 140 138 C230 184, 266 282, 276 450 Z",
-      rimPath: "M-250 405 C-242 274, -204 188, -120 144",
-      neckPath: "M-40 96 L-36 -8 L42 -8 L46 96 C20 116, -20 116, -40 96 Z",
-      neckStroke: "M-40 96 L-36 -4 M42 -4 L46 96",
+        "M-274 450 L-260 250 C-252 188, -206 148, -130 124 L-40 90 L48 90 L142 126 C218 152, 258 192, 266 254 L276 450 Z",
+      rimPath: "M-252 405 L-240 252 C-232 198, -190 160, -122 136",
+      neckPath: "M-40 98 L-36 -8 L42 -8 L46 98 C20 116, -20 116, -40 98 Z",
+      neckStroke: "M-40 98 L-36 -4 M42 -4 L46 98",
       neckShadowPath: "M-36 18 C-8 54, 26 54, 44 20 L42 -10 L-36 -10 Z",
       headY: -108,
       headScale: 0.98,
@@ -746,11 +772,11 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
     };
   }
 
-  // 10. YOUNG / MID-AGE MA — warm oval Bengali face, dark braided/bun hair, thin-bordered sari
+  // 10. YOUNG / MID-AGE MA — warm oval Bengali face, soft wear & tear, thin-bordered sari
   if (character === "ma_young" || character === "ma_mid") {
     return {
-      skin: "#C99877",
-      skinShadow: "#996B4F",
+      skin: "#C69575",
+      skinShadow: "#96684C",
       hairColor: character === "ma_mid" ? "#3B3937" : "#1A1513",
       lipColor: "#78423D",
       outfitMain: HERO_COLORS.maSariBase,
@@ -761,12 +787,12 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
       isToddler: false,
       isBoy7: false,
       toothless: false,
-      eyeStyle: "default",
+      eyeStyle: "soft",
       shoulderPath:
-        "M-262 450 C-254 282, -214 184, -124 138 C-76 114, -46 102, -36 90 L42 90 C56 104, 86 118, 132 142 C218 186, 254 284, 264 450 Z",
-      rimPath: "M-240 406 C-232 276, -194 188, -116 148",
-      neckPath: "M-36 96 L-33 -4 L39 -4 L42 96 C20 114, -16 114, -36 96 Z",
-      neckStroke: "M-36 96 L-33 0 M39 0 L42 96",
+        "M-260 450 L-246 254 C-238 192, -194 152, -124 126 L-38 94 L44 94 L132 130 C204 156, 242 196, 250 258 L262 450 Z",
+      rimPath: "M-240 406 L-228 256 C-220 202, -182 164, -116 138",
+      neckPath: "M-36 98 L-33 -4 L39 -4 L42 98 C20 114, -16 114, -36 98 Z",
+      neckStroke: "M-36 98 L-33 0 M39 0 L42 98",
       neckShadowPath: "M-33 20 C-6 54, 24 54, 40 22 L39 -6 L-33 -6 Z",
       headY: -104,
       headScale: 0.98,
@@ -798,17 +824,17 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
     isToddler: false,
     isBoy7: false,
     toothless: false,
-    eyeStyle: "default",
+    eyeStyle: "soft",
     shoulderPath:
-      "M-292 450 C-284 276, -240 176, -134 128 C-82 104, -52 94, -42 82 L50 82 C66 96, 100 110, 150 134 C244 178, 284 278, 294 450 Z",
-    rimPath: "M-264 405 C-256 268, -218 180, -124 138",
-    neckPath: "M-44 96 L-40 -8 L46 -8 L50 96 C24 116, -22 116, -44 96 Z",
-    neckStroke: "M-44 96 L-40 -4 M46 -4 L50 96",
+      "M-292 450 L-278 242 C-270 178, -222 138, -138 116 L-44 86 L52 86 L152 120 C234 146, 274 184, 282 248 L294 450 Z",
+    rimPath: "M-270 405 L-258 244 C-250 188, -206 150, -128 128",
+    neckPath: "M-44 98 L-40 -8 L46 -8 L50 98 C24 116, -22 116, -44 98 Z",
+    neckStroke: "M-44 98 L-40 -4 M46 -4 L50 98",
     neckShadowPath: "M-40 18 C-10 54, 30 54, 48 20 L46 -10 L-40 -10 Z",
     headY: -108,
     headScale: 1.0,
     facePath: (j) =>
-      `M-92 -28 C-96 -104, -48 -142, 16 -138 C86 -134, 112 -82, 106 -14 C104 18, 108 40, 96 72 C82 108, 48 ${136 + j}, 12 ${138 + j} C-38 ${138 + j * 0.6}, -86 98, -92 38 Z`,
+      `M-90 -28 C-94 -104, -46 -142, 16 -138 C84 -134, 110 -82, 104 -14 C102 18, 104 40, 92 74 C76 110, 44 ${138 + j}, 12 ${140 + j} C-36 ${138 + j * 0.6}, -84 98, -90 38 Z`,
     nosePath: "M40 -18 C50 4, 58 20, 52 29 C45 35, 32 33, 26 28",
     eyeLeftX: -14,
     eyeRightX: 68,
@@ -816,7 +842,7 @@ function getCharacterSpec(character: PortraitCharacter): CharacterModelSpec {
     eyeScale: 2.95,
     mouthX: 34,
     mouthY: 74,
-    mouthScale: 3.2,
+    mouthScale: 3.15,
   };
 }
 
@@ -1101,19 +1127,27 @@ export const CharacterBust: React.FC<{
             <circle cx={-94} cy={38} r={7.5} fill="#CFA24B" stroke="#594014" strokeWidth="1.8" />
           )}
 
-          {/* UNIQUE CHARACTER FACE CONTOUR WITH REAL SPEAKING JAW ARTICULATION! */}
+          {/* UNIQUE CHARACTER FACE CONTOUR WITH SOFT INTEGRATED LIGHTING (v6: NO harsh cutout stroke!) */}
           <path
             d={spec.facePath(jawDrop)}
             fill={`url(#${skinGradId})`}
-            stroke="#1F1916"
-            strokeWidth="3.5"
+            stroke="#2B1F18"
+            strokeOpacity="0.68"
+            strokeWidth="2.4"
+          />
+
+          {/* Motivated cheek-plane & under-nose cast shadow for 3D sculptural depth */}
+          <path
+            d={spec.isToddler ? "M-92 14 C-84 72, -32 98, 22 96 C-34 86, -68 58, -82 12 Z" : "M-86 12 C-78 86, -24 130, 32 132 C-24 118, -58 84, -72 14 Z"}
+            fill={spec.skinShadow}
+            fillOpacity={mood === "winter_night" ? 0.34 : 0.22}
           />
 
           {/* Soft toddler rosy cheeks for Nati */}
           {spec.isToddler && (
-            <g opacity={0.22}>
-              <ellipse cx={-34} cy={34} rx={24} ry={14} fill="#D96E64" />
-              <ellipse cx={74} cy={32} rx={18} ry={13} fill="#D96E64" />
+            <g opacity={0.28}>
+              <ellipse cx={-42} cy={44} rx={26} ry={16} fill="#D96E64" />
+              <ellipse cx={74} cy={42} rx={20} ry={14} fill="#D96E64" />
             </g>
           )}
 
@@ -1127,10 +1161,10 @@ export const CharacterBust: React.FC<{
 
           {/* Soft temple & cheekbone rim light */}
           <path
-            d={spec.isToddler ? "M-88 -4 C-92 -68, -48 -112, 6 -112" : "M-84 -16 C-87 -84, -44 -126, 14 -125"}
+            d={spec.isToddler ? "M-94 -12 C-98 -82, -50 -128, 8 -126" : "M-84 -16 C-87 -84, -44 -126, 14 -125"}
             stroke={rimColor}
             strokeOpacity={rimOp * 0.72}
-            strokeWidth="6"
+            strokeWidth="5.5"
             strokeLinecap="round"
             fill="none"
           />
@@ -1138,23 +1172,59 @@ export const CharacterBust: React.FC<{
           {/* UNIQUE CHARACTER HAIRLINE / TUPI / BEARD */}
           {character === "imam" ? (
             <g>
-              <path d="M-90 -48 C-84 -142, 94 -142, 100 -48 Z" fill="#EFECE4" stroke="#221E1B" strokeWidth="3.4" />
-              <path d="M-86 -58 L96 -58" stroke="#CFCAC0" strokeWidth="3" strokeDasharray="8 6" />
-              {/* Full dignified silver-white beard flowing smoothly with jaw drop */}
+              {/* Authentic embroidered Bengali prayer tupi (NO hospital head-bandage flat strip!) */}
               <path
-                d={`M-52 62 C-48 ${138 + jawDrop}, 66 ${152 + jawDrop}, 96 70 C78 ${114 + jawDrop * 0.7}, -16 ${116 + jawDrop * 0.7}, -52 62 Z`}
-                fill="#DFDDD6"
-                stroke="#2B2825"
-                strokeWidth="2.8"
+                d="M-92 -52 C-90 -138, -46 -160, 12 -158 C72 -156, 104 -128, 102 -52 C68 -66, -54 -66, -92 -52 Z"
+                fill="#EAE6DC"
+                stroke="#3A342C"
+                strokeOpacity="0.72"
+                strokeWidth="2.4"
+              />
+              <path d="M-86 -72 Q8 -86 96 -70" stroke="#C5BEB0" strokeWidth="2.6" strokeDasharray="7 5" fill="none" />
+              <path d="M-78 -98 Q8 -110 88 -96" stroke="#CFC9BC" strokeWidth="2.2" strokeDasharray="5 6" fill="none" />
+              {/* Soft grey temples peeking below tupi */}
+              <path d="M-92 -50 C-98 -22, -94 14, -84 44 L-72 34 C-78 8, -80 -22, -74 -52 Z" fill="#C4C0B7" />
+              {/* FULL NATURAL LAYERED SILVER-GREY BEARD (v6 Rebuild: Fixes #129 Joker-smile chin-strap!) */}
+              <path
+                d={`M-84 36 C-92 84, -66 ${152 + jawDrop * 0.7}, -10 ${178 + jawDrop * 0.8} C34 ${188 + jawDrop * 0.8}, 86 ${162 + jawDrop * 0.7}, 102 98 C108 66, 104 42, 96 28 C88 54, 72 64, 58 60 C46 54, 24 54, 8 60 C-14 66, -42 54, -64 34 Z`}
+                fill="#D4D1C8"
+                stroke="#6E6A62"
+                strokeOpacity="0.52"
+                strokeWidth="1.8"
+              />
+              {/* Soft beard shadow & natural vertical silver hair wisps */}
+              <path
+                d={`M-68 72 C-58 124, -18 ${164 + jawDrop * 0.7}, 24 ${168 + jawDrop * 0.7} C62 ${164 + jawDrop * 0.7}, 88 128, 92 78`}
+                fill="none"
+                stroke="#A8A399"
+                strokeOpacity="0.45"
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+              <path
+                d={`M-46 86 Q-34 ${132 + jawDrop * 0.5} -16 ${158 + jawDrop * 0.6} M-12 96 Q-4 ${138 + jawDrop * 0.5} 6 ${168 + jawDrop * 0.6} M28 96 Q36 ${136 + jawDrop * 0.5} 34 ${166 + jawDrop * 0.6} M64 84 Q68 ${124 + jawDrop * 0.5} 58 ${150 + jawDrop * 0.6}`}
+                stroke="#8F8A80"
+                strokeOpacity="0.38"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Gentle silver mustache blending naturally into beard */}
+              <path
+                d="M6 54 Q34 44 66 56 Q34 56 6 54 Z"
+                fill="#CCC9C0"
+                stroke="#8A857C"
+                strokeOpacity="0.42"
+                strokeWidth="1.2"
               />
             </g>
           ) : spec.isToddler ? (
-            /* Soft wispy toddler fringe hair — unmistakably a 4-year-old boy! */
+            /* Fluffy soft unruly toddler hair — unmistakably an adorable 4-year-old boy! */
             <path
-              d="M-98 -6 C-104 -96, -46 -132, 16 -130 C78 -126, 110 -78, 104 -26 C86 -66, 56 -72, 34 -54 C14 -72, -16 -74, -42 -54 C-66 -66, -84 -42, -98 -6 Z"
+              d="M-104 -18 C-112 -106, -54 -150, 12 -146 C80 -142, 116 -92, 112 -32 C94 -74, 66 -82, 42 -60 C24 -84, -8 -86, -34 -60 C-56 -78, -82 -56, -104 -18 Z"
               fill={spec.hairColor}
               stroke="#191513"
-              strokeWidth="2.6"
+              strokeWidth="2.2"
             />
           ) : character === "kamal" || character === "kamal_present" ? (
             /* Kamal's thicker slightly receding rural hairline */
@@ -1162,7 +1232,7 @@ export const CharacterBust: React.FC<{
               d="M-102 -8 C-108 -114, -46 -152, 26 -146 C94 -138, 122 -92, 116 -46 C94 -84, 54 -92, 24 -76 C-6 -96, -54 -84, -80 -46 L-88 -2 L-102 -8 Z"
               fill={spec.hairColor}
               stroke="#191513"
-              strokeWidth="2.8"
+              strokeWidth="2.4"
             />
           ) : character === "runa" ? (
             /* Runa's sleek center-parted waves framing sharp face */
@@ -1170,7 +1240,7 @@ export const CharacterBust: React.FC<{
               d="M-92 -24 C-98 -112, -38 -146, 26 -140 C86 -136, 110 -92, 106 -46 C76 -84, 28 -96, -12 -74 C-46 -64, -74 -36, -92 -24 Z"
               fill={spec.hairColor}
               stroke="#191513"
-              strokeWidth="2.8"
+              strokeWidth="2.4"
             />
           ) : character === "boro_bhabi" ? (
             /* Boro Bhabi's fuller swept-back matronly hairline */
@@ -1178,7 +1248,7 @@ export const CharacterBust: React.FC<{
               d="M-102 -20 C-108 -110, -44 -146, 28 -142 C92 -138, 120 -92, 116 -46 C86 -94, 18 -106, -34 -88 C-72 -74, -88 -42, -102 -20 Z"
               fill={spec.hairColor}
               stroke="#191513"
-              strokeWidth="2.8"
+              strokeWidth="2.4"
             />
           ) : (
             <path
@@ -1189,7 +1259,7 @@ export const CharacterBust: React.FC<{
               }
               fill={spec.hairColor}
               stroke="#191513"
-              strokeWidth="2.8"
+              strokeWidth="2.4"
             />
           )}
 
@@ -1199,13 +1269,13 @@ export const CharacterBust: React.FC<{
           {/* Mid-age Ma's tiny gold nose stud (nakful) */}
           {character === "ma_mid" && <circle cx={48} cy={22} r={3.6} fill="#E4B84A" />}
 
-          {/* Kamal's thick signature mustache */}
+          {/* Kamal's thick signature mustache (tracks speech gently so no stretching gap!) */}
           {(character === "kamal" || character === "kamal_present") && (
             <path
-              d="M6 50 Q38 35 72 52 Q56 54 38 49 Q20 54 6 50 Z"
+              d={`M6 ${52 + jawDrop * 0.12} Q38 ${37 + jawDrop * 0.08} 72 ${54 + jawDrop * 0.12} Q56 ${56 + jawDrop * 0.12} 38 ${51 + jawDrop * 0.1} Q20 ${56 + jawDrop * 0.12} 6 ${52 + jawDrop * 0.12} Z`}
               fill={character === "kamal_present" ? "#45423E" : "#1D1714"}
               stroke="#120F0D"
-              strokeWidth="1.6"
+              strokeWidth="1.4"
             />
           )}
 
@@ -1244,7 +1314,7 @@ export const CharacterBust: React.FC<{
 
           {/* Subtle dignified aging lines for Elderly Ma & Imam */}
           {spec.isElderly && (
-            <g stroke="#7A5743" strokeOpacity="0.48" strokeWidth="2.0" fill="none" strokeLinecap="round">
+            <g stroke="#7A5743" strokeOpacity="0.46" strokeWidth="1.8" fill="none" strokeLinecap="round">
               <path d="M-16 -64 Q24 -70 62 -62" />
               <path d="M-10 -52 Q24 -56 56 -50" />
               <path d="M-18 36 Q-26 62 -10 86" />
@@ -1253,8 +1323,9 @@ export const CharacterBust: React.FC<{
             </g>
           )}
 
-          {/* Character-specific sculpted nose bridge */}
-          <path d={spec.nosePath} stroke="#6A4937" strokeWidth="3.0" fill="none" strokeLinecap="round" />
+          {/* Character-specific sculpted nose bridge + subtle soft cast shadow */}
+          <path d={spec.nosePath} stroke="#6A4937" strokeOpacity={0.22} strokeWidth="6.5" fill="none" strokeLinecap="round" transform="translate(-3, 3)" />
+          <path d={spec.nosePath} stroke="#5F3F2E" strokeOpacity={0.78} strokeWidth={spec.isToddler ? "2.2" : "2.6"} fill="none" strokeLinecap="round" />
 
           {/* SOULFUL EXPRESSIVE BENGALI EYES — unique eyeStyle per character! */}
           <ExpressiveEyes
@@ -1272,19 +1343,27 @@ export const CharacterBust: React.FC<{
             idPrefix={`cuEye_${character}_${uidSuffix}_${frame % 17}`}
           />
 
-          {/* Animated glistening tears on emotional scenes */}
+          {/* Delicate translucent glistening tears (v6: NO thick white war-paint stripes!) */}
           {(tears || expression === "crying" || expression === "weeping") && (
             <g>
+              {/* Subtle pooled moisture shimmer along lower eyelid */}
+              <ellipse cx={spec.eyeLeftX + 2} cy={spec.eyeY + 14} rx={14} ry={3.2} fill="#E4F2FC" fillOpacity="0.52" />
+              <ellipse cx={spec.eyeRightX - 2} cy={spec.eyeY + 14} rx={13} ry={3.0} fill="#E4F2FC" fillOpacity="0.48" />
+              {/* Faint translucent wet sheen down cheek */}
               <path
-                d={`M${spec.eyeLeftX + 6} ${spec.eyeY + 22} Q${spec.eyeLeftX} ${spec.eyeY + 58} ${spec.eyeLeftX + 6} ${spec.eyeY + 102} M${spec.eyeRightX} ${spec.eyeY + 24} Q${spec.eyeRightX + 6} ${spec.eyeY + 58} ${spec.eyeRightX} ${spec.eyeY + 98}`}
-                stroke="#DCEEF9"
-                strokeOpacity="0.62"
-                strokeWidth="4.0"
+                d={`M${spec.eyeLeftX + 6} ${spec.eyeY + 18} Q${spec.eyeLeftX + 1} ${spec.eyeY + 54} ${spec.eyeLeftX + 5} ${spec.eyeY + 86} M${spec.eyeRightX} ${spec.eyeY + 20} Q${spec.eyeRightX + 4} ${spec.eyeY + 52} ${spec.eyeRightX + 1} ${spec.eyeY + 82}`}
+                stroke="#D4EAF8"
+                strokeOpacity="0.34"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 fill="none"
               />
-              <ellipse cx={spec.eyeLeftX + 4} cy={spec.eyeY + 32 + tearDrop} rx={4.2} ry={7.4} fill="#EFF8FF" fillOpacity="0.86" />
-              <ellipse cx={spec.eyeRightX + 2} cy={spec.eyeY + 28 + ((tearDrop + 40) % 86)} rx={3.8} ry={6.8} fill="#EFF8FF" fillOpacity="0.82" />
+              {/* Small glistening rolling teardrop */}
+              <path
+                d={`M${spec.eyeLeftX + 4} ${spec.eyeY + 22 + tearDrop * 0.72} C${spec.eyeLeftX} ${spec.eyeY + 29 + tearDrop * 0.72}, ${spec.eyeLeftX + 8} ${spec.eyeY + 29 + tearDrop * 0.72}, ${spec.eyeLeftX + 4} ${spec.eyeY + 22 + tearDrop * 0.72} Z`}
+                fill="#EFF8FF"
+                fillOpacity="0.78"
+              />
             </g>
           )}
 
@@ -1316,11 +1395,24 @@ export const CharacterBust: React.FC<{
         </g>
       </g>
 
-      {/* Optional foreground props & ACTING HAND GESTURES */}
+      {/* Optional foreground props & ACTING HAND GESTURES (v6: Soft folded knit sweater, NOT flat blue rect!) */}
       {(propHint === "blue_sweater" || propHint === "sweater") && (
-        <g transform={`translate(${dir * 165}, 325)`}>
-          <rect x={-130} y={-75} width={260} height={175} rx={24} fill="#2B5C8F" stroke="#14273C" strokeWidth="4" />
-          <rect x={-130} y={-75} width={260} height={175} rx={24} fill="url(#woolKnitTex)" />
+        <g transform={`translate(${dir * 135}, 305) rotate(${dir * -6})`}>
+          <path
+            d="M-135 88 C-148 22, -138 -42, -96 -66 C-42 -84, 52 -82, 102 -62 C142 -38, 148 26, 132 92 C60 112, -60 112, -135 88 Z"
+            fill="#244E7A"
+            stroke="#132942"
+            strokeWidth="3.2"
+          />
+          <path
+            d="M-135 88 C-148 22, -138 -42, -96 -66 C-42 -84, 52 -82, 102 -62 C142 -38, 148 26, 132 92 C60 112, -60 112, -135 88 Z"
+            fill="url(#woolKnitTex)"
+            opacity={0.78}
+          />
+          {/* Soft folded wool sweater collar, cable-knit ridges & draped sleeve fold */}
+          <path d="M-86 -42 Q0 -14 88 -38 M-104 8 Q0 34 106 10 M-92 54 Q0 76 92 56" stroke="#153252" strokeOpacity="0.58" strokeWidth="4.5" fill="none" strokeLinecap="round" />
+          <path d="M-46 -68 L0 -26 L48 -68" fill="none" stroke="#17385C" strokeWidth="10" strokeLinejoin="round" />
+          <path d="M-74 -54 Q0 -34 74 -52" stroke="#5384B8" strokeOpacity="0.38" strokeWidth="5" fill="none" />
         </g>
       )}
       {(propHint === "letter" || propHint === "paper") && (
@@ -1561,33 +1653,35 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
           ? "right"
           : "left";
 
-  // Dynamic camera choreography based on cameraStyle
-  const t = Math.min(1, frame / 180);
-  let camZoom = 1.04 + t * 0.05;
+  // Dynamic cinema camera choreography based on cameraStyle (v6: genuinely visible lens motion!)
+  const t = Math.min(1, frame / 170);
+  let camZoom = 1.05 + t * 0.08;
   let camFocusX = 960;
-  let camFocusY = 540;
+  let camFocusY = 535;
   let camRot = 0;
-  let effHandheld = handheld;
-  let panX = Math.sin(frame * 0.018) * 18;
+  let effHandheld = Math.max(handheld, 0.36);
+  let panX = Math.sin(frame * 0.022) * 32;
 
   if (cameraStyle === "slow_push") {
-    camZoom = 1.03 + t * 0.11;
-    camFocusX = facing === "right" ? 910 : 1010;
-    camFocusY = 525;
+    camZoom = 1.04 + t * 0.16;
+    camFocusX = facing === "right" ? 895 : 1025;
+    camFocusY = 515;
+    panX = (facing === "right" ? -18 : 18) + t * (facing === "right" ? -34 : 34);
   } else if (cameraStyle === "slow_pull") {
-    camZoom = 1.13 - t * 0.08;
-    camFocusY = 530;
+    camZoom = 1.18 - t * 0.12;
+    camFocusY = 525;
+    panX = -24 + t * 48;
   } else if (cameraStyle === "pan_across") {
-    camZoom = 1.08;
-    camFocusX = 920 + t * 80;
-    panX = -32 + t * 64;
+    camZoom = 1.12;
+    camFocusX = 890 + t * 140;
+    panX = -58 + t * 116;
   } else if (cameraStyle === "dutch_tense") {
-    camZoom = 1.07 + t * 0.05;
-    camRot = facing === "right" ? -2.4 : 2.4;
-    effHandheld = Math.max(handheld, 0.52);
+    camZoom = 1.09 + t * 0.09;
+    camRot = facing === "right" ? -3.1 : 3.1;
+    effHandheld = Math.max(handheld, 0.62);
   } else if (cameraStyle === "handheld_raw") {
-    camZoom = 1.06 + t * 0.06;
-    effHandheld = Math.max(handheld, 0.65);
+    camZoom = 1.08 + t * 0.10;
+    effHandheld = Math.max(handheld, 0.78);
   }
 
   const cx = facing === "right" ? 745 : 1175;
@@ -1631,13 +1725,17 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
             uidSuffix="solo"
           />
 
-          {/* Foreground Iron Window Bars if character is speaking from outside/inside barred dining window */}
+          {/* Prominent dark wrought-iron foreground window bars slicing across lens when peering through window */}
           {propHint === "din_bars" && (
-            <ParallaxLayer depth={0.42} panX={panX}>
-              <g opacity={0.68}>
-                {[280, 560, 1380, 1660].map((bx) => (
-                  <rect key={bx} x={bx} y={-40} width={22} height={1160} fill="#181F26" />
+            <ParallaxLayer depth={0.48} panX={panX}>
+              <g opacity={0.86}>
+                {[310, 620, 960, 1300, 1610].map((bx) => (
+                  <g key={bx}>
+                    <rect x={bx} y={-40} width={28} height={1160} fill="#141A21" />
+                    <rect x={bx + 4} y={-40} width={5} height={1160} fill="#465868" opacity={0.32} />
+                  </g>
                 ))}
+                <rect x={-40} y={840} width={2000} height={36} fill="#192028" />
               </g>
             </ParallaxLayer>
           )}
@@ -1682,10 +1780,10 @@ export type TwoShotConversationProps = {
 };
 
 /**
- * Cinema Medium Two-Shot Conversation Frame (v5 NEW!):
- * Breaks the repetitive Wide -> Single-Head CU ping-pong!
- * Shows BOTH characters facing each other in the same frame in their true location backdrop,
- * BOTH breathing, blinking, reacting emotionally, and lip-syncing with smooth camera focus drift!
+ * Cinema Medium Two-Shot Conversation Frame (v6 Upgraded):
+ * - Dynamic active-speaker camera pan & emotional push-in (NO dead static split screen!)
+ * - Proper intimate eye-level child framing so 4yo Nati is NEVER buried under 60% empty wall!
+ * - Subtle listener reactive lean/breathing so the silent character stays alive!
  */
 export const TwoShotConversation: React.FC<TwoShotConversationProps> = ({
   leftCharacter,
@@ -1705,17 +1803,20 @@ export const TwoShotConversation: React.FC<TwoShotConversationProps> = ({
   mood = "day_muted",
   frame = 0,
   coldBreath = false,
-  handheld = 0.32,
+  handheld = 0.42,
   rotateDeg = 0,
 }) => {
-  const t = Math.min(1, frame / 200);
-  const focusX = activeSide === "left" ? 915 : activeSide === "right" ? 1005 : 960;
-  const zoom = 1.05 + t * 0.04;
-  const panX = activeSide === "left" ? -24 : activeSide === "right" ? 24 : Math.sin(frame * 0.02) * 16;
+  const t = Math.min(1, frame / 180);
+  const focusX = activeSide === "left" ? 885 : activeSide === "right" ? 1035 : 960;
+  const zoom = 1.07 + t * 0.09;
+  const panX = activeSide === "left" ? -48 : activeSide === "right" ? 48 : Math.sin(frame * 0.022) * 32;
 
-  // Height offset so 4yo toddler Nati naturally stands lower than elderly Ma!
   const leftIsChild = leftCharacter === "nati" || leftCharacter === "child_boy";
   const rightIsChild = rightCharacter === "nati" || rightCharacter === "child_boy";
+
+  // Reactive subtle listener lean when the other character speaks
+  const leftReactShift = activeSide === "right" ? Math.sin(frame * 0.06) * 5 - 4 : 0;
+  const rightReactShift = activeSide === "left" ? Math.sin(frame * 0.06 + 1.2) * 5 + 4 : 0;
 
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -1723,7 +1824,7 @@ export const TwoShotConversation: React.FC<TwoShotConversationProps> = ({
       <CameraRig
         zoom={zoom}
         focusX={focusX}
-        focusY={545}
+        focusY={leftIsChild || rightIsChild ? 575 : 535}
         rotateDeg={rotateDeg}
         frame={frame}
         handheld={handheld}
@@ -1749,9 +1850,9 @@ export const TwoShotConversation: React.FC<TwoShotConversationProps> = ({
             coldBreath={coldBreath}
             coldBlueLips={leftColdBlueLips}
             propHint={leftPropHint}
-            cx={520}
-            cy={leftIsChild ? 785 : 705}
-            scale={0.86}
+            cx={555 + leftReactShift}
+            cy={leftIsChild ? 730 : 695}
+            scale={leftIsChild ? 0.96 : 0.90}
             uidSuffix="twoL"
           />
 
@@ -1767,9 +1868,9 @@ export const TwoShotConversation: React.FC<TwoShotConversationProps> = ({
             coldBreath={coldBreath}
             coldBlueLips={rightColdBlueLips}
             propHint={rightPropHint}
-            cx={1400}
-            cy={rightIsChild ? 785 : 705}
-            scale={0.86}
+            cx={1365 + rightReactShift}
+            cy={rightIsChild ? 730 : 695}
+            scale={rightIsChild ? 0.96 : 0.90}
             uidSuffix="twoR"
           />
         </g>

@@ -36,7 +36,7 @@ import {
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
-  getStickyDialogue,
+  getShotStickyDialogue,
   isBlinkingAtFrame,
   isSpeakerActive,
 } from "../timeline/lipsync";
@@ -55,8 +55,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
   const progress = localFrame / dur;
   const eased = easeInOutCubic(progress);
 
-  // Anti-strobe sticky dialogue state (ZERO 1-frame wide-shot flashes!)
-  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  // Anti-strobe sticky dialogue state (ZERO leading/trailing flash-cuts!)
+  const sticky = getShotStickyDialogue(shot, globalFrame);
   const activeDlg = sticky.activeDlg;
   const framedDlg = sticky.framedDlg;
 
@@ -234,8 +234,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + eased * 0.14} focusX={1040} focusY={590} frame={globalFrame} handheld={0.25}>
               <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={27} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={false}>
-                <RunaRig x={835} y={855} scale={1.56} facing="right" expression="stern" armPose="neutral" />
-                <MaRig x={1335} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" holdingBundle={true} bundleFuller={true} expression="tender" showContactShadow={false} />
+                <RunaRig x={835} y={855} scale={1.56} facing="right" expression="stern" armPose="neutral" frame={globalFrame} />
+                <MaRig x={1335} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" seatStyle="bench" holdingBundle={true} bundleFuller={true} expression="tender" frame={globalFrame} showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -291,9 +291,9 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={1.08 + eased * 0.12} focusX={960} focusY={560} frame={globalFrame} handheld={0.25}>
               <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={true}>
-                {/* FIXED (#13): Consistent 4yo NatiRig orange-striped jersey pointing up at calendar! */}
-                <NatiRig x={885} y={855} scale={1.24} facing="left" pointingUp={true} expression="neutral" blink={isBlinkingAtFrame(globalFrame, 19)} breathOffset={getBreathOffset(globalFrame, 5, 1.0)} />
-                <MaRig x={1335} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" expression="tender" showContactShadow={false} />
+                {/* Consistent 4yo NatiRig orange-striped jersey pointing up at calendar! */}
+                <NatiRig x={885} y={855} scale={1.24} facing="left" pointingUp={true} expression="neutral" frame={globalFrame} />
+                <MaRig x={1335} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" seatStyle="bench" expression="tender" frame={globalFrame} showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -363,8 +363,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={1.16 + eased * 0.14} focusX={1120} focusY={610} frame={globalFrame} handheld={0.25}>
               <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={true}>
-                <NatiRig x={1015} y={855} scale={1.24} facing="right" expression="sad" blink={isBlinkingAtFrame(globalFrame, 21)} breathOffset={getBreathOffset(globalFrame, 4, 1.0)} />
-                <MaRig x={1335} y={810} scale={1.56} facing="left" age="elderly" posture="sitting" expression="tender" showContactShadow={false} />
+                <NatiRig x={1015} y={855} scale={1.24} facing="right" expression="sad" frame={globalFrame} />
+                <MaRig x={1335} y={810} scale={1.56} facing="left" age="elderly" posture="sitting" seatStyle="bench" expression="tender" frame={globalFrame} showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -395,10 +395,10 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + eased * 0.1} focusX={960} focusY={590} frame={globalFrame} handheld={0.28}>
               <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={true}>
-                <RaselRig x={420} y={855} scale={1.48} facing="right" expression="guilty" />
-                <RunaRig x={runaX} y={855} scale={1.54} facing={moving ? "left" : "right"} expression="angry" walkPhase={moving ? ((880 - runaX) / 40) * Math.PI : 0} />
-                <NatiRig x={boyX} y={855} scale={1.22} facing={moving ? "left" : "right"} expression="sad" />
-                <MaRig x={1345} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" expression="sad" showContactShadow={false} />
+                <RaselRig x={420} y={855} scale={1.48} facing="right" expression="guilty" frame={globalFrame} />
+                <RunaRig x={runaX} y={855} scale={1.54} facing={moving ? "left" : "right"} expression="angry" walkPhase={moving ? ((880 - runaX) / 40) * Math.PI : 0} frame={globalFrame} />
+                <NatiRig x={boyX} y={855} scale={1.22} facing={moving ? "left" : "right"} expression="sad" frame={globalFrame} />
+                <MaRig x={1345} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" seatStyle="bench" expression="sad" frame={globalFrame} showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -408,11 +408,27 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S08_04": {
+      // V6 2-CUT SYNC (L110-L111): Dynamic Push-In on December/Poush 31st Calendar -> Cold ominous Two-House Courtyard dusk!
+      if (progress >= 0.48) {
+        const p2 = easeInOutCubic((progress - 0.48) / 0.52);
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.06 + p2 * 0.14} focusX={890 + p2 * 140} focusY={575} frame={globalFrame} handheld={0.34}>
+                <CourtyardTwoHouses mood="winter_night" frame={globalFrame} kamalLightOn={true} raselLightOn={true} kamalDoorOpen={false} raselDoorOpen={false} calendarCrossedUntil={30} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.075} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+      const p1 = easeInOutCubic(progress / 0.48);
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.22 - eased * 0.2} focusX={960} focusY={585} frame={globalFrame} handheld={0.22}>
+            <CameraRig zoom={1.06 + p1 * 0.28} focusX={960 + p1 * 28} focusY={575 + p1 * 48} frame={globalFrame} handheld={0.32}>
               <WallCalendarCloseUpSet mood="winter_dawn" frame={globalFrame} crossedUntil={30} highlightDay31={true} />
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
@@ -467,8 +483,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={1.08 + eased * 0.14} focusX={1020} focusY={575} frame={globalFrame} handheld={0.28}>
               <VerandahSet mood="winter_night" frame={globalFrame} calendarCrossedUntil={30} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={true}>
-                <RunaRig x={892} y={855} scale={1.6} facing={isDrawing ? "left" : "right"} expression="stern" armPose={isDrawing ? "holding_pen" : "neutral"} />
-                <MaRig x={1345} y={810} scale={1.56} facing="left" age="elderly" posture="sitting" expression="sad" coldTint={true} showContactShadow={false} />
+                <RunaRig x={892} y={855} scale={1.6} facing={isDrawing ? "left" : "right"} expression="stern" armPose={isDrawing ? "holding_pen" : "neutral"} frame={globalFrame} />
+                <MaRig x={1345} y={810} scale={1.56} facing="left" age="elderly" posture="sitting" seatStyle="bench" expression="sad" coldTint={true} frame={globalFrame} showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
@@ -626,11 +642,13 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                   facing="right"
                   age="elderly"
                   posture="standing"
-                  holdingStick={true}
+                  armAction={progress < 0.22 ? "knocking" : "default"}
+                  holdingStick={progress >= 0.22}
                   holdingBundle={true}
                   bundleFuller={true}
                   coldTint={true}
                   expression={shutterOpen ? "pleading" : "sad"}
+                  frame={globalFrame}
                 />
               </KamalDoorWindowSet>
             </CameraRig>
@@ -684,27 +702,15 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      if (progress >= 0.35 && progress < 0.54) {
-        return (
-          <AbsoluteFill>
-            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
-              <SharedTextureDefs />
-              <CameraRig zoom={1.04 + ((progress - 0.35) / 0.19) * 0.1} focusX={960} focusY={545} frame={globalFrame} handheld={0.26}>
-                <SecretTakaSlipInsert progress={(progress - 0.35) / 0.19} isWinterFog={true} />
-              </CameraRig>
-              <PaperGrainOverlay opacity={0.07} />
-            </svg>
-          </AbsoluteFill>
-        );
-      }
+      // L125-L127: Ma stands before Rasel in cold fog holding his hand (NO 20-taka slip yet — that's L130 in S09_07!)
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.2 + eased * 0.16} focusX={990} focusY={635} frame={globalFrame} handheld={0.3}>
+            <CameraRig zoom={1.2 + eased * 0.16} focusX={990} focusY={635} frame={globalFrame} handheld={0.35}>
               <CourtyardTwoHouses mood="winter_dawn" frame={globalFrame} kamalDoorOpen={false} raselDoorOpen={true} calendarCrossedUntil={30}>
-                <MaRig x={920} y={848} scale={1.14} facing="right" age="elderly" posture="standing" holdingBundle={true} bundleFuller={true} coldTint={true} expression="pleading" />
-                <RaselRig x={1085} y={846} scale={1.16} facing="left" expression="guilty" />
+                <MaRig x={920} y={848} scale={1.14} facing="right" age="elderly" posture="standing" holdingBundle={true} bundleFuller={true} coldTint={true} expression="pleading" frame={globalFrame} />
+                <RaselRig x={1085} y={846} scale={1.16} facing="left" expression="guilty" frame={globalFrame} />
               </CourtyardTwoHouses>
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
@@ -714,7 +720,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_07": {
-      // FIXED location="courtyard" on Runa, Rasel, Ma CUs!
+      // EXACT BEAT SYNC (L128-L135): Runa shouts -> L130 20-taka slip macro -> Rasel walks off -> Ma's final call -> OfficeDeskHollowSet!
       if (isSpeakerActive(framedDlg, "runa")) {
         return renderPortraitSpeakerCut("runa", {
           mood: "winter_dawn",
@@ -749,15 +755,32 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           cameraStyle: "handheld_raw",
         });
       }
-      if (progress >= 0.72) {
+      // L129-L130 (p=0.23..0.35): Rasel pulls hand away & presses a 20-taka note into Ma's cold palm!
+      const takaStart = getLineLocalFrame(shot, 129, 0.25, 0.24);
+      const takaEnd = getLineLocalFrame(shot, 130, 0.95, 0.35);
+      if (localFrame >= takaStart && localFrame < takaEnd) {
+        const subP = (localFrame - takaStart) / Math.max(1, takaEnd - takaStart);
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.04 + ((progress - 0.72) / 0.28) * 0.14} focusX={960} focusY={540} frame={globalFrame} handheld={0.18}>
+              <CameraRig zoom={1.04 + subP * 0.12} focusX={960} focusY={545} frame={globalFrame} handheld={0.28}>
+                <SecretTakaSlipInsert progress={subP} isWinterFog={true} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.07} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.71) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.04 + ((progress - 0.71) / 0.29) * 0.14} focusX={960} focusY={540} frame={globalFrame} handheld={0.22}>
                 <OfficeDeskHollowSet frame={globalFrame}>
                   <rect x={855} y={475} width={210} height={245} rx={18} fill="#4E3826" stroke="#1E140C" strokeWidth="3.5" />
-                  <RaselRig x={960} y={960} scale={2.15} facing="left" posture="seated" armPose="head_bowed" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 21)} />
+                  <RaselRig x={960} y={960} scale={2.15} facing="left" posture="seated" armPose="head_bowed" expression="guilty" frame={globalFrame} />
                 </OfficeDeskHollowSet>
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />
@@ -765,8 +788,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      const walkOffStart = getLineLocalFrame(shot, 132, 0.0, 0.56);
-      const raselX = interpolate(localFrame, [0, walkOffStart, dur * 0.72], [1110, 1110, 2060], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      const walkOffStart = getLineLocalFrame(shot, 132, 0.0, 0.51);
+      const raselX = interpolate(localFrame, [0, walkOffStart, dur * 0.71], [1110, 1110, 2060], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
       const raselWalking = localFrame >= walkOffStart;
       const raselWalkPhase = raselWalking ? ((raselX - 1110) / 48) * Math.PI : 0;
       return (
@@ -775,10 +798,10 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={1.12 + eased * 0.08} focusX={1060} focusY={635} frame={globalFrame} handheld={0.35}>
               <CourtyardTwoHouses mood="winter_dawn" frame={globalFrame} kamalDoorOpen={false} raselDoorOpen={true} calendarCrossedUntil={30}>
-                <RunaRig x={1525} y={768} scale={1.02} facing="left" expression="angry" armPose="neutral" />
-                <MaRig x={920} y={852} scale={1.12} facing="right" age="elderly" posture="standing" holdingStick={true} holdingBundle={true} bundleFuller={true} coldTint={true} expression="pleading" />
+                <RunaRig x={1525} y={768} scale={1.02} facing="left" expression="angry" armPose="neutral" frame={globalFrame} />
+                <MaRig x={920} y={852} scale={1.12} facing="right" age="elderly" posture="standing" holdingStick={true} holdingBundle={true} bundleFuller={true} coldTint={true} expression="pleading" frame={globalFrame} />
                 {raselX < 2040 && (
-                  <RaselRig x={raselX} y={848} scale={1.14} facing={raselWalking ? "right" : "left"} walkPhase={raselWalkPhase} expression="guilty" />
+                  <RaselRig x={raselX} y={848} scale={1.14} facing={raselWalking ? "right" : "left"} walkPhase={raselWalkPhase} expression="guilty" frame={globalFrame} />
                 )}
               </CourtyardTwoHouses>
             </CameraRig>
