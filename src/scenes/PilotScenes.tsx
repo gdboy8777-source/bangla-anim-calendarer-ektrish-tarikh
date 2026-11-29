@@ -198,7 +198,7 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
             {/* Elderly Ma safely seated on right side of bamboo chouki — ZERO overlap with Runa! */}
             <MaRig
               x={1365}
-              y={776}
+              y={810}
               scale={1.54}
               facing="left"
               age="elderly"

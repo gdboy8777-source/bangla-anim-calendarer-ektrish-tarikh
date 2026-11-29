@@ -227,8 +227,8 @@ export const BazaarStallSet: React.FC<{
               <path d="M-12 14 C-18 -36, 18 -72, 48 -68 C32 -40, 26 -10, 28 14 Z" fill="#9BA6AE" stroke="#1E252A" strokeWidth="2.2" />
             </g>
 
-            {/* Hanging brass market balance scale (দাঁড়িপাল্লা) suspended from overhead beam */}
-            <g transform="translate(650, 520)">
+            {/* Hanging brass market balance scale (দাঁড়িপাল্লা) suspended cleanly between Rasel & Fishmonger */}
+            <g transform="translate(955, 415)">
               <line x1={0} y1={-320} x2={0} y2={0} stroke="#2A241E" strokeWidth="4" />
               <line x1={-110} y1={0} x2={110} y2={0} stroke="#8A6D3B" strokeWidth="6" strokeLinecap="round" />
               <line x1={-105} y1={0} x2={-130} y2={112} stroke="#443828" strokeWidth="2" />

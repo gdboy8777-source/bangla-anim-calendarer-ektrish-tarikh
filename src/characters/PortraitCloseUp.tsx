@@ -203,12 +203,25 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
         </radialGradient>
       </defs>
 
-      {/* Soft depth-of-field atmospheric background with bokeh rural shapes */}
+      {/* Rich cinematic depth-of-field rural Bangladeshi background (blurred foliage, architecture & subtle bokeh) */}
       <rect x={0} y={0} width={1920} height={1080} fill={`url(#cuBg_${mood})`} />
-      <g filter="url(#softMistBlur)" opacity={0.42}>
-        <ellipse cx={facing === "right" ? 1480 : 440} cy={380} rx={360} ry={220} fill={bg.warmOrb} />
-        <rect x={facing === "right" ? 1320 : 120} y={140} width={440} height={760} fill="#362A24" opacity={0.35} />
-        <ellipse cx={960} cy={920} rx={820} ry={210} fill="#14191F" opacity={0.32} />
+      <g filter="url(#bgDepthBlur)" opacity={0.48}>
+        {/* Soft vertical architectural house wall / verandah pillar edge */}
+        <rect x={facing === "right" ? 1360 : 60} y={0} width={520} height={1080} fill="#2A2420" opacity={0.34} />
+        {/* Soft out-of-focus rural palm & banana foliage silhouette */}
+        <path
+          d={
+            facing === "right"
+              ? "M1380 420 Q1540 240 1820 260 Q1620 380 1440 520 Z M1480 620 Q1680 480 1920 510 L1920 760 Z"
+              : "M540 420 Q380 240 100 260 Q300 380 480 520 Z M440 620 Q240 480 0 510 L0 760 Z"
+          }
+          fill={mood === "winter_night" ? "#112028" : "#344A32"}
+          opacity={0.55}
+        />
+        {/* Delicate distant lantern/sunlight bokeh orbs */}
+        <circle cx={facing === "right" ? 1560 : 340} cy={310} r={82} fill={bg.warmOrb} opacity={0.36} />
+        <circle cx={facing === "right" ? 1710 : 190} cy={470} r={48} fill={bg.warmOrb} opacity={0.28} />
+        <circle cx={facing === "right" ? 1440 : 460} cy={610} r={34} fill={bg.rim} opacity={0.22} />
       </g>
 
       {/* Optional background iron window bars (for S05_02 dining window close-up!) */}
@@ -291,9 +304,10 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
             </g>
           )}
 
-          {/* Neck with chin shadow */}
-          <path d="M-42 125 L-38 25 L42 25 L48 125 C20 148, -20 148, -42 125 Z" fill={skin} stroke="#221C19" strokeWidth="3.2" />
-          <path d="M-38 35 C-10 72, 26 72, 42 42 L42 25 L-38 25 Z" fill={skinShadow} fillOpacity="0.48" />
+          {/* Seamless anatomical neck tucked behind jaw with soft curved chin shadow (NO top seam!) */}
+          <path d="M-44 128 L-40 -18 L44 -18 L50 128 C22 152, -22 152, -44 128 Z" fill={skin} />
+          <path d="M-44 128 L-40 -10 M44 -10 L50 128" stroke="#221C19" strokeWidth="3.2" fill="none" />
+          <path d="M-40 22 C-12 64, 28 64, 46 28 L44 -18 L-40 -18 Z" fill={skinShadow} fillOpacity="0.52" />
 
           {/* HEAD (3/4 turned toward facing direction!) */}
           <g transform={`translate(0, -130) scale(${headScale}) rotate(${headTilt})`}>
@@ -445,45 +459,55 @@ export const PortraitCloseUp: React.FC<PortraitCloseUpProps> = ({
           </g>
         </g>
 
-        {/* Optional foreground prop peek for visual storytelling */}
+        {/* Optional foreground prop peek with proper anatomical hand grip (ZERO floating pasted props!) */}
         {(propHint === "blue_sweater" || propHint === "sweater") && (
-          <g transform={`translate(${dir * 130}, 280)`}>
-            <rect x={-140} y={-85} width={280} height={190} rx={24} fill="#2B5C8F" stroke="#14273C" strokeWidth="4" />
-            <rect x={-140} y={-85} width={280} height={190} rx={24} fill="url(#woolKnitTex)" />
+          <g transform={`translate(${dir * 165}, 345)`}>
+            <rect x={-130} y={-75} width={260} height={175} rx={24} fill="#2B5C8F" stroke="#14273C" strokeWidth="4" />
+            <rect x={-130} y={-75} width={260} height={175} rx={24} fill="url(#woolKnitTex)" />
           </g>
         )}
         {(propHint === "letter" || propHint === "paper") && (
-          <g transform={`translate(${dir * 150}, 260) rotate(${dir * -10})`}>
-            <rect x={-95} y={-110} width={190} height={220} rx={6} fill="#EFE6CE" stroke="#362F24" strokeWidth="3.5" />
+          <g transform={`translate(${dir * 175}, 315) rotate(${dir * -8})`}>
+            <rect x={-90} y={-105} width={180} height={210} rx={6} fill="#EFE6CE" stroke="#362F24" strokeWidth="3.5" />
             {[0, 1, 2, 3, 4].map((i) => (
-              <line key={i} x1={-68} y1={-65 + i * 32} x2={68} y2={-65 + i * 32} stroke="#6E5D47" strokeWidth="3.5" />
+              <line key={i} x1={-64} y1={-62 + i * 30} x2={64} y2={-62 + i * 30} stroke="#6E5D47" strokeWidth="3.2" />
             ))}
+            {/* Hand fingers gripping bottom edge of letter */}
+            <ellipse cx={dir * -62} cy={45} rx={28} ry={22} fill={skin} stroke="#221C19" strokeWidth="3" />
           </g>
         )}
         {propHint === "bundle" && (
-          <g transform={`translate(${dir * 135}, 305)`}>
-            <ellipse cx={0} cy={0} rx={155} ry={108} fill="#C6B8A2" stroke="#3E352A" strokeWidth="4" />
-            <path d="M-85 -48 Q0 -92 85 -42" stroke="#5E5242" strokeWidth="4" fill="none" />
+          <g transform={`translate(${dir * -155}, 395)`}>
+            {/* Natural lower-shoulder bundled cloth knot tucked neatly against hip/arm */}
+            <path d="M-110 85 C-135 -10, -75 -85, 10 -80 C95 -75, 145 0, 118 85 Z" fill="#C6B8A2" stroke="#3E352A" strokeWidth="3.8" />
+            <path d="M-45 -68 Q10 -102 58 -64" stroke="#5E5242" strokeWidth="4" fill="none" />
           </g>
         )}
         {propHint === "pen" && (
-          <g transform={`translate(${dir * 185}, 240) rotate(${dir * -32})`}>
-            <rect x={-10} y={-110} width={20} height={195} rx={6} fill="#B8292F" stroke="#2D1214" strokeWidth="3" />
-            <polygon points="-10,85 10,85 0,118" fill="#E6DEC8" stroke="#2D1214" strokeWidth="2.5" />
+          <g transform={`translate(${dir * 195}, 300) rotate(${dir * -26})`}>
+            <rect x={-8} y={-95} width={16} height={170} rx={5} fill="#B8292F" stroke="#2D1214" strokeWidth="2.8" />
+            <polygon points="-8,75 8,75 0,104" fill="#E6DEC8" stroke="#2D1214" strokeWidth="2.4" />
+            {/* Raised hand fingers holding red pen */}
+            <path d={`M${dir * -18} -25 C${dir * 26} -35, ${dir * 38} 25, ${dir * 6} 42 C${dir * -26} 48, ${dir * -35} 5, ${dir * -18} -25 Z`} fill={skin} stroke="#221C19" strokeWidth="3" />
           </g>
         )}
         {propHint === "inhaler" && (
-          <g transform={`translate(${dir * 150}, 215) rotate(${dir * -15})`}>
-            <path d="M-30 -65 L28 -65 L28 35 L78 35 L78 78 L-30 78 Z" fill="#4E83AE" stroke="#182C3D" strokeWidth="3.5" />
-            <rect x={-18} y={-108} width={34} height={48} rx={4} fill="#D0D6DC" stroke="#283038" strokeWidth="2.5" />
+          <g transform={`translate(${dir * 155}, 250) rotate(${dir * -12})`}>
+            <path d="M-26 -58 L24 -58 L24 30 L68 30 L68 68 L-26 68 Z" fill="#4E83AE" stroke="#182C3D" strokeWidth="3.2" />
+            <rect x={-16} y={-96} width={30} height={42} rx={4} fill="#D0D6DC" stroke="#283038" strokeWidth="2.4" />
+            <ellipse cx={-6} cy={22} rx={32} ry={24} fill={skin} stroke="#221C19" strokeWidth="3" />
           </g>
         )}
         {propHint === "torch" && (
-          <g transform={`translate(${dir * 175}, 265) rotate(${dir * 12})`}>
-            <rect x={-26} y={-70} width={52} height={155} rx={8} fill="#2A343E" stroke="#11161C" strokeWidth="3.5" />
-            <polygon points="-36,-70 36,-70 46,-106 -46,-106" fill="#465462" stroke="#11161C" strokeWidth="3.2" />
-            <ellipse cx={0} cy={-110} rx={42} ry={14} fill="#FFF4C2" />
-            <circle cx={0} cy={-120} r={140} fill="#FFE99E" fillOpacity="0.24" filter="url(#lampGlowBlur)" />
+          <g transform={`translate(${dir * 205}, 320) rotate(${dir * 22})`}>
+            {/* Raised forearm + gripping hand holding metallic flashlight */}
+            <path d="M-22 145 L-18 18 L22 18 L28 145 Z" fill={outfitMain} stroke="#1E1A18" strokeWidth="3.2" />
+            <rect x={-22} y={-68} width={44} height={115} rx={7} fill="#2A343E" stroke="#11161C" strokeWidth="3.2" />
+            <polygon points="-30,-68 30,-68 40,-102 -40,-102" fill="#465462" stroke="#11161C" strokeWidth="3" />
+            <ellipse cx={0} cy={-105} rx={36} ry={12} fill="#FFF4C2" />
+            <circle cx={0} cy={-115} r={145} fill="#FFE99E" fillOpacity="0.26" filter="url(#lampGlowBlur)" />
+            {/* Fingers wrapped firmly around torch barrel */}
+            <rect x={-26} y={-14} width={52} height={42} rx={12} fill={skin} stroke="#221C19" strokeWidth="3" />
           </g>
         )}
       </g>

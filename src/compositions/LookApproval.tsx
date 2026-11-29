@@ -327,7 +327,7 @@ const EnvVerandahStill: React.FC = () => (
         {/* Elderly Ma seated gently on bamboo chouki */}
         <MaRig
           x={1245}
-          y={776}
+          y={810}
           scale={1.55}
           facing="left"
           age="elderly"

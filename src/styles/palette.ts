@@ -17,8 +17,10 @@ export type ScenePalette = {
   groundNear: string;
   groundFar: string;
   brickBase: string;
+  brickWarm: string;
   brickShadow: string;
   plasterBase: string;
+  plasterWall: string;
   plasterShadow: string;
   tinRoof: string;
   tinRust: string;
@@ -48,8 +50,10 @@ export const SCENE_PALETTES: Record<MoodPreset, ScenePalette> = {
     groundNear: "#7B6148",
     groundFar: "#9B7E5F",
     brickBase: "#9C6B4E",
+    brickWarm: "#9C6B4E",
     brickShadow: "#674432",
     plasterBase: "#C9B08E",
+    plasterWall: "#C9B08E",
     plasterShadow: "#967D5E",
     tinRoof: "#7B6E64",
     tinRust: "#8E5538",
@@ -77,8 +81,10 @@ export const SCENE_PALETTES: Record<MoodPreset, ScenePalette> = {
     groundNear: "#8E8372",
     groundFar: "#A99F8E",
     brickBase: "#9A6454",
+    brickWarm: "#9A6454",
     brickShadow: "#6F473C",
     plasterBase: "#C5C5BD",
+    plasterWall: "#C5C5BD",
     plasterShadow: "#979892",
     tinRoof: "#778188",
     tinRust: "#875C4A",
@@ -106,8 +112,10 @@ export const SCENE_PALETTES: Record<MoodPreset, ScenePalette> = {
     groundNear: "#8B7D67",
     groundFar: "#A79982",
     brickBase: "#9E634F",
+    brickWarm: "#9E634F",
     brickShadow: "#6B4236",
     plasterBase: "#C8C3B7",
+    plasterWall: "#C8C3B7",
     plasterShadow: "#948F84",
     tinRoof: "#757D82",
     tinRust: "#8D5944",
@@ -135,8 +143,10 @@ export const SCENE_PALETTES: Record<MoodPreset, ScenePalette> = {
     groundNear: "#6D6A62",
     groundFar: "#86847D",
     brickBase: "#825B53",
+    brickWarm: "#825B53",
     brickShadow: "#583E3A",
     plasterBase: "#AAB2B5",
+    plasterWall: "#AAB2B5",
     plasterShadow: "#7E878D",
     tinRoof: "#65717A",
     tinRust: "#745448",
@@ -164,8 +174,10 @@ export const SCENE_PALETTES: Record<MoodPreset, ScenePalette> = {
     groundNear: "#5C5A55",
     groundFar: "#72716C",
     brickBase: "#76534C",
+    brickWarm: "#76534C",
     brickShadow: "#4D3734",
     plasterBase: "#96A0A6",
+    plasterWall: "#96A0A6",
     plasterShadow: "#6D777F",
     tinRoof: "#56636E",
     tinRust: "#6A4B42",
@@ -193,8 +205,10 @@ export const SCENE_PALETTES: Record<MoodPreset, ScenePalette> = {
     groundNear: "#25292E",
     groundFar: "#30363E",
     brickBase: "#423435",
+    brickWarm: "#423435",
     brickShadow: "#282022",
     plasterBase: "#4E5761",
+    plasterWall: "#4E5761",
     plasterShadow: "#353D47",
     tinRoof: "#2C3742",
     tinRust: "#3E302C",
@@ -226,8 +240,10 @@ export const HERO_COLORS = {
   maSariShadow: "#A9A497",
   maSariBorder: "#7B6B5D",
   runaSariBase: "#7C3642",
+  runaSari: "#7C3642",
   runaSariBorder: "#C59859",
   bhabiSariBase: "#5A6550",
+  boroBhabiSari: "#5A6550",
   bhabiSariBorder: "#8F7648",
   tinMetal: "#9FA8AE",
   tinDark: "#6E777D",

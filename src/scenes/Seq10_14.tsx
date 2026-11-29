@@ -353,7 +353,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={1.2 + eased * 0.18} focusX={1210} focusY={585} frame={globalFrame} handheld={0.3}>
               <VerandahSet mood="winter_night" frame={globalFrame} calendarCrossedUntil={28} bundleFuller={true} showBundleOnFloor={true}>
-                <MaRig x={1325} y={776} scale={1.58} facing="left" age="elderly" posture="sitting" armAction="holding_inhaler" actionLift={puffLift} expression="weary" coldTint={true} breathOffset={getBreathOffset(globalFrame, 2, 3.0)} showContactShadow={false} />
+                <MaRig x={1325} y={810} scale={1.58} facing="left" age="elderly" posture="sitting" armAction="holding_inhaler" actionLift={puffLift} expression="weary" coldTint={true} breathOffset={getBreathOffset(globalFrame, 2, 3.0)} showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.075} />
@@ -654,7 +654,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <CameraRig zoom={1.06 + eased * 0.1} focusX={1120} focusY={610} frame={globalFrame} handheld={0.2}>
               <VerandahSet mood={isEmpty ? "winter_night" : "memory_warm"} frame={globalFrame} calendarCrossedUntil={30} showBundleOnFloor={false}>
                 {!isEmpty && (
-                  <MaRig x={1325} y={776} scale={1.54} facing="left" age="elderly" posture="sitting" expression="tender" blink={isBlinkingAtFrame(globalFrame, 17)} breathOffset={getBreathOffset(globalFrame, 2, 1.1)} showContactShadow={false} />
+                  <MaRig x={1325} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" expression="tender" blink={isBlinkingAtFrame(globalFrame, 17)} breathOffset={getBreathOffset(globalFrame, 2, 1.1)} showContactShadow={false} />
                 )}
               </VerandahSet>
             </CameraRig>

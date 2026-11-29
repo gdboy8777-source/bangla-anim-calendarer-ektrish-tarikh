@@ -169,7 +169,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <CameraRig zoom={1.04 + eased * 0.16} focusX={1040} focusY={590} frame={globalFrame} handheld={0.25}>
               <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={27} bundleFuller={true} showBundleOnFloor={false}>
                 <RunaRig x={835} y={855} scale={1.56} facing="right" expression="stern" armPose="neutral" />
-                <MaRig x={1335} y={776} scale={1.54} facing="left" age="elderly" posture="sitting" holdingBundle={true} bundleFuller={true} expression="tender" showContactShadow={false} />
+                <MaRig x={1335} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" holdingBundle={true} bundleFuller={true} expression="tender" showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -192,7 +192,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <CameraRig zoom={1.08 + eased * 0.12} focusX={960} focusY={560} frame={globalFrame} handheld={0.25}>
               <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} bundleFuller={true} showBundleOnFloor={true}>
                 <ChildBoyRig x={885} y={855} scale={1.28} facing="left" posture="pointing" shirtColor="#6F8CA3" expression="neutral" />
-                <MaRig x={1335} y={776} scale={1.54} facing="left" age="elderly" posture="sitting" expression="tender" showContactShadow={false} />
+                <MaRig x={1335} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" expression="tender" showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -215,7 +215,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <CameraRig zoom={1.18 + eased * 0.14} focusX={1120} focusY={610} frame={globalFrame} handheld={0.25}>
               <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} bundleFuller={true} showBundleOnFloor={true}>
                 <ChildBoyRig x={1015} y={855} scale={1.3} facing="right" shirtColor="#6F8CA3" expression="sad" />
-                <MaRig x={1335} y={776} scale={1.56} facing="left" age="elderly" posture="sitting" expression="tender" showContactShadow={false} />
+                <MaRig x={1335} y={810} scale={1.56} facing="left" age="elderly" posture="sitting" expression="tender" showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -241,7 +241,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                 <RaselRig x={420} y={855} scale={1.48} facing="right" expression="guilty" />
                 <RunaRig x={runaX} y={855} scale={1.54} facing={moving ? "left" : "right"} expression="angry" walkPhase={moving ? ((880 - runaX) / 40) * Math.PI : 0} />
                 <ChildBoyRig x={boyX} y={855} scale={1.24} facing={moving ? "left" : "right"} shirtColor="#6F8CA3" walkPhase={moving ? ((1015 - boyX) / 36) * Math.PI : 0} expression="sad" />
-                <MaRig x={1345} y={776} scale={1.54} facing="left" age="elderly" posture="sitting" expression="sad" showContactShadow={false} />
+                <MaRig x={1345} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" expression="sad" showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -296,7 +296,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <CameraRig zoom={1.08 + eased * 0.14} focusX={1020} focusY={575} frame={globalFrame} handheld={0.28}>
               <VerandahSet mood="winter_night" frame={globalFrame} calendarCrossedUntil={30} bundleFuller={true} showBundleOnFloor={true}>
                 <RunaRig x={892} y={855} scale={1.6} facing={isDrawing ? "left" : "right"} expression="stern" armPose={isDrawing ? "holding_pen" : "neutral"} />
-                <MaRig x={1345} y={776} scale={1.56} facing="left" age="elderly" posture="sitting" expression="sad" coldTint={true} showContactShadow={false} />
+                <MaRig x={1345} y={810} scale={1.56} facing="left" age="elderly" posture="sitting" expression="sad" coldTint={true} showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />

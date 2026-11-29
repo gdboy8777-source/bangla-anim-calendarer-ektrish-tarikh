@@ -113,7 +113,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                 <RunaRig x={885} y={855} scale={1.55} facing="right" expression="stern" armPose="neutral" blink={isBlinkingAtFrame(globalFrame, 31)} />
                 <MaRig
                   x={1345}
-                  y={776}
+                  y={810}
                   scale={1.52}
                   facing="left"
                   age="elderly"
@@ -287,7 +287,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
               <VerandahSet mood="winter_night" frame={globalFrame} calendarCrossedUntil={18} showBundleOnFloor={true}>
                 <MaRig
                   x={1320}
-                  y={776}
+                  y={810}
                   scale={1.58}
                   facing="left"
                   age="elderly"
@@ -354,7 +354,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                 <ChildBoyRig x={boyX} y={855} scale={1.2} facing={localFrame < pullStart ? "right" : "left"} shirtColor="#6F8CA3" expression={localFrame < pullStart ? "tender" : "sad"} />
                 <MaRig
                   x={1335}
-                  y={776}
+                  y={810}
                   scale={1.54}
                   facing="left"
                   age="elderly"
@@ -450,7 +450,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                 {!isNight && <RaselRig x={920} y={855} scale={1.54} facing="right" expression="guilty" />}
                 <MaRig
                   x={1325}
-                  y={776}
+                  y={810}
                   scale={1.56}
                   facing="left"
                   age="elderly"
@@ -493,7 +493,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                 <RaselRig x={985} y={855} scale={1.52} facing="right" expression="guilty" />
                 <MaRig
                   x={1355}
-                  y={776}
+                  y={810}
                   scale={1.54}
                   facing="left"
                   age="elderly"

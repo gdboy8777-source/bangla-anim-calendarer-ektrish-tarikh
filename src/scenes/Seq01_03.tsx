@@ -448,8 +448,8 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                 showHuskingProps={true}
               >
                 <MaRig
-                  x={1595}
-                  y={830 + pedalCycle * 11}
+                  x={1635}
+                  y={808 + pedalCycle * 11}
                   scale={1.26}
                   facing="left"
                   age="young_widow"

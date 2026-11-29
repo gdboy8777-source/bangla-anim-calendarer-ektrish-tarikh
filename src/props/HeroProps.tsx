@@ -663,13 +663,14 @@ export const HandTorch: React.FC<{
 export const BengaliDiningSpread: React.FC<{
   x: number;
   y: number;
+  scale?: number;
   frame?: number;
   showSteam?: boolean;
-}> = ({ x, y, frame = 0, showSteam = true }) => {
+}> = ({ x, y, scale = 1, frame = 0, showSteam = true }) => {
   const s1 = Math.sin(frame * 0.08) * 7;
   const s2 = Math.cos(frame * 0.065) * 6;
   return (
-    <g transform={`translate(${x}, ${y})`}>
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
       {/* Left steel thali with fluffy rice mound, fish piece, lemon wedge & green chili */}
       <g transform="translate(-175, 4)">
         <ellipse cx={0} cy={4} rx={68} ry={17} fill="#B9C1C6" stroke="#2D3338" strokeWidth="2.2" />
