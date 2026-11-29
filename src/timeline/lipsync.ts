@@ -70,3 +70,23 @@ export function easeInOutCubic(t: number): number {
   const x = Math.max(0, Math.min(1, t));
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 }
+
+/**
+ * Look up the exact local frame (relative to shot.startFrame) of a spoken line's start, end, or fractional point.
+ * Ensures every visual beat syncs 1:1 with the real forced-aligned narration timestamps.
+ */
+export function getLineLocalFrame(
+  shot: { startFrame: number; endFrame: number; lineAnchors?: Array<{ line_no: number; startFrame: number; endFrame: number }> },
+  lineNo: number,
+  fraction = 0,
+  fallbackFraction = 0.5
+): number {
+  const dur = Math.max(1, shot.endFrame - shot.startFrame);
+  const anchor = shot.lineAnchors?.find((a) => a.line_no === lineNo);
+  if (!anchor) {
+    return Math.round(dur * fallbackFraction);
+  }
+  const absF = anchor.startFrame + (anchor.endFrame - anchor.startFrame) * fraction;
+  return Math.max(0, Math.min(dur, Math.round(absF - shot.startFrame)));
+}
+

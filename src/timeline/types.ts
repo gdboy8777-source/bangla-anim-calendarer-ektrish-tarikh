@@ -27,6 +27,12 @@ export type LipsyncData = {
   mouthCues: LipsyncCue[];
 };
 
+export type LineAnchor = {
+  line_no: number;
+  startFrame: number;
+  endFrame: number;
+};
+
 export type ShotRecord = {
   shot_id: string;
   scene_id: string;
@@ -43,6 +49,7 @@ export type ShotRecord = {
   props?: string[];
   demoLabel?: string;
   dialogue?: DialogueSpan[];
+  lineAnchors?: LineAnchor[];
   gaze?: Record<string, string>;
   mood?: string;
   notes?: string;

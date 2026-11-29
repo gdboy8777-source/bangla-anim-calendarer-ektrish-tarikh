@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
  * Build validated timeline.json from shots.json + timing.json.
- * Derives every boundary once from absolute source timestamps using half-open [startFrame, endFrame).
- * Also builds exact word-timed on-screen dialogue spans (stripping narrator intro clauses before em-dash
- * and splitting long quotes into readable 1-2 line beats at punctuation boundaries).
- * Zero private story text is ever logged to stdout/stderr.
+ * - Half-open [startFrame, endFrame) intervals covering 0..totalFrames contiguously.
+ * - Emits exact numeric lineAnchors [{ line_no, startFrame, endFrame }] per shot
+ *   so every visual beat syncs directly to the actual narration timestamps (zero guesswork).
+ * - Emits exact word-timed on-screen dialogue spans (stripping narrator intro clauses
+ *   before em-dash and splitting long quotes into readable 1-2 line beats).
+ * - Zero private story text is ever logged to stdout/stderr.
  */
 import fs from "node:fs";
 
@@ -58,10 +60,8 @@ const REPORTING_VERBS = [
 function extractDialogueBeats(utt, speaker, shotStartFrame, shotEndFrame) {
   const words = utt.words || [];
   let startWordIdx = 0;
-
   const getW = (w) => String(w?.text ?? w?.word ?? "");
 
-  // Detect narrator reporting intro clause before first em-dash (" — ")
   const dashIdx = words.findIndex((w) => {
     const t = getW(w);
     return t === "—" || t === "-" || t === "–";
@@ -85,13 +85,15 @@ function extractDialogueBeats(utt, speaker, shotStartFrame, shotEndFrame) {
         speaker,
         text: utt.text,
         startFrame: Math.max(shotStartFrame, Math.round(utt.start * fps)),
-        endFrame: Math.min(shotEndFrame, Math.max(Math.round(utt.start * fps) + 12, Math.round(utt.end * fps))),
+        endFrame: Math.min(
+          shotEndFrame,
+          Math.max(Math.round(utt.start * fps) + 12, Math.round(utt.end * fps))
+        ),
         onScreen: true,
       },
     ];
   }
 
-  // Split into readable 1-2 line beats (~80-100 chars max per bubble) at natural punctuation
   const beats = [];
   let cur = [];
   let curLen = 0;
@@ -171,9 +173,23 @@ if (resolved.length > 0) {
   resolved[resolved.length - 1].endFrame = totalFrames;
 }
 
-// Populate exact timed on-screen dialogue spans per shot
+// Populate exact numeric lineAnchors and timed on-screen dialogue spans per shot
 let totalDialogueSpans = 0;
 for (const s of resolved) {
+  const lineStart = s.start_anchor?.line_no;
+  const lineEnd = s.end_anchor?.line_no;
+  const lineAnchors = [];
+  if (typeof lineStart === "number" && typeof lineEnd === "number") {
+    for (let ln = lineStart; ln <= lineEnd; ln++) {
+      const u = uttByLine.get(ln);
+      if (!u) continue;
+      const sf = Math.max(s.startFrame, Math.round(u.start * fps));
+      const ef = Math.min(s.endFrame, Math.max(sf + 1, Math.round(u.end * fps)));
+      lineAnchors.push({ line_no: ln, startFrame: sf, endFrame: ef });
+    }
+  }
+  s.lineAnchors = lineAnchors;
+
   const spans = [];
   for (const ds of s.dialogue_speakers || []) {
     const u = uttByLine.get(ds.line_no);
@@ -182,7 +198,6 @@ for (const s of resolved) {
     spans.push(...beats);
   }
   spans.sort((a, b) => a.startFrame - b.startFrame);
-  // Prevent any accidental 1-frame overlap between consecutive beats
   for (let k = 1; k < spans.length; k++) {
     if (spans[k].startFrame < spans[k - 1].endFrame) {
       spans[k - 1].endFrame = Math.max(spans[k - 1].startFrame + 6, spans[k].startFrame);
@@ -192,7 +207,7 @@ for (const s of resolved) {
   totalDialogueSpans += spans.length;
 }
 
-// Validate
+// Strict structural validation
 for (let i = 0; i < resolved.length; i++) {
   const s = resolved[i];
   if (s.endFrame <= s.startFrame) {
@@ -213,4 +228,6 @@ const timeline = {
 };
 
 fs.writeFileSync(outPath, JSON.stringify(timeline, null, 2));
-console.log(`timeline: shots=${resolved.length} fps=${fps} durationFrames=${totalFrames} dialogueSpans=${totalDialogueSpans}`);
+console.log(
+  `timeline: shots=${resolved.length} fps=${fps} durationFrames=${totalFrames} dialogueSpans=${totalDialogueSpans}`
+);

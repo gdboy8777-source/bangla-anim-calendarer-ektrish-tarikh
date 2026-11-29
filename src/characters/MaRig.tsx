@@ -1,10 +1,11 @@
 import React from "react";
 import { HERO_COLORS } from "../styles/palette";
-import { ClothBundle } from "../props/HeroProps";
+import { AluminumMug, AsthmaInhaler, ClothBundle, DentedTinPlate } from "../props/HeroProps";
 import { ExpressiveEyes, Expression, MouthShape, PhoneticMouth } from "./MouthAndFace";
 
 export type MaAge = "elderly" | "mid_age" | "young_widow";
 export type MaPosture = "standing" | "walking" | "sitting" | "curled";
+export type MaArmAction = "default" | "holding_mug" | "holding_plate" | "holding_inhaler" | "reaching_out";
 
 export type MaRigProps = {
   x: number;
@@ -13,6 +14,9 @@ export type MaRigProps = {
   facing?: "right" | "left";
   age?: MaAge;
   posture?: MaPosture;
+  armAction?: MaArmAction;
+  /** 0..1 continuous lift factor for mug / inhaler / reaching actions */
+  actionLift?: number;
   expression?: Expression;
   mouthShape?: MouthShape;
   blink?: boolean;
@@ -36,6 +40,8 @@ export const MaRig: React.FC<MaRigProps> = ({
   facing = "right",
   age = "elderly",
   posture = "standing",
+  armAction = "default",
+  actionLift = 0,
   expression = "sad",
   mouthShape = "X",
   blink = false,
@@ -186,19 +192,84 @@ export const MaRig: React.FC<MaRigProps> = ({
         />
         <path d="M-20 -148 Q4 -116 22 -66" stroke={sariBorder} strokeWidth="3.2" fill="none" />
 
-        {/* Graceful arm & hand resting on lap */}
-        <path
-          d="M-15 -126 C-12 -102, 4 -86, 24 -84 C29 -84, 30 -77, 23 -75 C2 -75, -20 -88, -24 -118 Z"
-          fill={sariMain}
-          stroke="#211D1A"
-          strokeWidth="1.7"
-        />
-        <path
-          d="M20 -83 C26 -83, 33 -80, 34 -76 C33 -72, 24 -73, 19 -76 Z"
-          fill={skinBase}
-          stroke="#211D1A"
-          strokeWidth="1.4"
-        />
+        {/* Strictly owned front arm + hand (supports resting on lap, holding plate, lifting aluminum mug, or inhaler) */}
+        {armAction === "holding_mug" ? (
+          <g>
+            {/* Elbow bends smoothly upward as Ma lifts aluminum mug to drink */}
+            <path
+              d={`M-14 -132 C-12 -106, ${6 + actionLift * 6} ${-90 - actionLift * 22}, ${30 - actionLift * 8} ${-92 - actionLift * 64}`}
+              stroke={sariMain}
+              strokeWidth="12"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d={`M-14 -132 C-12 -106, ${6 + actionLift * 6} ${-90 - actionLift * 22}, ${30 - actionLift * 8} ${-92 - actionLift * 64}`}
+              stroke="#211D1A"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              fill="none"
+            />
+            {/* Aluminum mug gripped directly inside Ma's hand */}
+            <AluminumMug
+              x={38 - actionLift * 14}
+              y={-94 - actionLift * 64}
+              scale={0.78}
+            />
+            <ellipse
+              cx={29 - actionLift * 8}
+              cy={-93 - actionLift * 64}
+              rx={7}
+              ry={5}
+              fill={skinBase}
+              stroke="#211D1A"
+              strokeWidth="1.4"
+            />
+          </g>
+        ) : armAction === "holding_inhaler" ? (
+          <g>
+            <path
+              d={`M-14 -132 C-8 -108, 12 -112, ${24 - actionLift * 6} ${-134 - actionLift * 28}`}
+              stroke={sariMain}
+              strokeWidth="12"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d={`M-14 -132 C-8 -108, 12 -112, ${24 - actionLift * 6} ${-134 - actionLift * 28}`}
+              stroke="#211D1A"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <AsthmaInhaler
+              x={22 - actionLift * 6}
+              y={-136 - actionLift * 28}
+              scale={0.55}
+              rotation={-12}
+              mode="empty"
+            />
+            <circle cx={24 - actionLift * 6} cy={-132 - actionLift * 28} r={6} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
+          </g>
+        ) : (
+          <g>
+            <path
+              d="M-15 -126 C-12 -102, 4 -86, 24 -84 C29 -84, 30 -77, 23 -75 C2 -75, -20 -88, -24 -118 Z"
+              fill={sariMain}
+              stroke="#211D1A"
+              strokeWidth="1.7"
+            />
+            {armAction === "holding_plate" && (
+              <DentedTinPlate x={32} y={-78} scale={0.72} />
+            )}
+            <path
+              d="M20 -83 C26 -83, 33 -80, 34 -76 C33 -72, 24 -73, 19 -76 Z"
+              fill={skinBase}
+              stroke="#211D1A"
+              strokeWidth="1.4"
+            />
+          </g>
+        )}
         {holdingBundle && <ClothBundle x={24} y={-88} scale={0.62} fuller={bundleFuller} />}
 
         {/* Head */}

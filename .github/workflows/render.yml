@@ -65,6 +65,7 @@ jobs:
           bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" shots.json /tmp/plan/shots.json
           bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" timing.json /tmp/plan/timing.json
           node tools/timeline.mjs /tmp/plan/shots.json /tmp/plan/timing.json /tmp/plan/timeline.json
+          node tools/timeline_audit.mjs /tmp/plan/timeline.json
           node tools/plan_chunks.mjs /tmp/plan/timeline.json "$RANGE_SPEC" "$MAX_CHUNKS" /tmp/plan/chunk_plan.json
 
           bash tools/gh_release.sh upload_asset "$WORK_REL_ID" /tmp/plan/timeline.json timeline.json application/json
@@ -238,17 +239,26 @@ jobs:
               "/tmp/asm/${OUT_NAME}"
           fi
 
-          # Extract 6 representative QA frames across the rendered MP4 for visual inspection
-          VID_DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "/tmp/asm/${OUT_NAME}")
-          for idx in 1 2 3 4 5 6; do
-            TS=$(python3 -c "print(f'{float(${VID_DUR}) * (${idx} - 0.5) / 6.0:.3f}')")
-            ffmpeg -y -hide_banner -loglevel error -ss "$TS" -i "/tmp/asm/${OUT_NAME}" -frames:v 1 "/tmp/asm/qa_stills/qa_0${idx}.png"
-          done
-          python3 tools/contact_sheet.py /tmp/asm/qa_stills /tmp/asm/qa_contact_sheet.jpg 3 640
-
+          # Mandatory Automated QA Gate: checks stream specs, exact frame count, A/V sync,
+          # black bars, blank frames, and extracts a dense multi-row visual inspection contact sheet.
+          EXPECTED_TOTAL=$((END_F - START_F))
+          SAMPLE_COUNT=21
+          if [ "$RANGE_SPEC" = "all" ]; then
+            SAMPLE_COUNT=48
+          fi
           ffprobe -v error -print_format json -show_format -show_streams "/tmp/asm/${OUT_NAME}" > /tmp/asm/report.json
+          set +e
+          python3 tools/qa_validate.py "/tmp/asm/${OUT_NAME}" "$EXPECTED_TOTAL" /tmp/asm/qa_report.json /tmp/asm/qa_contact_sheet.jpg "$SAMPLE_COUNT"
+          QA_EXIT=$?
+          set -e
+
           bash tools/gh_release.sh upload_asset "$OUT_REL_ID" "/tmp/asm/${OUT_NAME}" "${OUT_NAME}" video/mp4
           bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/report.json report.json application/json
+          bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/qa_report.json qa_report.json application/json
           bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/sound_cues.json sound_cues.json application/json
           bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/qa_contact_sheet.jpg qa_contact_sheet.jpg image/jpeg
           rm -rf /tmp/asm
+          if [ "$QA_EXIT" -ne 0 ]; then
+            echo "QA gate failed — see qa_report.json and qa_contact_sheet.jpg in release" >&2
+            exit "$QA_EXIT"
+          fi
