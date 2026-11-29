@@ -1,13 +1,7 @@
 import React from "react";
 import { MoodPreset, SCENE_PALETTES } from "../styles/palette";
-import {
-  AluminumMug,
-  BambooChouki,
-  ClothBundle,
-  DentedTinPlate,
-  RustyHorlicksJar,
-  WallCalendar,
-} from "../props/HeroProps";
+import { AluminumMug, BambooChouki, ClothBundle, DentedTinPlate, RustyHorlicksJar, WallCalendar } from "../props/HeroProps";
+import { AmbientLifeLayer, BananaPlant, ClayKolshiCluster } from "./BanglaWorldElements";
 
 export type VerandahSetProps = {
   mood?: MoodPreset;
@@ -19,118 +13,116 @@ export type VerandahSetProps = {
 };
 
 /**
- * Key Environment 2: Rasel's Open Verandah Corner
- * Features wall calendar (ডিসেম্বর / পৌষ), barred window, concrete verandah pillar,
- * bamboo chouki with Ma's 4 locked possessions neatly arranged underneath, and foggy courtyard outside.
+ * Key Environment 2: Rasel's Plastered Verandah & Hero Wall Calendar (Upgraded Rich Rural Detail)
+ * Weathered plaster with exposed brick patches, monsoon damp base, barred wooden window revealing banana leaves
+ * & courtyard outside, hanging Bengali gamcha on peg, clay water kolshi, woven bamboo chouki & 4 locked Ma props.
  */
 export const VerandahSet: React.FC<VerandahSetProps> = ({
   mood = "day_muted",
   frame = 0,
-  calendarCrossedUntil = 15,
+  calendarCrossedUntil = 10,
   bundleFuller = false,
   showBundleOnFloor = true,
   children,
 }) => {
   const p = SCENE_PALETTES[mood];
-  const flutter = Math.sin(frame * 0.08) * 1.4;
-  const fogDrift = Math.sin(frame * 0.015) * 26;
+  const isNight = mood === "winter_night";
+  const isWarm = mood === "memory_warm";
+  const gamchaSway = Math.sin(frame * 0.05) * 4;
 
   return (
     <g>
-      {/* Exterior courtyard visible beyond left verandah opening */}
       <defs>
         <linearGradient id={`verSky_${mood}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={p.skyTop} />
           <stop offset="100%" stopColor={p.skyHorizon} />
         </linearGradient>
       </defs>
-      <rect x={0} y={0} width={560} height={820} fill={`url(#verSky_${mood})`} />
-      {/* Distant silhouette of Kamal's brick house across the 20-haat courtyard */}
-      <rect x={0} y={320} width={220} height={410} fill={p.brickShadow} fillOpacity="0.65" />
-      <rect x={0} y={705} width={560} height={190} fill={p.groundFar} />
-      <ellipse
-        cx={220 + fogDrift}
-        cy={680}
-        rx={340}
-        ry={85}
-        fill={p.fogColor}
-        fillOpacity={p.fogOpacity * 0.75}
-        filter="url(#softMistBlur)"
-      />
 
-      {/* Verandah interior back wall (weathered cement plaster) */}
-      <rect x={470} y={0} width={1450} height={830} fill={p.plasterBase} stroke={p.inkLine} strokeWidth="2.5" />
-      <rect x={470} y={0} width={1450} height={830} fill="url(#plasterTex)" />
-      {/* Lower wall damp/wear dado band */}
-      <rect x={470} y={640} width={1450} height={190} fill={p.plasterShadow} fillOpacity="0.45" />
-      <line x1={470} y1={640} x2={1920} y2={640} stroke={p.inkLine} strokeOpacity="0.25" strokeWidth="2" />
+      {/* Far-left open courtyard glimpse showing Kamal's brick wall & swaying banana plant */}
+      <rect x={0} y={0} width={400} height={1080} fill={`url(#verSky_${mood})`} />
+      <rect x={0} y={715} width={400} height={365} fill={p.groundNear} />
+      <rect x={0} y={715} width={400} height={365} fill="url(#earthCourtyardTex)" />
+      <rect x={0} y={390} width={175} height={340} fill={p.brickWarm} stroke="#241B17" strokeWidth="2.5" />
+      <rect x={0} y={390} width={175} height={340} fill="url(#brickWallTex)" />
+      <BananaPlant x={285} y={735} scale={0.78} frame={frame} night={isNight} seed={2} />
 
-      {/* Ceiling overhang beam */}
-      <polygon points="0,0 1920,0 1920,108 470,108 0,76" fill={p.plasterShadow} stroke={p.inkLine} strokeWidth="2.5" />
+      {/* Main plastered verandah back wall */}
+      <rect x={360} y={0} width={1560} height={830} fill={p.plasterWall} stroke="#25282C" strokeWidth="3" />
+      <rect x={360} y={0} width={1560} height={830} fill="url(#plasterTex)" />
+      {/* Exposed weathered brick patch peeking through old village plaster */}
+      <path d="M1610 190 L1725 180 L1740 265 L1625 278 Z" fill={p.brickWarm} opacity={0.48} />
+      <path d="M1610 190 L1725 180 L1740 265 L1625 278 Z" fill="url(#brickWallTex)" opacity={0.65} />
 
-      {/* Verandah concrete floor */}
-      <polygon points="0,890 470,825 1920,825 1920,1080 0,1080" fill="#8D8D86" stroke={p.inkLine} strokeWidth="2.5" />
-      <polygon points="0,890 470,825 1920,825 1920,1080 0,1080" fill="url(#plasterTex)" />
-      {/* Step edge drop to courtyard */}
-      <polygon points="0,890 470,825 470,875 0,945" fill="#6F706B" stroke={p.inkLine} strokeWidth="2.2" />
+      {/* Lower cement dado band + authentic monsoon damp moss stain */}
+      <rect x={360} y={608} width={1560} height={222} fill="#1B2126" fillOpacity="0.16" />
+      <rect x={360} y={660} width={1560} height={170} fill="url(#mossWallBaseGrad)" opacity={0.68} />
 
-      {/* Left verandah structural pillar */}
-      <rect x={392} y={76} width={78} height={764} fill={p.plasterBase} stroke={p.inkLine} strokeWidth="2.8" />
-      <rect x={392} y={76} width={22} height={764} fill={p.plasterShadow} fillOpacity="0.55" />
+      {/* Structural verandah ceiling beam & left corner concrete pillar */}
+      <rect x={355} y={0} width={1565} height={58} fill="#464A4D" stroke="#222528" strokeWidth="2.5" />
+      <rect x={350} y={0} width={92} height={855} fill="#A7A59E" stroke="#25282A" strokeWidth="2.8" />
+      <rect x={350} y={0} width={92} height={855} fill="url(#plasterTex)" />
 
-      {/* Iron-barred dining room window (back wall right-center) */}
-      <g transform="translate(1250, 215)">
-        <rect x={0} y={0} width={340} height={310} fill="#1E2429" stroke={p.inkLine} strokeWidth="3.2" />
-        {/* Warm dim indoor curtain/interior */}
-        <rect x={14} y={14} width={312} height={282} fill="#2A2F33" />
-        <path d="M14 14 L110 14 Q92 150 116 296 L14 296 Z" fill="#5D4841" fillOpacity="0.72" />
-        {/* Wooden window frame & iron grille */}
-        {[72, 136, 200, 264].map((bx) => (
-          <line key={bx} x1={bx} y1={0} x2={bx} y2={310} stroke="#1B1918" strokeWidth="5.5" />
-        ))}
-        <line x1={0} y1={155} x2={340} y2={155} stroke="#1B1918" strokeWidth="6" />
-        <rect x={-16} y={306} width={372} height={18} rx={2} fill={p.plasterShadow} stroke={p.inkLine} strokeWidth="2.2" />
+      {/* Hanging checkered Bengali gamcha on wall peg near pillar */}
+      <g transform="translate(495, 290)">
+        <circle cx={0} cy={0} r={5} fill="#2B2520" />
+        <path
+          d={`M0 2 L-22 24 L${-26 + gamchaSway} 152 L${24 + gamchaSway} 150 L20 24 Z`}
+          fill="url(#gamchaCheckTex)"
+          stroke="#2A1B17"
+          strokeWidth="1.8"
+          opacity={isNight ? 0.65 : 0.9}
+        />
       </g>
 
-      {/* HERO WALL CALENDAR hanging cleanly in left-mid wall space */}
-      <WallCalendar
-        x={760}
-        y={360}
-        scale={1.45}
-        crossedUntil={calendarCrossedUntil}
-        flutterDeg={flutter}
+      {/* Iron-barred wooden window right with hinged shutter & interior warm/dark depth */}
+      <g transform="translate(1310, 178)">
+        <rect x={0} y={0} width={400} height={312} fill={isNight ? "#151D27" : "#28323D"} stroke="#221A15" strokeWidth="4" />
+        {isWarm && <rect x={0} y={0} width={400} height={312} fill="#E6A954" fillOpacity="0.22" />}
+        {/* Wooden window frame & iron security grille bars */}
+        {[80, 160, 240, 320].map((bx) => (
+          <line key={bx} x1={bx} y1={0} x2={bx} y2={312} stroke="#1B2128" strokeWidth="6" />
+        ))}
+        <line x1={0} y1={156} x2={400} y2={156} stroke="#1B2128" strokeWidth="6" />
+        {/* Open wooden shutter leaf on right */}
+        <rect x={400} y={0} width={72} height={312} fill="#664B35" stroke="#221912" strokeWidth="3" />
+        <rect x={400} y={0} width={72} height={312} fill="url(#woodGrainTex)" />
+        {/* Cement windowsill ledge */}
+        <rect x={-18} y={308} width={436} height={18} rx={3} fill="#9D9B93" stroke="#26292D" strokeWidth="2.4" />
+      </g>
+
+      {/* HERO WALL CALENDAR (December / পৌষ, days 1-30 red-crossed, day 31 blank!) */}
+      <WallCalendar x={760} y={360} scale={1.45} crossedUntil={calendarCrossedUntil} />
+
+      {/* Smooth cement verandah floor */}
+      <polygon points="0,855 350,830 1920,830 1920,1080 0,1080" fill="#8C8F90" stroke="#25292C" strokeWidth="2.8" />
+      <polygon points="0,855 350,830 1920,830 1920,1080 0,1080" fill="url(#plasterTex)" />
+      {/* Diagonal dappled sunlight / moonlight shaft falling from courtyard left */}
+      <polygon
+        points="0,320 442,360 1180,1080 0,1080"
+        fill={isWarm ? "#FFD68A" : isNight ? "#7DA4C8" : "#F0ECE2"}
+        fillOpacity={isWarm ? 0.16 : isNight ? 0.1 : 0.12}
+        pointerEvents="none"
       />
 
-      {/* Ma's bamboo chouki placed beneath barred window */}
-      <BambooChouki x={1275} y={788} width={450} scale={1.15} />
+      {/* Clay water pitcher tucked against far right verandah corner */}
+      <ClayKolshiCluster x={1780} y={845} scale={1.08} night={isNight} />
 
-      {/* Ma's 4 locked possessions neatly stored beneath/beside chouki */}
-      <DentedTinPlate x={1095} y={874} scale={1.15} />
-      <AluminumMug x={1182} y={862} scale={1.15} />
-      <RustyHorlicksJar x={1256} y={856} scale={1.15} />
-      {showBundleOnFloor && (
-        <ClothBundle x={1360} y={856} scale={1.08} fuller={bundleFuller} />
-      )}
+      {/* Ma's weathered bamboo chouki (বাঁশের চৌকি) */}
+      <BambooChouki x={1320} y={815} width={520} />
 
-      {/* MIDGROUND CHARACTERS SLOT */}
+      {/* Locked 4 Ma Props neatly resting beneath/beside her bamboo chouki */}
+      <DentedTinPlate x={1125} y={886} scale={1.08} />
+      <AluminumMug x={1232} y={872} scale={1.08} />
+      <RustyHorlicksJar x={1312} y={872} scale={1.05} />
+      {showBundleOnFloor && <ClothBundle x={1448} y={862} scale={1.15} fuller={bundleFuller} />}
+
+      {/* MIDGROUND CHARACTERS */}
       {children}
 
-      {/* Soft daylight / cold ambient directional light from left opening */}
-      <polygon
-        points="0,76 470,108 1180,1080 0,1080"
-        fill={p.keyLightColor}
-        fillOpacity={p.keyLightOpacity * 0.65}
-        pointerEvents="none"
-      />
-      <rect
-        x={0}
-        y={0}
-        width={1920}
-        height={1080}
-        fill={p.ambientCoolOverlay}
-        fillOpacity={p.ambientCoolOpacity}
-        pointerEvents="none"
-      />
+      {/* Atmospheric life & color grade */}
+      <AmbientLifeLayer frame={frame} mode={isNight ? "winter_night" : isWarm ? "memory_warm" : "day_muted"} />
+      <rect x={0} y={0} width={1920} height={1080} fill={p.ambientCoolOverlay} fillOpacity={p.ambientCoolOpacity * 0.78} pointerEvents="none" />
     </g>
   );
 };

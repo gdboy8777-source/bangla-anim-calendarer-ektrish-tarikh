@@ -8,8 +8,9 @@ import { CourtyardTwoHouses } from "../environments/CourtyardTwoHouses";
 import { TubeWellCloseUpSet } from "../environments/TubeWellCloseUpSet";
 import { MaRig } from "../characters/MaRig";
 import { BoroBhabiRig, RunaRig } from "../characters/FamilyRigs";
+import { PortraitCloseUp } from "../characters/PortraitCloseUp";
 import { ClothBundle, DentedTinPlate } from "../props/HeroProps";
-import { DialogueBubble, ScreenRect } from "../bubbles/DialogueBubble";
+import { DialogueBubble } from "../bubbles/DialogueBubble";
 import {
   easeInOutCubic,
   getActiveDialogue,
@@ -46,9 +47,9 @@ const AnimatedRedCrossOverlay: React.FC<{ progress: number }> = ({ progress }) =
         x2={cx - r + 2 * r * p1}
         y2={cy - r + 2 * r * p1}
         stroke={HERO_COLORS.calendarRed}
-        strokeWidth="4.2"
+        strokeWidth="4.4"
         strokeLinecap="round"
-        strokeOpacity="0.92"
+        strokeOpacity="0.94"
       />
       {p2 > 0 && (
         <line
@@ -57,9 +58,9 @@ const AnimatedRedCrossOverlay: React.FC<{ progress: number }> = ({ progress }) =
           x2={cx + r - 2 * r * p2}
           y2={cy - r + 2 * r * p2}
           stroke={HERO_COLORS.calendarRed}
-          strokeWidth="4.2"
+          strokeWidth="4.4"
           strokeLinecap="round"
-          strokeOpacity="0.92"
+          strokeOpacity="0.94"
         />
       )}
     </g>
@@ -67,11 +68,11 @@ const AnimatedRedCrossOverlay: React.FC<{ progress: number }> = ({ progress }) =
 };
 
 /**
- * S04_03: ক্যালেন্ডারে প্রথম লাল ক্রস (L46-L50)
- * - Beat timings synced 1:1 to exact forced-aligned lineAnchors (L47 red cross -> L48 dialogue -> L49-L50 push-in on Ma).
- * - Strict 2-arm RunaRig holding red pen (zero extra/detached limbs).
- * - Runa walks organically off-screen right after speaking (zero ghost opacity fade).
- * - Camera clamped strictly inside 0..1920x0..1080 (zero black bars).
+ * S04_03: ক্যালেন্ডারে প্রথম লাল ক্রস (L46-L50) — 4-CUT FEATURE-FILM EDITING + ZERO OCCLUSION!
+ * - Cut 1 (0 -> drawStart): Verandah MS as Runa walks cleanly left of Ma (x=1120 -> 888, Ma safely at x=1365 — ZERO blocking!)
+ * - Cut 2 (drawStart -> drawEnd): Tight Calendar Macro Push-In showing red X drawn dramatically on day ১১!
+ * - Cut 3 (activeDlg runa): Intimate OTS Portrait Close-Up of Runa speaking sternly with Ma's shoulder in blurred FG!
+ * - Cut 4 (post-dialogue): Intimate Reaction Portrait Close-Up of silent elderly Ma looking down, then lonely verandah push-in!
  */
 export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubblesEnabled }) => {
   const localFrame = useCurrentFrame();
@@ -82,37 +83,84 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const runaSpeaking = activeDlg?.speaker === "runa";
   const runaMouth = getMouthShapeAtFrame(lipsync, globalFrame, runaSpeaking);
 
-  // Exact audio-synced beat anchors from timing.json
   const drawStart = getLineLocalFrame(shot, 47, 0.56, 0.28);
   const drawEnd = getLineLocalFrame(shot, 47, 0.94, 0.44);
   const dlgStart = getLineLocalFrame(shot, 48, 0.0, 0.47);
   const dlgEnd = getLineLocalFrame(shot, 48, 1.0, 0.58);
-  const exitStart = dlgEnd + 14;
-  const exitEnd = Math.min(dur - 20, exitStart + 115);
+  const reactionStart = dlgEnd + 6;
+  const reactionEnd = Math.min(dur - 45, reactionStart + Math.round((dur - reactionStart) * 0.52));
+
+  // CUT 3: Intimate OTS Portrait Close-Up when Runa speaks harshly!
+  if (runaSpeaking && activeDlg) {
+    return (
+      <AbsoluteFill>
+        <PortraitCloseUp
+          character="runa"
+          mood="day_muted"
+          frame={globalFrame}
+          facing="right"
+          expression="stern"
+          mouthShape={runaMouth}
+          otsForeground="ma"
+          propHint="pen"
+          handheld={0.35}
+        />
+        <DialogueBubble
+          text={activeDlg.text}
+          x={1160}
+          y={185}
+          maxWidth={520}
+          tail="bottom-left"
+          localFrame={globalFrame - activeDlg.startFrame}
+          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+          avoidRects={[{ x: 640, y: 260, w: 480, h: 520 }]}
+          enabled={dialogueBubblesEnabled}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  // CUT 4A: Emotional Silent Reaction Portrait Close-Up on elderly Ma right after Runa's cold words!
+  if (localFrame >= reactionStart && localFrame < reactionEnd) {
+    return (
+      <AbsoluteFill>
+        <PortraitCloseUp
+          character="ma_elderly"
+          mood="day_muted"
+          frame={globalFrame}
+          facing="left"
+          expression="sad"
+          handheld={0.25}
+        />
+      </AbsoluteFill>
+    );
+  }
 
   const drawProgress = interpolate(localFrame, [drawStart, drawEnd], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
-  // Runa walks in smoothly from right, pauses beside calendar to mark X, speaks to Ma, then walks physically off-screen right
+  // ZERO OCCLUSION FIX: Runa enters from LEFT courtyard edge (x=540 -> 888) toward calendar,
+  // never crossing in front of Ma (seated safely right at x=1365)!
   const walkInStart = Math.max(0, drawStart - 75);
+  const exitStart = reactionEnd;
+  const exitEnd = Math.min(dur - 12, exitStart + 70);
   const runaX = interpolate(
     localFrame,
-    [0, walkInStart, drawStart - 10, exitStart, exitEnd],
-    [1640, 1420, 892, 910, 2060],
+    [0, walkInStart, drawStart - 8, exitStart, exitEnd],
+    [540, 610, 888, 888, 420],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
-  const isRunaWalkingIn = localFrame >= walkInStart && localFrame < drawStart - 10;
+  const isRunaWalkingIn = localFrame >= walkInStart && localFrame < drawStart - 8;
   const isRunaWalkingOut = localFrame >= exitStart && localFrame < exitEnd;
   const runaWalkPhase = isRunaWalkingIn
-    ? ((1420 - runaX) / 48) * Math.PI
+    ? ((runaX - 610) / 48) * Math.PI
     : isRunaWalkingOut
-      ? ((runaX - 910) / 52) * Math.PI
+      ? ((888 - runaX) / 48) * Math.PI
       : 0;
-  const runaFacing: "left" | "right" = localFrame < drawEnd + 8 ? "left" : "right";
+  const runaFacing: "left" | "right" = isRunaWalkingIn ? "right" : localFrame <= drawEnd + 10 ? "left" : "left";
 
-  // Runa's single anatomical front arm moves the red pen tip cleanly across the X strokes
   const isDrawing = localFrame >= drawStart - 12 && localFrame <= drawEnd + 10;
   const penDx = isDrawing
     ? drawProgress < 0.5
@@ -125,24 +173,19 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
       : -12 + (drawProgress - 0.5) * 26
     : 0;
 
-  // Smooth clamped camera choreography
+  // CUT 2: Tight macro framing on Wall Calendar during drawStart..drawEnd; otherwise smooth verandah push-in
+  const isMacroCut = localFrame >= drawStart - 6 && localFrame <= drawEnd + 12;
   const t1 = easeInOutCubic(localFrame / Math.max(1, drawStart));
-  const t2 = easeInOutCubic((localFrame - exitStart) / Math.max(1, dur - exitStart));
-  const zoom = localFrame < exitStart ? 1.0 + 0.14 * t1 : 1.14 + 0.24 * t2;
-  const focusX = localFrame < exitStart ? 960 - 40 * t1 : 920 + 260 * t2;
-  const focusY = localFrame < exitStart ? 540 - 10 * t1 : 530 + 60 * t2;
-
-  const avoidRects: ScreenRect[] = [
-    { x: 600, y: 170, w: 320, h: 380 }, // Wall calendar
-    { x: 820, y: 390, w: 180, h: 200 }, // Runa head
-    { x: 1150, y: 410, w: 220, h: 240 }, // Ma head
-  ];
+  const t2 = easeInOutCubic((localFrame - reactionEnd) / Math.max(1, dur - reactionEnd));
+  const zoom = isMacroCut ? 1.62 : localFrame < reactionEnd ? 1.0 + 0.1 * t1 : 1.18 + 0.2 * t2;
+  const focusX = isMacroCut ? 790 : localFrame < reactionEnd ? 960 : 1210 + 90 * t2;
+  const focusY = isMacroCut ? 415 : localFrame < reactionEnd ? 560 : 590 + 30 * t2;
 
   return (
     <AbsoluteFill>
       <svg width={1920} height={1080} viewBox="0 0 1920 1080">
         <SharedTextureDefs />
-        <CameraRig zoom={zoom} focusX={focusX} focusY={focusY}>
+        <CameraRig zoom={zoom} focusX={focusX} focusY={focusY} frame={globalFrame} handheld={0.3}>
           <VerandahSet
             mood="day_muted"
             frame={globalFrame}
@@ -152,11 +195,11 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
           >
             <AnimatedRedCrossOverlay progress={drawProgress} />
 
-            {/* Elderly Ma seated on bamboo chouki holding her tin plate directly in her rig */}
+            {/* Elderly Ma safely seated on right side of bamboo chouki — ZERO overlap with Runa! */}
             <MaRig
-              x={1270}
+              x={1365}
               y={776}
-              scale={1.56}
+              scale={1.54}
               facing="left"
               age="elderly"
               posture="sitting"
@@ -167,19 +210,18 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
               showContactShadow={false}
             />
 
-            {/* Runa with strict 2-arm ownership & real walk cycle (never opacity-faded) */}
-            {runaX < 2040 && (
+            {runaX > 440 && (
               <RunaRig
                 x={runaX}
                 y={855}
-                scale={1.62}
+                scale={1.58}
                 facing={runaFacing}
-                expression={runaSpeaking ? "stern" : "neutral"}
+                expression="stern"
                 mouthShape={runaMouth}
                 blink={isBlinkingAtFrame(globalFrame, 29)}
                 breathOffset={getBreathOffset(globalFrame, 9, 1.2)}
                 walkPhase={runaWalkPhase}
-                armPose={isDrawing ? "holding_pen" : runaSpeaking ? "pointing" : "neutral"}
+                armPose={isDrawing ? "holding_pen" : "neutral"}
                 penOffset={{ dx: penDx, dy: penDy }}
               />
             )}
@@ -187,30 +229,16 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
         </CameraRig>
         <PaperGrainOverlay opacity={0.065} />
       </svg>
-
-      {activeDlg && (
-        <DialogueBubble
-          text={activeDlg.text}
-          x={1185}
-          y={215}
-          maxWidth={480}
-          tail="bottom-left"
-          localFrame={globalFrame - activeDlg.startFrame}
-          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
-          avoidRects={avoidRects}
-          enabled={dialogueBubblesEnabled}
-        />
-      )}
     </AbsoluteFill>
   );
 };
 
 /**
- * S04_04: ১৫ তারিখে পুটলি নামানো ও ২০ হাত উঠান পার হওয়া (L51-L54)
- * - L52: Boro Bhabi walks out of Kamal's open door carrying bundle/plate and sets them down on courtyard earth.
- * - L53: Boro Bhabi speaks coldly (lip-sync + collision-free bubble).
- * - L54: Ma walks physically OUT through Kamal's doorway (zero sudden pop-in!), picks up her bundle at continuous
- *   contact, and walks LEFT -> RIGHT across the 20-haat courtyard with zero foot-sliding and clamped camera track!
+ * S04_04: ১৫ তারিখে পুটলি নামানো ও ২০ হাত উঠান পার হওয়া (L51-L54) — 4-CUT CINEMATIC SEQUENCE!
+ * - Cut 1: Kamal's doorway MS — Boro Bhabi carries Ma's cloth bundle out & drops it onto courtyard earth.
+ * - Cut 2 (activeDlg boro_bhabi): Intimate OTS Portrait Close-Up of Boro Bhabi speaking coldly!
+ * - Cut 3 (maPickup -> 65% cross): Dynamic handheld courtyard tracking shot following frail Ma across the 20-haat yard!
+ * - Cut 4 (final 35% of walk): Intimate Moving Portrait Close-Up on elderly Ma clutching her bundle with sad resolve!
  */
 export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubblesEnabled }) => {
   const localFrame = useCurrentFrame();
@@ -221,15 +249,59 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const bhabiSpeaking = activeDlg?.speaker === "boro_bhabi";
   const bhabiMouth = getMouthShapeAtFrame(lipsync, globalFrame, bhabiSpeaking);
 
-  // Exact forced-aligned audio anchors
   const l52Start = getLineLocalFrame(shot, 52, 0.0, 0.25);
   const dropFrame = getLineLocalFrame(shot, 52, 0.68, 0.42);
   const l53Start = getLineLocalFrame(shot, 53, 0.0, 0.48);
-  const l53End = getLineLocalFrame(shot, 53, 1.0, 0.67);
   const l54Start = getLineLocalFrame(shot, 54, 0.0, 0.71);
   const l54End = dur - 4;
+  const maWalkCuStart = l54Start + Math.round((l54End - l54Start) * 0.64);
 
-  // Boro Bhabi walks out of Kamal's door (x=175 -> 405), lowers bundle at dropFrame, then steps back slightly
+  // CUT 2: Intimate OTS Portrait Close-Up on Boro Bhabi during her harsh line!
+  if (bhabiSpeaking && activeDlg) {
+    return (
+      <AbsoluteFill>
+        <PortraitCloseUp
+          character="boro_bhabi"
+          mood="day_muted"
+          frame={globalFrame}
+          facing="right"
+          expression="stern"
+          mouthShape={bhabiMouth}
+          otsForeground="ma"
+          handheld={0.35}
+        />
+        <DialogueBubble
+          text={activeDlg.text}
+          x={1165}
+          y={185}
+          maxWidth={530}
+          tail="bottom-left"
+          localFrame={globalFrame - activeDlg.startFrame}
+          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+          avoidRects={[{ x: 640, y: 260, w: 480, h: 520 }]}
+          enabled={dialogueBubblesEnabled}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  // CUT 4: Intimate Handheld Moving Portrait CU of elderly Ma crossing the courtyard!
+  if (localFrame >= maWalkCuStart) {
+    return (
+      <AbsoluteFill>
+        <PortraitCloseUp
+          character="ma_elderly"
+          mood="day_muted"
+          frame={globalFrame}
+          facing="right"
+          expression="sad"
+          propHint="bundle"
+          handheld={0.75}
+        />
+      </AbsoluteFill>
+    );
+  }
+
   const bhabiX = interpolate(
     localFrame,
     [0, l52Start, dropFrame - 18, dropFrame + 24],
@@ -240,7 +312,6 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const bhabiLowering = localFrame >= dropFrame - 20 && localFrame <= dropFrame + 10;
   const bhabiWalkPhase = bhabiWalking ? ((bhabiX - 220) / 36) * Math.PI : 0;
 
-  // Ma emerges physically from Kamal's doorway during L53 (x=168 -> 468), picks up bundle at l54Start, walks L->R to x=1265
   const maEmergeStart = Math.max(dropFrame + 16, l53Start - 12);
   const maPickupFrame = l54Start;
   const maX = interpolate(
@@ -262,7 +333,6 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
       ? ((maX - 478) / 48) * Math.PI
       : 0;
 
-  // Bundle lifecycle: carried by Bhabi -> lowered onto ground at x=495 -> picked up seamlessly by Ma at maPickupFrame
   const bundleDropped = localFrame >= dropFrame;
   const bundleOnGround = localFrame >= dropFrame - 16 && !maHasPickedBundle;
   const bundleX = localFrame < dropFrame - 16 ? bhabiX + 42 : 495;
@@ -278,7 +348,6 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
     extrapolateRight: "clamp",
   });
 
-  // Strictly clamped camera tracking (ZERO black edges possible!)
   const crossProgress = interpolate(localFrame, [maPickupFrame, l54End], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -288,22 +357,16 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const focusX = 760 + trackT * 420;
   const focusY = 615 + trackT * 15;
 
-  const avoidRects: ScreenRect[] = [
-    { x: 260, y: 460, w: 220, h: 300 }, // Boro Bhabi
-    { x: 420, y: 580, w: 200, h: 300 }, // Ma emerging
-  ];
-
   return (
     <AbsoluteFill>
       <svg width={1920} height={1080} viewBox="0 0 1920 1080">
         <SharedTextureDefs />
         <defs>
-          {/* Doorway clip mask so characters physically emerge from inside Kamal's open door */}
           <clipPath id="kamalCourtyardClip">
             <rect x={122} y={0} width={1798} height={1080} />
           </clipPath>
         </defs>
-        <CameraRig zoom={zoom} focusX={focusX} focusY={focusY}>
+        <CameraRig zoom={zoom} focusX={focusX} focusY={focusY} frame={globalFrame} handheld={maIsCrossing ? 0.65 : 0.25}>
           <CourtyardTwoHouses
             mood="day_muted"
             frame={globalFrame}
@@ -312,21 +375,19 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
             calendarCrossedUntil={15}
           >
             <g clipPath="url(#kamalCourtyardClip)">
-              {/* Boro Bhabi stepping out of Kamal's house LEFT */}
               <BoroBhabiRig
                 x={bhabiX}
                 y={762}
                 scale={1.04}
                 facing="right"
-                expression={bhabiSpeaking ? "stern" : "neutral"}
+                expression="stern"
                 mouthShape={bhabiMouth}
                 blink={isBlinkingAtFrame(globalFrame, 23)}
                 breathOffset={getBreathOffset(globalFrame, 5, 1.1)}
                 walkPhase={bhabiWalkPhase}
-                armPose={bhabiLowering ? "lowering" : bhabiSpeaking ? "pointing" : "folded"}
+                armPose={bhabiLowering ? "lowering" : "folded"}
               />
 
-              {/* Bundle & plate carried by Bhabi -> lowered onto courtyard earth -> picked up cleanly by Ma */}
               {!maHasPickedBundle && localFrame >= l52Start && (
                 <g>
                   {dustOpacity > 0.01 && (
@@ -345,7 +406,6 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
                 </g>
               )}
 
-              {/* Ma emerging physically through Kamal's door, collecting bundle, and walking L -> R */}
               {localFrame >= maEmergeStart && (
                 <MaRig
                   x={maX}
@@ -368,31 +428,16 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
         </CameraRig>
         <PaperGrainOverlay opacity={0.065} />
       </svg>
-
-      {activeDlg && (
-        <DialogueBubble
-          text={activeDlg.text}
-          x={680}
-          y={205}
-          maxWidth={530}
-          tail="bottom-left"
-          localFrame={globalFrame - activeDlg.startFrame}
-          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
-          avoidRects={avoidRects}
-          enabled={dialogueBubblesEnabled}
-        />
-      )}
     </AbsoluteFill>
   );
 };
 
 /**
- * S04_05: রাসেলের বারান্দায় প্রত্যাখ্যান ও কলের পাড়ে ঠান্ডা পানি (L55-L56)
- * - L55: Runa blocks Ma at Rasel's verandah steps (lip-sync + 2-beat collision-free dialogue bubbles).
- * - L56 Part A: Runa walks physically INSIDE Rasel's doorway (clipped cleanly behind doorframe as door shuts,
- *   ZERO ghost opacity fade!); Ma walks 2 steps and sits head-bowed on the concrete step.
- * - L56 Part B: CLEAN MOTIVATED CUT to dedicated TubeWellCloseUpSet (ZERO teleport!) where Ma's own hand
- *   fills and lifts the aluminum mug under the cold water stream to drink!
+ * S04_05: রাসেলের বারান্দায় প্রত্যাখ্যান ও কলের পাড়ে ঠান্ডা পানি (L55-L56) — 4-CUT CINEMATIC SEQUENCE!
+ * - Cut 1: Rasel's verandah confrontation MS
+ * - Cut 2 (activeDlg runa): Intimate OTS Portrait Close-Up of angry Runa blocking Ma!
+ * - Cut 3: Runa shuts Rasel's door; frail Ma sits bowed on verandah steps
+ * - Cut 4 (cutToTubeWell): TubeWellCloseUpSet with flowing cold water + final tight Portrait CU of weary Ma!
  */
 export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubblesEnabled }) => {
   const localFrame = useCurrentFrame();
@@ -403,30 +448,71 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const runaSpeaking = activeDlg?.speaker === "runa";
   const runaMouth = getMouthShapeAtFrame(lipsync, globalFrame, runaSpeaking);
 
-  // Exact forced-aligned audio beat boundaries
   const l55End = getLineLocalFrame(shot, 55, 1.0, 0.39);
   const l56Start = getLineLocalFrame(shot, 56, 0.0, 0.44);
-  // L56 sentence 3 ("কলের পাড় থেইকা এক মগ ঠান্ডা পানি খাইয়া...") starts ~52% into L56
   const cutToTubeWell = getLineLocalFrame(shot, 56, 0.50, 0.72);
 
-  // PART B: Dedicated intimate Tube-Well Close-Up Set (clean motivated film cut — ZERO teleport!)
+  // CUT 2: Intimate OTS Portrait Close-Up on Runa during her refusal dialogue!
+  if (runaSpeaking && activeDlg) {
+    return (
+      <AbsoluteFill>
+        <PortraitCloseUp
+          character="runa"
+          mood="day_muted"
+          frame={globalFrame}
+          facing="left"
+          expression="angry"
+          mouthShape={runaMouth}
+          otsForeground="ma"
+          handheld={0.4}
+        />
+        <DialogueBubble
+          text={activeDlg.text}
+          x={740}
+          y={185}
+          maxWidth={520}
+          tail="bottom-right"
+          localFrame={globalFrame - activeDlg.startFrame}
+          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+          avoidRects={[{ x: 740, y: 260, w: 480, h: 520 }]}
+          enabled={dialogueBubblesEnabled}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  // CUT 4: Dedicated Tube-Well Close-Up Set + closing intimate Portrait CU of weary Ma!
   if (localFrame >= cutToTubeWell) {
     const cuLocal = localFrame - cutToTubeWell;
     const cuDur = Math.max(1, dur - cutToTubeWell);
-    const waterRunning = cuLocal < Math.round(cuDur * 0.44);
+    if (cuLocal >= Math.round(cuDur * 0.72)) {
+      return (
+        <AbsoluteFill>
+          <PortraitCloseUp
+            character="ma_elderly"
+            mood="day_muted"
+            frame={globalFrame}
+            facing="right"
+            expression="weary"
+            handheld={0.3}
+          />
+        </AbsoluteFill>
+      );
+    }
+    const waterRunning = cuLocal < Math.round(cuDur * 0.48);
     const mugLift = easeInOutCubic(
-      interpolate(cuLocal, [Math.round(cuDur * 0.36), Math.round(cuDur * 0.78)], [0, 1], {
+      interpolate(cuLocal, [Math.round(cuDur * 0.36), Math.round(cuDur * 0.72)], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })
     );
-    const cuZoom = 1.0 + 0.1 * easeInOutCubic(cuLocal / cuDur);
+    const cuZoom = 1.0 + 0.12 * easeInOutCubic(cuLocal / cuDur);
 
     return (
       <AbsoluteFill>
         <svg width={1920} height={1080} viewBox="0 0 1920 1080">
           <SharedTextureDefs />
-          <CameraRig zoom={cuZoom} focusX={960} focusY={610}>
+          <CameraRig zoom={cuZoom} focusX={960} focusY={610} frame={globalFrame} handheld={0.3}>
             <TubeWellCloseUpSet
               mood="day_muted"
               frame={globalFrame}
@@ -434,7 +520,6 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
               showBundle={true}
               bundleFuller={false}
             >
-              {/* Elderly Ma seated beside tube-well lifting aluminum mug directly in her own hand */}
               <MaRig
                 x={865}
                 y={882}
@@ -456,7 +541,7 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
     );
   }
 
-  // PART A: Rasel's verandah refusal & Ma sitting head-bowed on concrete steps
+  // CUT 1 & CUT 3: Verandah confrontation & quiet retreat
   const runaExitStart = l55End + 10;
   const runaExitEnd = Math.min(cutToTubeWell - 20, runaExitStart + 58);
   const runaX = interpolate(localFrame, [0, runaExitStart, runaExitEnd], [1545, 1545, 1785], {
@@ -467,7 +552,6 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const runaWalkPhase = runaExiting ? ((runaX - 1545) / 38) * Math.PI : 0;
   const raselDoorOpen = localFrame < runaExitEnd + 6;
 
-  // Ma walks 2 small steps forward to verandah step, then sits down head bowed
   const maSitFrame = l56Start + 8;
   const maX = interpolate(localFrame, [0, 34, maSitFrame - 12, maSitFrame], [1285, 1378, 1378, 1412], {
     extrapolateLeft: "clamp",
@@ -477,26 +561,19 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const maWalkPhase = maWalkingIn ? ((maX - 1285) / 40) * Math.PI : 0;
   const maSeated = localFrame >= maSitFrame;
 
-  // Strictly clamped camera framing on Rasel's verandah RIGHT (ZERO black bars!)
   const pushT = easeInOutCubic(localFrame / Math.max(1, cutToTubeWell));
   const zoom = 1.38 + pushT * 0.08;
-
-  const avoidRects: ScreenRect[] = [
-    { x: 1120, y: 430, w: 220, h: 360 }, // Ma
-    { x: 1380, y: 380, w: 240, h: 380 }, // Runa & calendar
-  ];
 
   return (
     <AbsoluteFill>
       <svg width={1920} height={1080} viewBox="0 0 1920 1080">
         <SharedTextureDefs />
         <defs>
-          {/* Clip Runa cleanly inside Rasel's doorframe as she walks back indoors */}
           <clipPath id="raselVerandahClip">
             <rect x={0} y={0} width={1756} height={1080} />
           </clipPath>
         </defs>
-        <CameraRig zoom={zoom} focusX={1420} focusY={655}>
+        <CameraRig zoom={zoom} focusX={1420} focusY={655} frame={globalFrame} handheld={0.3}>
           <CourtyardTwoHouses
             mood="day_muted"
             frame={globalFrame}
@@ -504,7 +581,6 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
             raselDoorOpen={raselDoorOpen}
             calendarCrossedUntil={15}
           >
-            {/* Runa walks physically inside Rasel's doorway (never opacity-faded!) */}
             <g clipPath="url(#raselVerandahClip)">
               {runaX < 1775 && (
                 <RunaRig
@@ -512,17 +588,16 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
                   y={762}
                   scale={0.98}
                   facing={runaExiting ? "right" : "left"}
-                  expression={runaSpeaking ? "angry" : "stern"}
+                  expression="stern"
                   mouthShape={runaMouth}
                   blink={isBlinkingAtFrame(globalFrame, 31)}
                   breathOffset={getBreathOffset(globalFrame, 7, 1.1)}
                   walkPhase={runaWalkPhase}
-                  armPose={runaSpeaking ? "pointing" : "neutral"}
+                  armPose="neutral"
                 />
               )}
             </g>
 
-            {/* Ma arrives at step, then sits quietly head bowed with bundle resting beside her */}
             {maSeated && <ClothBundle x={1350} y={818} scale={0.6} fuller={false} />}
             <MaRig
               x={maX}
@@ -543,20 +618,6 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
         </CameraRig>
         <PaperGrainOverlay opacity={0.065} />
       </svg>
-
-      {activeDlg && (
-        <DialogueBubble
-          text={activeDlg.text}
-          x={1160}
-          y={205}
-          maxWidth={510}
-          tail="bottom-right"
-          localFrame={globalFrame - activeDlg.startFrame}
-          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
-          avoidRects={avoidRects}
-          enabled={dialogueBubblesEnabled}
-        />
-      )}
     </AbsoluteFill>
   );
 };

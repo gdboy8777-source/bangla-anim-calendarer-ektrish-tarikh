@@ -1,5 +1,6 @@
 import React from "react";
 import { HERO_COLORS } from "../styles/palette";
+import { HandTorch } from "../props/HeroProps";
 import { ExpressiveEyes, Expression, MouthShape, PhoneticMouth } from "./MouthAndFace";
 
 type CommonRigProps = {
@@ -25,6 +26,9 @@ export const RaselRig: React.FC<
     age?: "adult" | "present";
     wearingBlueSweater?: boolean;
     posture?: "standing" | "seated" | "kneeling";
+    armPose?: "neutral" | "holding_torch" | "clutching_sweater" | "head_bowed";
+    torchAngleDeg?: number;
+    torchBeamLength?: number;
     holdingBag?: boolean;
     headTiltDeg?: number;
   }
@@ -37,6 +41,9 @@ export const RaselRig: React.FC<
   age,
   wearingBlueSweater,
   posture = "standing",
+  armPose = "neutral",
+  torchAngleDeg = 4,
+  torchBeamLength = 520,
   expression = "guilty",
   mouthShape = "X",
   blink = false,
@@ -182,7 +189,7 @@ export const RaselRig: React.FC<
       {isPresent && (
         <path
           d="M-10 -233 C-21 -231, -30 -223, -32 -211 L-29 -139 L29 -139 L32 -211 C30 -223, 21 -231, 10 -233 Z"
-          fill="url(#blueWoolKnitTex)"
+          fill="url(#woolKnitTex)"
         />
       )}
       <path d="M-31 -216 L-12 -224 L-15 -139 L-29 -139 Z" fill={shirtShadow} fillOpacity="0.42" />
@@ -199,7 +206,7 @@ export const RaselRig: React.FC<
         </g>
       )}
 
-      {/* Natural curved sleeves & tapered hands (counter-swing when walking; reach forward when kneeling) */}
+      {/* Natural curved sleeves & tapered hands (supports holding_torch with physically anchored HandTorch beam!) */}
       <path
         d={
           posture === "kneeling"
@@ -210,17 +217,43 @@ export const RaselRig: React.FC<
         stroke="#1B1F24"
         strokeWidth="1.9"
       />
-      <path
-        d={
-          posture === "kneeling"
-            ? "M26 -216 C38 -186, 46 -156, 54 -138 L42 -134 C34 -152, 26 -180, 18 -204 Z"
-            : `M31 -218 C${38 - stride * 8} -194, ${40 - stride * 12} -168, ${38 - stride * 14} -144 L${27 - stride * 14} -144 C${26 - stride * 10} -166, ${24 - stride * 6} -188, 22 -204 Z`
-        }
-        fill={shirtFill}
-        stroke="#1B1F24"
-        strokeWidth="1.9"
-      />
-      {/* Sculpted hands */}
+      {armPose === "holding_torch" ? (
+        <g>
+          {/* Front arm raised naturally forward gripping the ribbed hand flashlight! */}
+          <path
+            d="M26 -216 C40 -196, 52 -178, 68 -170 L64 -158 C44 -166, 30 -184, 18 -204 Z"
+            fill={shirtFill}
+            stroke="#1B1F24"
+            strokeWidth="1.9"
+          />
+          <HandTorch x={74} y={-163} angleDeg={torchAngleDeg} beamOn={true} beamLength={torchBeamLength} />
+          <ellipse cx={68} cy={-163} rx={6.5} ry={5.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
+        </g>
+      ) : (
+        <g>
+          <path
+            d={
+              posture === "kneeling"
+                ? "M26 -216 C38 -186, 46 -156, 54 -138 L42 -134 C34 -152, 26 -180, 18 -204 Z"
+                : `M31 -218 C${38 - stride * 8} -194, ${40 - stride * 12} -168, ${38 - stride * 14} -144 L${27 - stride * 14} -144 C${26 - stride * 10} -166, ${24 - stride * 6} -188, 22 -204 Z`
+            }
+            fill={shirtFill}
+            stroke="#1B1F24"
+            strokeWidth="1.9"
+          />
+          <path
+            d={
+              posture === "kneeling"
+                ? "M44 -138 C51 -136, 56 -130, 52 -125 C47 -124, 41 -128, 41 -134 Z"
+                : `M${37 - stride * 14} -144 C${39 - stride * 14} -136, ${34 - stride * 14} -131, ${29 - stride * 14} -133 C${26 - stride * 14} -136, ${27 - stride * 14} -142, ${29 - stride * 14} -144 Z`
+            }
+            fill={skinBase}
+            stroke="#211D1A"
+            strokeWidth="1.5"
+          />
+        </g>
+      )}
+      {/* Sculpted back hand */}
       <path
         d={
           posture === "kneeling"
@@ -231,17 +264,9 @@ export const RaselRig: React.FC<
         stroke="#211D1A"
         strokeWidth="1.5"
       />
-      <path
-        d={
-          posture === "kneeling"
-            ? "M44 -138 C51 -136, 56 -130, 52 -125 C47 -124, 41 -128, 41 -134 Z"
-            : `M${37 - stride * 14} -144 C${39 - stride * 14} -136, ${34 - stride * 14} -131, ${29 - stride * 14} -133 C${26 - stride * 14} -136, ${27 - stride * 14} -142, ${29 - stride * 14} -144 Z`
-        }
-        fill={skinBase}
-        stroke="#211D1A"
-        strokeWidth="1.5"
-      />
-      {posture === "standing" && <rect x={27 - stride * 14} y={-150} width={11} height={4.5} rx={1.5} fill="#2A2624" />}
+      {posture === "standing" && armPose !== "holding_torch" && (
+        <rect x={27 - stride * 14} y={-150} width={11} height={4.5} rx={1.5} fill="#2A2624" />
+      )}
 
       {holdingBag && posture === "standing" && (
         <g transform={`translate(${39 - stride * 14}, -133)`}>
@@ -279,6 +304,7 @@ export const RaselRig: React.FC<
           y={-3}
           expression={expression}
           blink={blink}
+          lookOffsetX={2.0}
           lookOffsetY={expression === "guilty" ? 1.5 : 0}
           scale={0.82}
         />

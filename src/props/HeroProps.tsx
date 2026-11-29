@@ -440,12 +440,23 @@ export const BambooChouki: React.FC<{ x: number; y: number; width?: number; scal
 /**
  * Locked Prop: Authentic Bangladeshi No. 6 Cast-Iron Tube-Well (কলের পাড়)
  */
-export const TubeWellProp: React.FC<{ x: number; y: number; scale?: number; waterFlow?: boolean }> = ({
+export const TubeWellProp: React.FC<{
+  x: number;
+  y: number;
+  scale?: number;
+  waterFlow?: boolean;
+  waterFlowing?: boolean;
+  handleAngle?: number;
+}> = ({
   x,
   y,
   scale = 1,
   waterFlow = false,
-}) => (
+  waterFlowing = false,
+  handleAngle = 0,
+}) => {
+  const flowing = waterFlow || waterFlowing;
+  return (
   <g transform={`translate(${x}, ${y}) scale(${scale})`}>
     {/* Wet cement platform */}
     <path d="M-54 14 L-36 -6 L42 -6 L58 14 L58 24 L-54 24 Z" fill="#8B9194" stroke="#292E32" strokeWidth="1.9" />
@@ -455,55 +466,262 @@ export const TubeWellProp: React.FC<{ x: number; y: number; scale?: number; wate
     <path d="M-12 -66 L12 -66 L10 -96 L-10 -96 Z" fill="#5A7567" stroke="#1E2723" strokeWidth="2" />
     {/* Spout pointing left */}
     <path d="M-10 -68 L-34 -62 L-34 -54 L-10 -57 Z" fill="#465D51" stroke="#1E2723" strokeWidth="1.8" />
-    {/* Pump handle extending right */}
-    <path d="M6 -86 L48 -58 L44 -52 L4 -78 Z" fill="#3C4E45" stroke="#1E2723" strokeWidth="1.8" />
-    <circle cx={4} cy={-82} r={4} fill="#2A342F" />
-    {waterFlow && (
-      <path d="M-32 -54 Q-36 -25 -30 6" stroke="#CFE3EC" strokeWidth="4" strokeOpacity="0.78" fill="none" />
+    {/* Articulated pump handle extending right */}
+    <g transform={`rotate(${handleAngle}, 4, -82)`}>
+      <path d="M6 -86 L48 -58 L44 -52 L4 -78 Z" fill="#3C4E45" stroke="#1E2723" strokeWidth="1.8" />
+      <circle cx={4} cy={-82} r={4} fill="#2A342F" />
+    </g>
+    {flowing && (
+      <path d="M-32 -54 Q-36 -25 -30 6" stroke="#CFE3EC" strokeWidth="4.2" strokeOpacity="0.84" fill="none" />
     )}
   </g>
-);
+  );
+};
 
 export const WallCalendarProp = WallCalendar;
 export const HorlicksJar = RustyHorlicksJar;
 
 /**
  * Hero Accent Prop: Brand-New Blue Wool Sweater (#2B5C8F — sole warm accent in the film)
- * Supports folded (shroud reveal / bazaar shelf) and hanging (cloth shop display).
+ * Upgraded with rich cable-knit stitch texture (woolKnitTex), ribbed collar/cuffs/hem & soft depth shadows.
  */
 export const BlueWoolSweater: React.FC<{
   x: number;
   y: number;
   scale?: number;
   folded?: boolean;
-}> = ({ x, y, scale = 1, folded = true }) => (
+  hanging?: boolean;
+}> = ({ x, y, scale = 1, folded = true, hanging }) => {
+  const isFolded = hanging !== undefined ? !hanging : folded;
+  return (
   <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-    {folded ? (
+    {isFolded ? (
       <g>
-        <rect x={-72} y={-48} width={144} height={96} rx={12} fill="#2B5C8F" stroke="#182C42" strokeWidth="2.8" />
-        <rect x={-72} y={-48} width={144} height={96} rx={12} fill="url(#cottonWeaveTex)" />
-        {/* Folded sleeves & knit rib lines */}
-        <path d="M-72 -12 L72 -12 M-72 16 L72 16" stroke="#1E436B" strokeWidth="2.4" strokeOpacity="0.6" />
-        <path d="M-36 -48 L-28 -22 Q0 -14 28 -22 L36 -48" fill="#1F456D" stroke="#182C42" strokeWidth="2.2" />
-        <path d="M-54 32 L54 32" stroke="#5E8EC0" strokeWidth="2.2" strokeDasharray="6 5" />
+        <ellipse cx={2} cy={52} rx={76} ry={14} fill="#0F1B29" fillOpacity="0.26" />
+        <rect x={-74} y={-50} width={148} height={100} rx={14} fill="#2B5C8F" stroke="#15283D" strokeWidth="2.8" />
+        <rect x={-74} y={-50} width={148} height={100} rx={14} fill="url(#woolKnitTex)" />
+        {/* Soft specular fabric fold highlight */}
+        <path d="M-66 -38 Q0 -44 66 -36 L66 -12 Q0 -18 -66 -12 Z" fill="#6AA0D4" fillOpacity="0.16" />
+        {/* Folded sleeves & cable-knit vertical ribs */}
+        <path d="M-74 -10 L74 -10 M-74 18 L74 18" stroke="#183A5E" strokeWidth="2.4" strokeOpacity="0.65" />
+        {[-44, -22, 0, 22, 44].map((vx) => (
+          <line key={vx} x1={vx} y1={-46} x2={vx} y2={46} stroke="#1B3E63" strokeOpacity="0.28" strokeWidth="2" />
+        ))}
+        {/* Ribbed V-neck collar detail */}
+        <path d="M-38 -50 L-26 -20 Q0 -10 26 -20 L38 -50" fill="#1D4269" stroke="#15283D" strokeWidth="2.4" />
+        <path d="M-30 -50 L-20 -26 Q0 -18 20 -26 L30 -50" fill="none" stroke="#5E91C4" strokeWidth="1.6" strokeDasharray="4 3" />
+        <path d="M-58 34 L58 34" stroke="#689BD0" strokeWidth="2.2" strokeDasharray="6 4" />
       </g>
     ) : (
       <g>
-        {/* Hanging sweater on bazaar hook */}
+        {/* Wooden hanger hook */}
+        <path d="M0 -88 C0 -98, 12 -98, 12 -88 C12 -82, 0 -80, 0 -74" stroke="#3D3126" strokeWidth="3.2" fill="none" />
+        <path d="M-42 -66 L0 -78 L42 -66" stroke="#6B4F35" strokeWidth="5.5" strokeLinecap="round" fill="none" />
+        {/* Hanging knitted sweater */}
         <path
-          d="M-34 -74 L34 -74 L86 -26 L64 -4 L38 -24 L42 78 L-42 78 L-38 -24 L-64 -4 L-86 -26 Z"
+          d="M-36 -72 L36 -72 L92 -20 L68 4 L40 -18 L44 82 L-44 82 L-40 -18 L-68 4 L-92 -20 Z"
           fill="#2B5C8F"
-          stroke="#182C42"
+          stroke="#15283D"
           strokeWidth="2.8"
         />
         <path
-          d="M-34 -74 L34 -74 L86 -26 L64 -4 L38 -24 L42 78 L-42 78 L-38 -24 L-64 -4 L-86 -26 Z"
-          fill="url(#cottonWeaveTex)"
+          d="M-36 -72 L36 -72 L92 -20 L68 4 L40 -18 L44 82 L-44 82 L-40 -18 L-68 4 L-92 -20 Z"
+          fill="url(#woolKnitTex)"
         />
-        <path d="M-20 -74 Q0 -56 20 -74" fill="#1B3C5E" stroke="#182C42" strokeWidth="2.2" />
-        <rect x={-42} y={62} width={84} height={16} fill="#214870" stroke="#182C42" strokeWidth="2" />
+        {/* Collar, cuffs & waist ribbing */}
+        <path d="M-22 -72 Q0 -52 22 -72" fill="#1B3C5E" stroke="#15283D" strokeWidth="2.2" />
+        <rect x={-44} y={64} width={88} height={18} fill="#20476F" stroke="#15283D" strokeWidth="2" />
+        {[-32, -20, -8, 4, 16, 28].map((rx) => (
+          <line key={rx} x1={rx} y1={65} x2={rx} y2={81} stroke="#142C47" strokeWidth="1.6" />
+        ))}
       </g>
     )}
   </g>
+  );
+};
+
+/**
+ * Culturally Authentic Bangladeshi Rohu Carp Fish (রুই মাছ) — detailed scales, gill plate, coral fins, glistening eye!
+ */
+export const DetailedRohuFish: React.FC<{
+  x: number;
+  y: number;
+  scale?: number;
+  rotateDeg?: number;
+  flipX?: boolean;
+}> = ({ x, y, scale = 1, rotateDeg = 0, flipX = false }) => (
+  <g transform={`translate(${x}, ${y}) rotate(${rotateDeg}) scale(${flipX ? -scale : scale}, ${scale})`}>
+    <ellipse cx={0} cy={22} rx={92} ry={13} fill="#10181C" fillOpacity="0.28" />
+    {/* Dorsal & coral-red pectoral/pelvic/anal fins */}
+    <path d="M-26 -24 C-10 -46, 26 -42, 40 -22 Z" fill="#5D747E" stroke="#1E2B30" strokeWidth="1.8" />
+    <path d="M-54 14 C-44 36, -24 38, -14 20 Z" fill="#C46B58" stroke="#3D221B" strokeWidth="1.6" />
+    <path d="M12 20 C22 36, 40 36, 46 18 Z" fill="#BA6452" stroke="#3D221B" strokeWidth="1.6" />
+    <path d="M52 14 C62 28, 76 26, 80 10 Z" fill="#9E5648" stroke="#3D221B" strokeWidth="1.5" />
+    {/* Deeply forked tail fin */}
+    <path d="M84 0 L122 -28 C110 -8, 108 8, 122 28 L84 4 Z" fill="#4E6068" stroke="#1D272B" strokeWidth="1.9" />
+    {/* Streamlined fusiform Rohu body */}
+    <path
+      d="M-98 2 C-82 -26, -34 -34, 18 -26 C54 -20, 76 -10, 90 0 C76 12, 52 24, 14 26 C-38 28, -80 22, -98 2 Z"
+      fill="#7A949E"
+      stroke="#1C272C"
+      strokeWidth="2.2"
+    />
+    {/* Pale silver-cream lower belly highlight */}
+    <path
+      d="M-92 5 C-62 24, 24 26, 82 4 C44 12, -32 10, -92 5 Z"
+      fill="#DCE6EA"
+      fillOpacity="0.88"
+    />
+    {/* Shimmering diamond scale lattice across body */}
+    <path
+      d="M-58 -24 C-16 -32, 42 -22, 82 -2 C50 18, -14 22, -58 14 Z"
+      fill="url(#fishScaleTex)"
+    />
+    {/* Lateral line & specular wet sheen */}
+    <path d="M-56 -2 Q10 -8 78 0" stroke="#3E545E" strokeWidth="1.3" strokeDasharray="3 2" fill="none" />
+    <path d="M-46 -18 Q8 -24 54 -12" stroke="#F4FBFF" strokeOpacity="0.52" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+    {/* Curved operculum gill plate */}
+    <path d="M-56 -22 C-48 -6, -48 10, -60 22" stroke="#223036" strokeWidth="2.4" fill="none" />
+    <path d="M-62 -18 C-56 -4, -56 8, -66 18" stroke="#B4574D" strokeOpacity="0.55" strokeWidth="1.8" fill="none" />
+    {/* Natural carp mouth & glistening amber-black eye */}
+    <path d="M-97 2 C-90 7, -84 7, -80 4" stroke="#253036" strokeWidth="2" fill="none" />
+    <circle cx={-76} cy={-5} r={6.2} fill="#E4C886" stroke="#1E2528" strokeWidth="1.6" />
+    <circle cx={-77} cy={-5} r={3.6} fill="#121618" />
+    <circle cx={-78.5} cy={-6.5} r={1.4} fill="#FFFFFF" />
+  </g>
 );
+
+/**
+ * Woven Bangladeshi Market Fish Basket (ঝুড়ি) overflowing with fresh Rohu & river fish on wet banana leaves!
+ */
+export const FishBasket: React.FC<{ x: number; y: number; scale?: number }> = ({ x, y, scale = 1 }) => (
+  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+    <ellipse cx={0} cy={38} rx={96} ry={18} fill="#0F1418" fillOpacity="0.34" />
+    {/* Wet green banana leaf liner sticking out */}
+    <path d="M-98 -10 C-74 -34, 74 -34, 98 -10 L84 12 L-84 12 Z" fill="#3E6B33" stroke="#1A2C16" strokeWidth="2" />
+    {/* Pile of gleaming Rohu & smaller fish nestled inside */}
+    <DetailedRohuFish x={-10} y={-22} scale={0.56} rotateDeg={-10} />
+    <DetailedRohuFish x={18} y={-10} scale={0.58} rotateDeg={8} />
+    <DetailedRohuFish x={-16} y={-2} scale={0.52} rotateDeg={-3} />
+    {/* Woven bamboo basket body */}
+    <path
+      d="M-94 -6 C-88 26, -68 42, 0 42 C68 42, 88 26, 94 -6 Z"
+      fill="#A8864D"
+      stroke="#2D2112"
+      strokeWidth="2.4"
+    />
+    <path
+      d="M-94 -6 C-88 26, -68 42, 0 42 C68 42, 88 26, 94 -6 Z"
+      fill="url(#bambooWeaveTex)"
+    />
+    {/* Thick braided basket rim */}
+    <ellipse cx={0} cy={-6} rx={95} ry={12} fill="none" stroke="#6E522B" strokeWidth="6" />
+    <ellipse cx={0} cy={-6} rx={95} ry={12} fill="none" stroke="#2D2112" strokeWidth="2" />
+  </g>
+);
+
+/**
+ * Detailed Ribbed Hand Flashlight (টর্চলাইট) held physically in Rasel's hand with anchored lens cone!
+ */
+export const HandTorch: React.FC<{
+  x: number;
+  y: number;
+  angleDeg?: number;
+  beamOn?: boolean;
+  beamLength?: number;
+}> = ({ x, y, angleDeg = 0, beamOn = true, beamLength = 520 }) => (
+  <g transform={`translate(${x}, ${y}) rotate(${angleDeg})`}>
+    {beamOn && (
+      <g>
+        <defs>
+          <linearGradient id="handTorchConeGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+            <stop offset="0%" stopColor="#FFF4CC" stopOpacity="0.62" />
+            <stop offset="45%" stopColor="#F5DE9B" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#E6CF8E" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <polygon
+          points={`26,-9 ${beamLength},${-beamLength * 0.28} ${beamLength},${beamLength * 0.28} 26,9`}
+          fill="url(#handTorchConeGrad)"
+          filter="url(#softMistBlur)"
+        />
+        <ellipse cx={27} cy={0} rx={5} ry={10} fill="#FFF9DE" />
+      </g>
+    )}
+    {/* Ribbed black metallic flashlight barrel & flared reflector head */}
+    <rect x={-16} y={-6} width={30} height={12} rx={3} fill="#252B31" stroke="#0C0F12" strokeWidth="1.8" />
+    <line x1={-10} y1={-5} x2={-10} y2={5} stroke="#48535E" strokeWidth="1.4" />
+    <line x1={-4} y1={-5} x2={-4} y2={5} stroke="#48535E" strokeWidth="1.4" />
+    <rect x={2} y={-8} width={6} height={3} rx={1} fill="#B34036" />
+    <polygon points="14,-7 26,-11 26,11 14,7" fill="#3B444D" stroke="#0C0F12" strokeWidth="1.8" />
+  </g>
+);
+
+/**
+ * Richly Detailed Bengali Dinner Spread for Dining Table (steaming rice plates, fish-head curry bowl, dal, water glass, lemon & green chili!)
+ */
+export const BengaliDiningSpread: React.FC<{
+  x: number;
+  y: number;
+  frame?: number;
+  showSteam?: boolean;
+}> = ({ x, y, frame = 0, showSteam = true }) => {
+  const s1 = Math.sin(frame * 0.08) * 7;
+  const s2 = Math.cos(frame * 0.065) * 6;
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      {/* Left steel thali with fluffy rice mound, fish piece, lemon wedge & green chili */}
+      <g transform="translate(-175, 4)">
+        <ellipse cx={0} cy={4} rx={68} ry={17} fill="#B9C1C6" stroke="#2D3338" strokeWidth="2.2" />
+        <ellipse cx={0} cy={2} rx={54} ry={12} fill="#CFD6DA" stroke="#6E777D" strokeWidth="1.1" />
+        {/* Textured rice mound */}
+        <path d="M-38 2 C-32 -18, 12 -20, 26 2 Z" fill="#F2EDE1" stroke="#8C8476" strokeWidth="1.2" />
+        {/* Rich red-brown fish curry spooned beside rice */}
+        <ellipse cx={24} cy={0} rx={16} ry={8} fill="#A34926" stroke="#4D2111" strokeWidth="1.2" />
+        {/* Green chili & yellow lemon wedge */}
+        <path d="M-42 4 Q-36 -2 -30 4" stroke="#3F7A33" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+        <path d="M-24 8 Q-18 2 -12 8 Z" fill="#E3CC5A" stroke="#7A6B22" strokeWidth="1" />
+      </g>
+
+      {/* Center hero terracotta/ceramic serving bowl of steaming Rohu Fish-Head Curry (রুই মাছের মাথা) */}
+      <g transform="translate(0, -4)">
+        <ellipse cx={0} cy={14} rx={78} ry={16} fill="#1B120C" fillOpacity="0.32" />
+        <path d="M-74 -6 C-70 20, -44 26, 0 26 C44 26, 70 20, 74 -6 Z" fill="#8C422B" stroke="#2D160E" strokeWidth="2.4" />
+        <ellipse cx={0} cy={-6} rx={74} ry={17} fill="#B85328" stroke="#2D160E" strokeWidth="2.2" />
+        {/* Visible rich cooked Rohu fish head & curry spices inside bowl */}
+        <ellipse cx={-8} cy={-8} rx={30} ry={11} fill="#7B4326" stroke="#2E180D" strokeWidth="1.6" />
+        <circle cx={-22} cy={-9} r={3.5} fill="#EAE3D3" stroke="#2E180D" strokeWidth="1" />
+        <ellipse cx={28} cy={-4} rx={16} ry={7} fill="#964928" stroke="#381A0E" strokeWidth="1.3" />
+        {/* Floating coriander flecks */}
+        <circle cx={6} cy={-2} r={2.2} fill="#3F7A36" />
+        <circle cx={-34} cy={-4} r={2} fill="#4A8A40" />
+        <circle cx={18} cy={-11} r={2} fill="#4A8A40" />
+        {showSteam && (
+          <g stroke="#FAF3E4" strokeOpacity="0.46" strokeWidth="3.2" fill="none" strokeLinecap="round" filter="url(#softMistBlur)">
+            <path d={`M-20 -18 Q${-32 + s1} -52 -14 -88`} />
+            <path d={`M6 -20 Q${18 + s2} -58 4 -98`} />
+            <path d={`M28 -16 Q${16 - s1} -48 32 -82`} />
+          </g>
+        )}
+      </g>
+
+      {/* Small yellow dal bowl & steel water tumbler */}
+      <g transform="translate(116, -2)">
+        <path d="M-32 -2 C-28 14, 28 14, 32 -2 Z" fill="#8B9499" stroke="#282E32" strokeWidth="1.8" />
+        <ellipse cx={0} cy={-2} rx={32} ry={9} fill="#D9A73E" stroke="#6E5015" strokeWidth="1.4" />
+      </g>
+      <g transform="translate(-262, -14)">
+        <path d="M-12 -18 L12 -18 L9 18 L-9 18 Z" fill="#C4CDD2" stroke="#2A3035" strokeWidth="1.8" />
+        <ellipse cx={0} cy={-18} rx={12} ry={3.8} fill="#DCE6EB" stroke="#2A3035" strokeWidth="1.4" />
+      </g>
+
+      {/* Right steel thali for Runa */}
+      <g transform="translate(215, 4)">
+        <ellipse cx={0} cy={4} rx={64} ry={16} fill="#B9C1C6" stroke="#2D3338" strokeWidth="2.2" />
+        <ellipse cx={0} cy={2} rx={50} ry={11} fill="#CFD6DA" stroke="#6E777D" strokeWidth="1.1" />
+        <path d="M-28 2 C-22 -14, 14 -16, 26 2 Z" fill="#F2EDE1" stroke="#8C8476" strokeWidth="1.2" />
+      </g>
+    </g>
+  );
+};
 

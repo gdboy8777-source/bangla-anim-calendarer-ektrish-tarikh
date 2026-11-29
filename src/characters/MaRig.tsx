@@ -12,7 +12,8 @@ export type MaArmAction =
   | "holding_inhaler"
   | "reaching_out"
   | "stamping_thumb"
-  | "offering_sweet";
+  | "offering_sweet"
+  | "pedaling_dheki";
 
 export type MaRigProps = {
   x: number;
@@ -439,34 +440,37 @@ export const MaRig: React.FC<MaRigProps> = ({
           />
         )}
 
-        {/* Tapered front arm & natural hand (supports stamping_thumb in S03_06 registry office) */}
+        {/* Tapered front arm & natural hand (proper filled shaded sleeve — ZERO thin stick-line!) */}
         {armAction === "stamping_thumb" ? (
           <g>
+            {/* Shaded tapered sari sleeve + forearm reaching down smoothly onto registry deed */}
             <path
-              d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${32 + actionLift * 12} ${-bodyH * 0.68}, ${54 + actionLift * 24} ${-bodyH * 0.56 + actionLift * 26}, ${74 + actionLift * 28} ${-bodyH * 0.44 + actionLift * 36}`}
-              stroke={sariMain}
-              strokeWidth="11.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${32 + actionLift * 12} ${-bodyH * 0.68}, ${54 + actionLift * 24} ${-bodyH * 0.56 + actionLift * 26}, ${74 + actionLift * 28} ${-bodyH * 0.44 + actionLift * 36}`}
+              d={`M${8 + stoop * 0.7} ${-bodyH * 0.77} C${28 + actionLift * 10} ${-bodyH * 0.72}, ${48 + actionLift * 18} ${-bodyH * 0.62 + actionLift * 16}, ${64 + actionLift * 20} ${-bodyH * 0.50 + actionLift * 22} L${56 + actionLift * 20} ${-bodyH * 0.44 + actionLift * 22} C${40 + actionLift * 16} ${-bodyH * 0.55 + actionLift * 15}, ${22 + actionLift * 8} ${-bodyH * 0.64}, ${4 + stoop * 0.6} ${-bodyH * 0.69} Z`}
+              fill={sariMain}
               stroke="#211D1A"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              fill="none"
+              strokeWidth="1.8"
             />
             <ellipse
-              cx={77 + actionLift * 28}
-              cy={-bodyH * 0.43 + actionLift * 36}
-              rx={7}
-              ry={5}
+              cx={64 + actionLift * 20}
+              cy={-bodyH * 0.46 + actionLift * 22}
+              rx={7.5}
+              ry={5.2}
               fill={skinBase}
               stroke="#211D1A"
               strokeWidth="1.4"
             />
-            {/* Blue-black registry ink stain visible on thumb */}
-            <circle cx={81 + actionLift * 28} cy={-bodyH * 0.42 + actionLift * 36} r={3.2} fill="#1E2D59" />
+            <circle cx={69 + actionLift * 20} cy={-bodyH * 0.45 + actionLift * 22} r={3.2} fill="#1E2D59" />
+          </g>
+        ) : armAction === "pedaling_dheki" ? (
+          <g>
+            {/* Both arms reaching forward cleanly to grip the wooden bamboo dheki support bar! */}
+            <path
+              d={`M${6 + stoop * 0.6} ${-bodyH * 0.76} L${48 + stoop * 0.4} ${-bodyH * 0.68} L${46 + stoop * 0.4} ${-bodyH * 0.61} L${2 + stoop * 0.5} ${-bodyH * 0.68} Z`}
+              fill={sariMain}
+              stroke="#211D1A"
+              strokeWidth="1.7"
+            />
+            <circle cx={50 + stoop * 0.4} cy={-bodyH * 0.64} r={5.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
           </g>
         ) : (
           <g>

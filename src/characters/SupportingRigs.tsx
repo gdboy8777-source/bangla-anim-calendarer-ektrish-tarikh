@@ -160,50 +160,62 @@ export const SupportingAdultRig: React.FC<
           </g>
         ) : (
           <g>
-            {/* Lungi / pajama lower garment */}
+            {/* Lungi (checkered Bangladeshi weave) / pajama lower garment */}
             <path
               d={`M${-24 - stride * 5} -8 L-21 -128 L21 -128 L${24 + stride * 5} -8 Z`}
-              fill={role === "imam" ? "#D6D2C9" : "#444C54"}
+              fill={role === "imam" ? "#D6D2C9" : role === "clerk" ? "#3E4752" : "url(#lungiCheckTex)"}
               stroke="#1E2125"
               strokeWidth="1.9"
             />
-            {/* Panjabi / shirt */}
+            {/* Sandals/feet grounded */}
+            <ellipse cx={-10 - stride * 4} cy={-4} rx={10} ry={4.2} fill="#46362A" stroke="#1E1814" strokeWidth="1.3" />
+            <ellipse cx={10 + stride * 4} cy={-4} rx={10} ry={4.2} fill="#46362A" stroke="#1E1814" strokeWidth="1.3" />
+            {/* Panjabi / shirt with placket & shoulder shading */}
             <path
               d="M-28 -124 L-26 -212 C-14 -226, 14 -226, 26 -212 L28 -124 Z"
               fill={mainCol}
               stroke="#1E2125"
               strokeWidth="1.9"
             />
+            <path d="M-9 -222 L0 -208 L9 -222 M0 -208 L0 -158" stroke="#2D3034" strokeOpacity="0.48" strokeWidth="1.5" fill="none" />
           </g>
         )}
 
-        {/* Arms */}
+        {/* Shaded arms & hands (strict 2-arm ownership) */}
         <path
-          d={`M-24 -206 C${-34 - stride * 4} -180, -30 -154, -18 -144`}
-          stroke={mainCol}
-          strokeWidth="11"
-          strokeLinecap="round"
-          fill="none"
+          d={`M-24 -208 C${-35 - stride * 4} -182, -33 -154, -22 -140 L-13 -144 C-22 -158, -23 -180, -16 -202 Z`}
+          fill={mainCol}
+          stroke="#1E2125"
+          strokeWidth="1.7"
         />
+        <ellipse cx={-17} cy={-139} rx={5.5} ry={4.8} fill={skinShadow} stroke="#221E1C" strokeWidth="1.3" />
         {holdingPaper ? (
           <g>
-            <path d="M22 -204 Q38 -176 46 -170" stroke={mainCol} strokeWidth="11" strokeLinecap="round" fill="none" />
-            <rect x={42} y={-194} width={28} height={36} rx={2} fill="#EFE9D8" stroke="#3A352E" strokeWidth="1.5" />
-            <line x1={47} y1={-184} x2={65} y2={-184} stroke="#6B6255" strokeWidth="1.4" />
-            <line x1={47} y1={-176} x2={64} y2={-176} stroke="#6B6255" strokeWidth="1.4" />
-            <line x1={47} y1={-168} x2={62} y2={-168} stroke="#6B6255" strokeWidth="1.4" />
+            <path
+              d="M22 -208 C35 -186, 44 -176, 52 -172 L46 -162 C36 -168, 26 -180, 16 -198 Z"
+              fill={mainCol}
+              stroke="#1E2125"
+              strokeWidth="1.7"
+            />
+            <ellipse cx={50} cy={-168} rx={5.8} ry={4.8} fill={skinBase} stroke="#221E1C" strokeWidth="1.3" />
+            <rect x={44} y={-196} width={30} height={38} rx={2} fill="#EFE9D8" stroke="#3A352E" strokeWidth="1.5" />
+            <line x1={49} y1={-186} x2={69} y2={-186} stroke="#6B6255" strokeWidth="1.4" />
+            <line x1={49} y1={-178} x2={68} y2={-178} stroke="#6B6255" strokeWidth="1.4" />
+            <line x1={49} y1={-170} x2={65} y2={-170} stroke="#6B6255" strokeWidth="1.4" />
           </g>
         ) : (
-          <path
-            d={`M24 -206 C${34 + stride * 4} -180, 30 -154, 18 -144`}
-            stroke={mainCol}
-            strokeWidth="11"
-            strokeLinecap="round"
-            fill="none"
-          />
+          <g>
+            <path
+              d={`M24 -208 C${35 + stride * 4} -182, 33 -154, 22 -140 L13 -144 C22 -158, 23 -180, 16 -202 Z`}
+              fill={mainCol}
+              stroke="#1E2125"
+              strokeWidth="1.7"
+            />
+            <ellipse cx={17} cy={-139} rx={5.5} ry={4.8} fill={skinBase} stroke="#221E1C" strokeWidth="1.3" />
+          </g>
         )}
 
-        {/* Head */}
+        {/* Head with directional eye gaze */}
         <g transform={`translate(0, ${-248 + breathOffset})`}>
           <rect x={-7} y={13} width={14} height={15} rx={5} fill={skinShadow} />
           <path
@@ -214,7 +226,6 @@ export const SupportingAdultRig: React.FC<
           />
           {role === "imam" ? (
             <g>
-              {/* White prayer cap (tupi) & dignified white beard */}
               <path d="M-18 -10 C-17 -29, 17 -29, 18 -10 Z" fill="#EAE6DC" stroke="#221E1C" strokeWidth="1.7" />
               <path d="M-15 8 C-14 26, 0 34, 14 25 C17 18, 17 10, 15 8 C8 16, -6 16, -15 8 Z" fill="#D5D2CB" stroke="#221E1C" strokeWidth="1.4" />
             </g>
@@ -223,7 +234,7 @@ export const SupportingAdultRig: React.FC<
           ) : (
             <path d="M-19 -7 C-19 -27, 16 -28, 19 -8 C10 -16, -6 -16, -15 -7 Z" fill="#1F1C1A" />
           )}
-          <ExpressiveEyes leftX={-4} rightX={9} y={-3} expression={expression} blink={blink} scale={0.8} />
+          <ExpressiveEyes leftX={-4} rightX={9} y={-3} expression={expression} blink={blink} lookOffsetX={1.8} scale={0.8} />
           <PhoneticMouth x={3} y={13} shape={mouthShape} expression={expression} scale={0.78} />
         </g>
       </g>
