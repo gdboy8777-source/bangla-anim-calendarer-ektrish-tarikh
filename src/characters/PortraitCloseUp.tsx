@@ -1388,25 +1388,46 @@ export const CharacterBust: React.FC<{
         </g>
       )}
       {propHint === "hand_gesture_angry" && (
-        /* Raised emphatic accusing finger gesturing while arguing */
-        <g transform={`translate(${dir * 185}, ${220 + Math.sin(frame * 0.25) * 10}) rotate(${dir * -12})`}>
-          <path d="M-18 140 L-14 20 L18 20 L24 140 Z" fill={spec.skin} stroke="#221C19" strokeWidth="3" />
-          <rect x={-16} y={-52} width={16} height={78} rx={8} fill={spec.skin} stroke="#221C19" strokeWidth="2.8" />
-          <ellipse cx={8} cy={18} rx={24} ry={22} fill={spec.skin} stroke="#221C19" strokeWidth="2.8" />
+        /* Raised emphatic accusing finger with connected sleeved forearm rising cleanly from lower frame */
+        <g transform={`translate(${dir * 195}, ${245 + Math.sin(frame * 0.25) * 9}) rotate(${dir * -10})`}>
+          {/* Connected shirt/sari sleeve rising from bottom frame */}
+          <path d="M-34 260 L-24 58 L26 58 L38 260 Z" fill={spec.outfitMain} stroke="#221C19" strokeWidth="3.2" />
+          {/* Wrist & palm */}
+          <path d="M-20 62 L-18 18 L22 18 L24 62 Z" fill={spec.skin} stroke="#221C19" strokeWidth="2.8" />
+          {/* Pointing index finger */}
+          <rect x={-16} y={-58} width={15} height={82} rx={7.5} fill={spec.skin} stroke="#221C19" strokeWidth="2.8" />
+          {/* Curled fist fingers & thumb */}
+          <ellipse cx={12} cy={14} rx={22} ry={22} fill={spec.skin} stroke="#221C19" strokeWidth="2.8" />
+          <path d="M-4 4 Q16 0 28 8 M-2 16 Q16 14 26 20" stroke="#78523E" strokeWidth="2.2" fill="none" />
         </g>
       )}
       {propHint === "hand_gesture_plead" && (
-        /* Open trembling palm raised in quiet pleading */
-        <g transform={`translate(${dir * 170}, ${235 + Math.sin(frame * 0.16) * 6}) rotate(${dir * 10})`}>
-          <path d="M-24 125 L-18 16 L24 16 L30 125 Z" fill={spec.skin} stroke="#221C19" strokeWidth="3" />
+        /* Open trembling palm with connected sleeve raised in quiet pleading */
+        <g transform={`translate(${dir * 185}, ${255 + Math.sin(frame * 0.16) * 6}) rotate(${dir * 8})`}>
+          <path d="M-34 250 L-24 44 L28 44 L40 250 Z" fill={spec.outfitMain} stroke="#221C19" strokeWidth="3.2" />
+          <path d="M-20 48 L-18 14 L22 14 L24 48 Z" fill={spec.skin} stroke="#221C19" strokeWidth="2.8" />
           <path d="M-22 22 C-26 -24, -14 -48, -6 -44 C-2 -18, 2 -50, 12 -46 C18 -20, 26 -36, 32 -28 C34 8, 22 36, -22 22 Z" fill={spec.skin} stroke="#221C19" strokeWidth="2.8" />
         </g>
       )}
       {propHint === "hand_wipe_tear" && (
-        /* Hand softly lifting sari anchal / fingers toward cheek to wipe a tear */
-        <g transform={`translate(${dir * 75}, ${72 + Math.sin(frame * 0.12) * 5})`}>
-          <path d={`M${dir * -18} 210 C${dir * 12} 120, ${dir * 14} 45, ${dir * -4} -8`} stroke={spec.skin} strokeWidth="34" strokeLinecap="round" fill="none" />
-          <ellipse cx={dir * -6} cy={-10} rx={24} ry={18} fill={spec.skin} stroke="#221C19" strokeWidth="2.8" />
+        /* Graceful sleeved arm rising from outer shoulder holding soft cotton anchal to wipe cheek tear */
+        <g transform={`translate(0, ${Math.sin(frame * 0.12) * 4})`}>
+          {/* Connected draped sleeve rising cleanly from bottom-outer edge */}
+          <path
+            d={`M${dir * 265} 440 C${dir * 225} 280, ${dir * 170} 160, ${dir * 102} 56 L${dir * 60} 76 C${dir * 108} 180, ${dir * 145} 300, ${dir * 175} 440 Z`}
+            fill={spec.outfitMain}
+            stroke="#221C19"
+            strokeWidth="3.2"
+          />
+          {/* Soft folded cotton anchal tip dabbing cheek below eye */}
+          <path
+            d={`M${dir * 52} 84 C${dir * 38} 48, ${dir * 46} 16, ${dir * 74} 18 C${dir * 104} 22, ${dir * 116} 60, ${dir * 96} 96 Z`}
+            fill={spec.isFemale ? spec.outfitMain : "#E6E1D6"}
+            stroke="#221C19"
+            strokeWidth="2.8"
+          />
+          {/* Gentle curled hand holding the cloth */}
+          <ellipse cx={dir * 86} cy={62} rx={24} ry={18} fill={spec.skin} stroke="#221C19" strokeWidth="2.8" />
         </g>
       )}
     </g>

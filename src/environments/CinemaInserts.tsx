@@ -1581,16 +1581,22 @@ export const HalfOpenEyeReflectionInsert: React.FC<{ frame: number }> = ({ frame
         {/* Deep still black pupil */}
         <circle cx={960} cy={555} r={96} fill="#0A0B0D" />
 
-        {/* HAUNTING REFLECTION INSIDE THE EYE: THE TWO SHUT BRICK HOUSES & BOLTED DOORS! */}
-        <g transform="translate(960, 535)" opacity={glint}>
-          {/* Dawn sky crescent reflected */}
-          <path d="M-135 -85 Q0 -135 135 -85 L135 15 L-135 15 Z" fill="#9BB6C9" fillOpacity="0.48" />
-          {/* Left house & closed door */}
-          <rect x={-120} y={-42} width={88} height={95} fill="#52362C" stroke="#D2E4F0" strokeWidth="2" />
-          <rect x={-92} y={-4} width={34} height={57} fill="#1E1410" stroke="#A6B9C8" strokeWidth="1.8" />
-          {/* Right house & closed door */}
-          <rect x={32} y={-42} width={88} height={95} fill="#6C6A64" stroke="#D2E4F0" strokeWidth="2" />
-          <rect x={58} y={-4} width={34} height={57} fill="#1E1410" stroke="#A6B9C8" strokeWidth="1.8" />
+        {/* HAUNTING ORGANIC REFLECTION INSIDE THE GLOSSY CORNEA: RASEL'S SILHOUETTE & GOLDEN TORCHLIGHT! */}
+        <g transform="translate(960, 545)" opacity={glint}>
+          {/* Soft misty dawn sky crescent reflected on upper dome of eye */}
+          <path d="M-150 -80 Q0 -150 150 -80 Q75 -20 -150 -80 Z" fill="#C4DAE8" fillOpacity="0.45" />
+          {/* Soft golden torchlight halo reflected in the center-left */}
+          <circle cx={-56} cy={-38} r={46} fill="#FFE9A8" fillOpacity="0.52" filter="url(#softMistBlur)" />
+          {/* Organic kneeling silhouette of Rasel bending over her in the reflection */}
+          <path
+            d="M-64 95 C-56 36, -24 14, 18 14 C56 14, 86 42, 92 95 Z"
+            fill="#14181E"
+            fillOpacity="0.72"
+          />
+          <ellipse cx={16} cy={-18} rx={26} ry={30} fill="#14181E" fillOpacity="0.72" />
+          {/* Crisp glassy specular highlight dot on cornea */}
+          <ellipse cx={-64} cy={-54} rx={22} ry={13} fill="#FFFFFF" fillOpacity="0.86" transform="rotate(-24, -64, -54)" />
+          <circle cx={68} cy={44} r={7} fill="#DCECF8" fillOpacity="0.55" />
         </g>
 
         {/* Heavy upper eyelid cast shadow */}
@@ -1618,34 +1624,60 @@ export const TwoWholeFishHeadsTableInsert: React.FC<{ frame: number; progress: n
   const gripReveal = interpolate(progress, [0.35, 0.7], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <g>
-      {/* Warm wooden dining table surface */}
+      {/* Warm wooden dining table surface with plank seams & soft overhead lamp pool */}
       <rect x={0} y={0} width={1920} height={1080} fill="#5C3E26" />
       <rect x={0} y={0} width={1920} height={1080} fill="url(#woodGrainTex)" />
+      <g stroke="#342012" strokeOpacity="0.48" strokeWidth="4">
+        <line x1={0} y1={215} x2={1920} y2={215} />
+        <line x1={0} y1={485} x2={1920} y2={485} />
+        <line x1={0} y1={765} x2={1920} y2={765} />
+      </g>
       <circle cx={960} cy={460} r={680} fill="#FFD384" fillOpacity="0.22" filter="url(#lampGlowBlur)" />
 
-      {/* TWO UNTOUCHED STEEL PLATES OF STEAMING WHITE RICE (Left & Right) */}
-      {[560, 1360].map((px, idx) => (
-        <g key={px} transform={`translate(${px}, 465)`}>
-          <ellipse cx={0} cy={22} rx={275} ry={165} fill="#1A1008" fillOpacity="0.36" />
-          <ellipse cx={0} cy={0} rx={275} ry={165} fill="#C4CCD2" stroke="#2D3338" strokeWidth="5.5" />
-          <ellipse cx={0} cy={0} rx={218} ry={126} fill="#D5DCE0" stroke="#7A8288" strokeWidth="2.5" />
+      {/* Center table condiments: ceramic bowl of golden dal, steel ladle, two water glasses, lemon & green chili */}
+      <g transform="translate(960, 265)">
+        <ellipse cx={6} cy={12} rx={96} ry={66} fill="#1A1008" fillOpacity="0.34" />
+        <ellipse cx={0} cy={0} rx={96} ry={66} fill="#E5DFD2" stroke="#2D2824" strokeWidth="4.5" />
+        <ellipse cx={0} cy={4} rx={76} ry={48} fill="#C68E28" stroke="#8C5F12" strokeWidth="2.5" />
+        <path d="M35 -18 L112 -74" stroke="#B6C0C6" strokeWidth="12" strokeLinecap="round" />
+      </g>
+      {/* Two steel water glasses beside the plates */}
+      {[215, 1705].map((gx) => (
+        <g key={gx} transform={`translate(${gx}, 355)`}>
+          <ellipse cx={8} cy={14} rx={54} ry={44} fill="#1A1008" fillOpacity="0.32" />
+          <ellipse cx={0} cy={0} rx={52} ry={42} fill="#C5CDD2" stroke="#2A3036" strokeWidth="4" />
+          <ellipse cx={0} cy={2} rx={40} ry={30} fill="#9AB9CE" fillOpacity="0.72" />
+        </g>
+      ))}
+      {/* Small side plate with lime wedge & green chilis */}
+      <g transform="translate(960, 520)">
+        <ellipse cx={0} cy={0} rx={68} ry={44} fill="#E6E1D6" stroke="#36312C" strokeWidth="3.5" />
+        <path d="M-28 8 Q-4 -14 26 2" stroke="#3D7A36" strokeWidth="11" strokeLinecap="round" fill="none" />
+        <path d="M-14 20 Q12 6 34 18" stroke="#4D8F44" strokeWidth="9.5" strokeLinecap="round" fill="none" />
+        <path d="M-38 -12 A24 24 0 0 1 -6 -12 Z" fill="#D4C256" stroke="#5E521C" strokeWidth="2.5" />
+      </g>
+
+      {/* TWO UNTOUCHED STEEL PLATES OF STEAMING WHITE RICE (Left & Right, asymmetrical natural orientation!) */}
+      {[535, 1385].map((px, idx) => (
+        <g key={px} transform={`translate(${px}, ${idx === 0 ? 485 : 445}) rotate(${idx === 0 ? -4 : 5})`}>
+          <ellipse cx={8} cy={22} rx={268} ry={162} fill="#1A1008" fillOpacity="0.36" />
+          <ellipse cx={0} cy={0} rx={268} ry={162} fill="#C4CCD2" stroke="#2D3338" strokeWidth="5.5" />
+          <ellipse cx={0} cy={0} rx={212} ry={124} fill="#D5DCE0" stroke="#7A8288" strokeWidth="2.5" />
           {/* Fluffy mound of steaming white rice */}
-          <path d="M-165 25 C-145 -85, 65 -92, 138 20 C65 78, -95 82, -165 25 Z" fill="#F4EFE4" stroke="#9A9282" strokeWidth="2.8" />
-          {/* ONE WHOLE COOKED ROHU FISH HEAD (আস্ত মাছের মাথা) resting prominently on each plate! */}
-          <g transform={`translate(${idx === 0 ? 78 : -78}, 16) scale(${idx === 0 ? 1 : -1}, 1)`}>
-            {/* Rich golden-red gravy pool */}
-            <ellipse cx={0} cy={14} rx={118} ry={66} fill="#A94722" fillOpacity="0.88" />
-            {/* Sculpted whole Rohu fish head */}
+          <path d="M-162 28 C-145 -82, 58 -88, 128 24 C58 78, -92 84, -162 28 Z" fill="#F4EFE4" stroke="#9A9282" strokeWidth="2.8" />
+          {/* ONE WHOLE COOKED ROHU FISH HEAD (আস্ত মাছের মাথা) — same natural orientation so ZERO eye-pareidolia! */}
+          <g transform="translate(64, 14) rotate(-8)">
+            <ellipse cx={0} cy={14} rx={112} ry={62} fill="#A94722" fillOpacity="0.88" />
             <path
-              d="M-92 6 C-72 -44, 15 -56, 78 -28 C104 -14, 108 16, 84 36 C28 58, -56 54, -92 6 Z"
+              d="M-88 6 C-68 -42, 16 -54, 76 -26 C100 -12, 104 16, 80 34 C26 56, -54 52, -88 6 Z"
               fill="#8C512D"
               stroke="#2C160A"
               strokeWidth="4"
             />
-            <path d="M18 -40 C38 -10, 38 18, 12 46" stroke="#361A0C" strokeWidth="3.5" fill="none" />
-            <ellipse cx={-34} cy={-8} rx={17} ry={15} fill="#EFE8D8" stroke="#2E1A0E" strokeWidth="3" />
-            <circle cx={-37} cy={-8} r={7.5} fill="#1C1410" />
-            <path d="M-92 6 Q-64 20 -40 12" stroke="#2C160A" strokeWidth="3.5" fill="none" />
+            <path d="M18 -38 C36 -10, 36 18, 12 44" stroke="#361A0C" strokeWidth="3.5" fill="none" />
+            <ellipse cx={-32} cy={-8} rx={15} ry={13} fill="#EFE8D8" stroke="#2E1A0E" strokeWidth="2.8" />
+            <circle cx={-34} cy={-8} r={6.5} fill="#1C1410" />
+            <path d="M-88 6 Q-62 18 -38 12" stroke="#2C160A" strokeWidth="3.5" fill="none" />
           </g>
           {/* Rising steam ribbons */}
           <g stroke="#FFF8EC" strokeOpacity="0.42" strokeWidth="14" fill="none" strokeLinecap="round" filter="url(#softMistBlur)">
