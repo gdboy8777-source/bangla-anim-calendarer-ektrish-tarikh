@@ -13,12 +13,14 @@ import { AsthmaInhaler, DentedTinPlate } from "../props/HeroProps";
 import { DialogueBubble, ScreenRect } from "../bubbles/DialogueBubble";
 import { ShotS04_03, ShotS04_04, ShotS04_05 } from "./PilotScenes";
 import {
+  canonicalSpeakerRole,
   easeInOutCubic,
   getActiveDialogue,
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
   isBlinkingAtFrame,
+  isSpeakerActive,
 } from "../timeline/lipsync";
 import type { FullSceneProps } from "./Seq01_03";
 
@@ -43,7 +45,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     avoidRects: ScreenRect[]
   ) => {
     if (!activeDlg) return null;
-    const pos = posMap[activeDlg.speaker] ?? { x: 960, y: 205, tail: "bottom-center" as const };
+    const role = canonicalSpeakerRole(activeDlg.speaker);
+    const pos = posMap[activeDlg.speaker] ?? posMap[role] ?? { x: 960, y: 205, tail: "bottom-center" as const };
     return (
       <DialogueBubble
         text={activeDlg.text}
@@ -61,8 +64,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
 
   switch (shot.shot_id) {
     case "S04_01": {
-      const bhabiSpk = activeDlg?.speaker === "boro_bhabi";
-      const runaSpk = activeDlg?.speaker === "runa";
+      const bhabiSpk = isSpeakerActive(activeDlg, "boro_bhabi");
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
       const avoidRects: ScreenRect[] = [
         { x: 580, y: 170, w: 320, h: 380 },
         { x: 1120, y: 390, w: 240, h: 300 },
@@ -121,8 +124,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S04_02": {
-      const kamalSpk = activeDlg?.speaker === "kamal";
-      const raselSpk = activeDlg?.speaker === "rasel";
+      const kamalSpk = isSpeakerActive(activeDlg, "kamal");
+      const raselSpk = isSpeakerActive(activeDlg, "rasel");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -193,8 +196,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S05_02": {
-      const maSpk = activeDlg?.speaker === "ma";
-      const runaSpk = activeDlg?.speaker === "runa";
+      const maSpk = isSpeakerActive(activeDlg, "ma");
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -213,8 +216,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                   mouthShape={getMouthShapeAtFrame(lipsync, globalFrame, maSpk)}
                   blink={isBlinkingAtFrame(globalFrame, 19)}
                 />
-                {/* Rasel & Runa eating inside warm tungsten dining room RIGHT */}
-                <RaselRig x={1110} y={850} scale={1.26} facing="right" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 27)} />
+                {/* Rasel seated & Runa serving inside warm tungsten dining room RIGHT */}
+                <RaselRig x={1110} y={850} scale={1.26} facing="right" posture="seated" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 27)} />
                 <RunaRig
                   x={1525}
                   y={850}
@@ -243,7 +246,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S05_03": {
-      const runaSpk = activeDlg?.speaker === "runa";
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -251,7 +254,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <CameraRig zoom={1.16 + eased * 0.14} focusX={1120} focusY={610}>
               <DiningWindowSet frame={globalFrame} showSteam={true}>
                 <MaRig x={485} y={845} scale={1.25} facing="right" age="elderly" posture="standing" expression="sad" />
-                <RaselRig x={1125} y={850} scale={1.28} facing="right" expression="guilty" />
+                <RaselRig x={1125} y={850} scale={1.28} facing="right" posture="seated" expression="guilty" />
                 <RunaRig
                   x={1450}
                   y={850}
@@ -271,7 +274,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S05_04": {
-      const maSpk = activeDlg?.speaker === "ma";
+      const maSpk = isSpeakerActive(activeDlg, "ma");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -291,6 +294,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                   blink={isBlinkingAtFrame(globalFrame, 21)}
                   showContactShadow={false}
                 />
+                {/* Steaming plate of rice & fish head set on verandah edge for Rasel */}
+                <DentedTinPlate x={1095} y={848} scale={0.95} withFishHead={true} />
                 <RaselRig x={580} y={855} scale={1.48} facing="right" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 31)} />
               </VerandahSet>
             </CameraRig>
@@ -314,7 +319,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <SharedTextureDefs />
             <CameraRig zoom={1.34 + eased * 0.18} focusX={1190} focusY={590}>
               <DiningWindowSet frame={globalFrame} showSteam={false}>
-                <RaselRig x={1180} y={850} scale={1.38} facing="left" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 19)} />
+                <RaselRig x={1180} y={850} scale={1.38} facing="left" posture="seated" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 19)} />
               </DiningWindowSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
@@ -324,9 +329,9 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S06_01": {
-      const maSpk = activeDlg?.speaker === "ma";
-      const runaSpk = activeDlg?.speaker === "runa";
-      const boySpk = activeDlg?.speaker === "nati";
+      const maSpk = isSpeakerActive(activeDlg, "ma");
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
+      const boySpk = isSpeakerActive(activeDlg, "nati");
       const pullStart = getLineLocalFrame(shot, 71, 0.0, 0.42);
       const boyX = interpolate(localFrame, [0, pullStart, pullStart + 45], [1020, 1020, 740], {
         extrapolateLeft: "clamp",
@@ -369,6 +374,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
                   facing="left"
                   age="elderly"
                   posture="sitting"
+                  armAction={localFrame < pullStart ? "offering_sweet" : "default"}
+                  actionLift={0.55 + Math.sin(localFrame * 0.08) * 0.25}
                   expression={localFrame < pullStart ? "tender" : "sad"}
                   mouthShape={getMouthShapeAtFrame(lipsync, globalFrame, maSpk)}
                   showContactShadow={false}
@@ -421,8 +428,8 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S06_03": {
-      const runaSpk = activeDlg?.speaker === "runa";
-      const kamalSpk = activeDlg?.speaker === "kamal";
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
+      const kamalSpk = isSpeakerActive(activeDlg, "kamal");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -499,10 +506,10 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S06_05": {
-      const maSpk = activeDlg?.speaker === "ma";
-      const runaSpk = activeDlg?.speaker === "runa";
-      const bhabiSpk = activeDlg?.speaker === "boro_bhabi";
-      const raselSpk = activeDlg?.speaker === "rasel";
+      const maSpk = isSpeakerActive(activeDlg, "ma");
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
+      const bhabiSpk = isSpeakerActive(activeDlg, "boro_bhabi");
+      const raselSpk = isSpeakerActive(activeDlg, "rasel");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">

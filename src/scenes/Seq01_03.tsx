@@ -17,12 +17,14 @@ import { ChildBoyRig, SupportingAdultRig } from "../characters/SupportingRigs";
 import { ClothBundle, BlueWoolSweater } from "../props/HeroProps";
 import { DialogueBubble, ScreenRect } from "../bubbles/DialogueBubble";
 import {
+  canonicalSpeakerRole,
   easeInOutCubic,
   getActiveDialogue,
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
   isBlinkingAtFrame,
+  isSpeakerActive,
 } from "../timeline/lipsync";
 import type { LipsyncData, ShotRecord } from "../timeline/types";
 
@@ -41,7 +43,8 @@ const renderActiveBubble = (
 ) => {
   const dlg = getActiveDialogue(shot.dialogue, globalFrame);
   if (!dlg) return null;
-  const pos = speakerPos[dlg.speaker] ?? { x: 960, y: 210, tail: "bottom-center" as const };
+  const role = canonicalSpeakerRole(dlg.speaker);
+  const pos = speakerPos[dlg.speaker] ?? speakerPos[role] ?? { x: 960, y: 210, tail: "bottom-center" as const };
   return (
     <DialogueBubble
       text={dlg.text}
@@ -89,7 +92,15 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.0 + eased * 0.08} focusX={960} focusY={580}>
-              <CourtyardTwoHouses mood="winter_night" frame={globalFrame} kamalDoorOpen={false} raselDoorOpen={false} calendarCrossedUntil={30}>
+              <CourtyardTwoHouses
+                mood="winter_night"
+                frame={globalFrame}
+                kamalLightOn={true}
+                raselLightOn={true}
+                kamalDoorOpen={false}
+                raselDoorOpen={false}
+                calendarCrossedUntil={30}
+              >
                 <MaRig
                   x={960}
                   y={855}
@@ -310,10 +321,10 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + eased * 0.12} focusX={920 + eased * 60} focusY={650}>
-              <DhekighorSet mood="winter_dawn" frame={globalFrame} showTorchBeam={false}>
+              <DhekighorSet mood="winter_dawn" frame={globalFrame} showTorchBeam={false} dhekiTiltDeg={pedalCycle * 9}>
                 <MaRig
-                  x={1160}
-                  y={848 + pedalCycle * 8}
+                  x={1560}
+                  y={848 + pedalCycle * 10}
                   scale={1.25}
                   facing="left"
                   age="young_widow"
@@ -362,8 +373,8 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S02_06": {
-      const maSpeaking = activeDlg?.speaker === "ma";
-      const boySpeaking = activeDlg?.speaker === "rasel_child" || activeDlg?.speaker === "kamal_child";
+      const maSpeaking = isSpeakerActive(activeDlg, "ma");
+      const boySpeaking = isSpeakerActive(activeDlg, "rasel") || isSpeakerActive(activeDlg, "kamal");
       const maMouth = getMouthShapeAtFrame(lipsync, globalFrame, maSpeaking);
       const boyMouth = getMouthShapeAtFrame(lipsync, globalFrame, boySpeaking);
       const avoidRects: ScreenRect[] = [
@@ -410,8 +421,8 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             dialogueBubblesEnabled,
             {
               ma: { x: 640, y: 215, tail: "bottom-left" },
-              rasel_child: { x: 1240, y: 235, tail: "bottom-right" },
-              kamal_child: { x: 1260, y: 235, tail: "bottom-right" },
+              rasel: { x: 1240, y: 235, tail: "bottom-right" },
+              kamal: { x: 1260, y: 235, tail: "bottom-right" },
             },
             avoidRects
           )}
@@ -492,9 +503,11 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S03_05": {
-      // Sons walk physically INTO their separate doors (clipped cleanly behind doorframes, ZERO opacity fade!)
+      // Sons walk physically INTO their separate doors with articulated leg/arm stride (ZERO gliding, ZERO opacity fade!)
       const kamalX = interpolate(localFrame, [0, dur * 0.65], [460, 145], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
       const raselX = interpolate(localFrame, [0, dur * 0.65], [1460, 1785], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      const kamalWalk = localFrame < dur * 0.65 ? ((460 - kamalX) / 44) * Math.PI : 0;
+      const raselWalk = localFrame < dur * 0.65 ? ((raselX - 1460) / 44) * Math.PI : 0;
       const doorsOpen = localFrame < dur * 0.68;
       return (
         <AbsoluteFill>
@@ -508,8 +521,8 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <CameraRig zoom={1.02 + eased * 0.14} focusX={960} focusY={610}>
               <CourtyardTwoHouses mood="day_muted" frame={globalFrame} kamalDoorOpen={doorsOpen} raselDoorOpen={doorsOpen} calendarCrossedUntil={0}>
                 <g clipPath="url(#s0305CourtyardClip)">
-                  {kamalX > 150 && <KamalRig x={kamalX} y={775} scale={0.98} facing="left" expression="neutral" />}
-                  {raselX < 1775 && <RaselRig x={raselX} y={775} scale={0.98} facing="right" expression="neutral" />}
+                  {kamalX > 150 && <KamalRig x={kamalX} y={775} scale={0.98} facing="left" walkPhase={kamalWalk} expression="neutral" />}
+                  {raselX < 1775 && <RaselRig x={raselX} y={775} scale={0.98} facing="right" walkPhase={raselWalk} expression="neutral" />}
                 </g>
                 <MaRig x={960} y={850} scale={1.04} facing="right" age="elderly" posture="standing" expression="sad" />
               </CourtyardTwoHouses>
@@ -522,7 +535,11 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
 
     case "S03_06": {
       const stampFrame = getLineLocalFrame(shot, 30, 0.35, 0.52);
-      const clerkSpeaking = activeDlg?.speaker === "clerk";
+      const stampReach = interpolate(localFrame, [Math.max(0, stampFrame - 24), stampFrame, stampFrame + 16], [0, 1, 0.25], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+      const clerkSpeaking = isSpeakerActive(activeDlg, "clerk");
       const clerkMouth = getMouthShapeAtFrame(lipsync, globalFrame, clerkSpeaking);
       const avoidRects: ScreenRect[] = [
         { x: 600, y: 380, w: 300, h: 300 },
@@ -544,6 +561,8 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                   facing="right"
                   age="elderly"
                   posture="standing"
+                  armAction={stampReach > 0.05 ? "stamping_thumb" : "default"}
+                  actionLift={stampReach}
                   expression={localFrame >= stampFrame ? "weary" : "tender"}
                   blink={isBlinkingAtFrame(globalFrame, 23)}
                 />

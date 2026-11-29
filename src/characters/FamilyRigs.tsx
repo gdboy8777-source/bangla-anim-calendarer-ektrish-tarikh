@@ -24,7 +24,7 @@ export const RaselRig: React.FC<
     variant?: "adult" | "present" | "child_7";
     age?: "adult" | "present";
     wearingBlueSweater?: boolean;
-    posture?: "standing" | "seated";
+    posture?: "standing" | "seated" | "kneeling";
     holdingBag?: boolean;
     headTiltDeg?: number;
   }
@@ -41,6 +41,7 @@ export const RaselRig: React.FC<
   mouthShape = "X",
   blink = false,
   breathOffset = 0,
+  walkPhase = 0,
   holdingBag = false,
   headTiltDeg = 0,
   showContactShadow = true,
@@ -119,23 +120,58 @@ export const RaselRig: React.FC<
 
   const shirtFill = isPresent ? HERO_COLORS.sweaterBlueBase : "#D5D9DA";
   const shirtShadow = isPresent ? HERO_COLORS.sweaterBlueDark : "#ADB4B8";
+  const isWalking = posture === "standing" && walkPhase !== 0;
+  const stride = isWalking ? Math.sin(walkPhase) : 0;
+  const bob = isWalking ? Math.abs(Math.cos(walkPhase)) * 4.5 : 0;
+  const leftFootLift = isWalking ? Math.max(0, -Math.cos(walkPhase)) * 6 : 0;
+  const rightFootLift = isWalking ? Math.max(0, Math.cos(walkPhase)) * 6 : 0;
+  const torsoDropY = posture === "kneeling" ? 86 : posture === "seated" ? 68 : -bob;
+  const torsoLeanDeg = posture === "kneeling" ? 14 : 0;
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
-      {showContactShadow && <ellipse cx={0} cy={2} rx={45} ry={10} fill="#12161B" fillOpacity="0.32" />}
-      {/* Shoes */}
-      <ellipse cx={-12} cy={-3} rx={14} ry={5.2} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
-      <ellipse cx={16} cy={-3} rx={15} ry={5.2} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
-      {/* Tapered trousers */}
-      <path
-        d="M-25 -136 L25 -136 L27 -7 L7 -7 L0 -84 L-7 -7 L-27 -7 Z"
-        fill="#393E44"
-        stroke="#1C1F22"
-        strokeWidth="2"
-      />
-      <path d="M-24 -134 L-24 -7 L-9 -7 L-4 -86 Z" fill="#272C31" fillOpacity="0.48" />
-      <rect x={-25} y={-140} width={50} height={6.5} fill="#2B221D" />
+      {showContactShadow && (
+        <ellipse cx={0} cy={2} rx={posture === "kneeling" ? 56 : 45} ry={10} fill="#12161B" fillOpacity="0.32" />
+      )}
+      {posture === "kneeling" ? (
+        <g>
+          {/* Kneeling folded legs & tucked shoes grounded firmly on earth */}
+          <path d="M-38 -10 C-26 -46, 26 -46, 34 -12 L24 -4 L-36 -4 Z" fill="#393E44" stroke="#1C1F22" strokeWidth="2" />
+          <ellipse cx={-34} cy={-3} rx={13} ry={5} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+        </g>
+      ) : posture === "seated" ? (
+        <g>
+          {/* Seated cross-legged / dining posture */}
+          <path d="M-42 -12 C-34 -56, 36 -56, 44 -12 C34 2, -34 2, -42 -12 Z" fill="#393E44" stroke="#1C1F22" strokeWidth="2" />
+          <ellipse cx={-28} cy={-3} rx={12} ry={4.8} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+          <ellipse cx={28} cy={-3} rx={12} ry={4.8} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+        </g>
+      ) : (
+        <g>
+          {/* Articulated back leg + shoe */}
+          <path
+            d={`M-18 -136 L-4 -136 L${-6 - stride * 18} ${-7 - leftFootLift} L${-24 - stride * 18} ${-7 - leftFootLift} Z`}
+            fill="#2E3338"
+            stroke="#1C1F22"
+            strokeWidth="2"
+          />
+          <ellipse cx={-13 - stride * 18} cy={-3 - leftFootLift} rx={14} ry={5.2} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+          {/* Articulated front leg + shoe */}
+          <path
+            d={`M4 -136 L22 -136 L${25 + stride * 18} ${-7 - rightFootLift} L${6 + stride * 18} ${-7 - rightFootLift} Z`}
+            fill="#393E44"
+            stroke="#1C1F22"
+            strokeWidth="2"
+          />
+          <ellipse cx={16 + stride * 18} cy={-3 - rightFootLift} rx={15} ry={5.2} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+          {/* Pelvis / belt join */}
+          <rect x={-24} y={-140} width={48} height={14} fill="#393E44" />
+          <rect x={-25} y={-140} width={50} height={6.5} fill="#2B221D" />
+        </g>
+      )}
 
+      {/* Torso, arms & head group (respects walk bob, seated drop, or kneeling grief lean) */}
+      <g transform={`translate(0, ${torsoDropY}) rotate(${torsoLeanDeg}, 0, -138)`}>
       {/* Natural sloped torso (Office shirt OR Ma's new blue wool sweater) */}
       <path
         d="M-10 -234 C-22 -232, -31 -224, -33 -212 L-30 -138 L30 -138 L33 -212 C31 -224, 22 -232, 10 -234 Z"
@@ -163,26 +199,52 @@ export const RaselRig: React.FC<
         </g>
       )}
 
-      {/* Natural curved sleeves & tapered hands */}
+      {/* Natural curved sleeves & tapered hands (counter-swing when walking; reach forward when kneeling) */}
       <path
-        d="M-31 -218 C-38 -194, -40 -168, -38 -144 L-27 -144 C-26 -166, -24 -188, -22 -204 Z"
+        d={
+          posture === "kneeling"
+            ? "M-26 -216 C-12 -184, 16 -156, 38 -142 L30 -134 C8 -150, -18 -178, -32 -204 Z"
+            : `M-31 -218 C${-38 + stride * 8} -194, ${-40 + stride * 12} -168, ${-38 + stride * 14} -144 L${-27 + stride * 14} -144 C${-26 + stride * 10} -166, ${-24 + stride * 6} -188, -22 -204 Z`
+        }
         fill={shirtFill}
         stroke="#1B1F24"
         strokeWidth="1.9"
       />
       <path
-        d="M31 -218 C38 -194, 40 -168, 38 -144 L27 -144 C26 -166, 24 -188, 22 -204 Z"
+        d={
+          posture === "kneeling"
+            ? "M26 -216 C38 -186, 46 -156, 54 -138 L42 -134 C34 -152, 26 -180, 18 -204 Z"
+            : `M31 -218 C${38 - stride * 8} -194, ${40 - stride * 12} -168, ${38 - stride * 14} -144 L${27 - stride * 14} -144 C${26 - stride * 10} -166, ${24 - stride * 6} -188, 22 -204 Z`
+        }
         fill={shirtFill}
         stroke="#1B1F24"
         strokeWidth="1.9"
       />
       {/* Sculpted hands */}
-      <path d="M-37 -144 C-39 -136, -34 -131, -29 -133 C-26 -136, -27 -142, -29 -144 Z" fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
-      <path d="M37 -144 C39 -136, 34 -131, 29 -133 C26 -136, 27 -142, 29 -144 Z" fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
-      <rect x={27} y={-150} width={11} height={4.5} rx={1.5} fill="#2A2624" />
+      <path
+        d={
+          posture === "kneeling"
+            ? "M32 -142 C38 -140, 44 -135, 41 -129 C36 -127, 29 -131, 29 -138 Z"
+            : `M${-37 + stride * 14} -144 C${-39 + stride * 14} -136, ${-34 + stride * 14} -131, ${-29 + stride * 14} -133 C${-26 + stride * 14} -136, ${-27 + stride * 14} -142, ${-29 + stride * 14} -144 Z`
+        }
+        fill={skinBase}
+        stroke="#211D1A"
+        strokeWidth="1.5"
+      />
+      <path
+        d={
+          posture === "kneeling"
+            ? "M44 -138 C51 -136, 56 -130, 52 -125 C47 -124, 41 -128, 41 -134 Z"
+            : `M${37 - stride * 14} -144 C${39 - stride * 14} -136, ${34 - stride * 14} -131, ${29 - stride * 14} -133 C${26 - stride * 14} -136, ${27 - stride * 14} -142, ${29 - stride * 14} -144 Z`
+        }
+        fill={skinBase}
+        stroke="#211D1A"
+        strokeWidth="1.5"
+      />
+      {posture === "standing" && <rect x={27 - stride * 14} y={-150} width={11} height={4.5} rx={1.5} fill="#2A2624" />}
 
-      {holdingBag && (
-        <g transform="translate(39, -133)">
+      {holdingBag && posture === "standing" && (
+        <g transform={`translate(${39 - stride * 14}, -133)`}>
           <path d="M-9 0 C-9 -10, 9 -10, 9 0" fill="none" stroke="#2D231C" strokeWidth="2.8" />
           <rect x={-23} y={0} width={46} height={36} rx={4} fill="#4A392E" stroke="#1E1612" strokeWidth="2" />
           <path d="M-23 12 L23 12" stroke="#2A1F18" strokeWidth="1.8" />
@@ -222,6 +284,7 @@ export const RaselRig: React.FC<
         />
         <PhoneticMouth x={2.5} y={14} shape={mouthShape} expression={expression} scale={0.82} />
       </g>
+      </g>
     </g>
   );
 };
@@ -230,7 +293,7 @@ export const RaselRig: React.FC<
  * Character Rig: কামাল (Kamal — Elder brother, heavier build, rural grocer)
  */
 export const KamalRig: React.FC<
-  CommonRigProps & { variant?: "adult" | "present" | "child_11"; age?: "adult" | "present"; posture?: "standing" | "seated" }
+  CommonRigProps & { variant?: "adult" | "present" | "child_11"; age?: "adult" | "present"; posture?: "standing" | "seated" | "kneeling" }
 > = ({
   x,
   y,
@@ -243,6 +306,7 @@ export const KamalRig: React.FC<
   mouthShape = "X",
   blink = false,
   breathOffset = 0,
+  walkPhase = 0,
   showContactShadow = true,
 }) => {
   const resolvedVariant = variant ?? age ?? "adult";
@@ -305,40 +369,62 @@ export const KamalRig: React.FC<
     );
   }
 
+  const kWalk = posture === "standing" && walkPhase !== 0;
+  const kStride = kWalk ? Math.sin(walkPhase) : 0;
+  const kBob = kWalk ? Math.abs(Math.cos(walkPhase)) * 4 : 0;
+  const kDropY = posture === "seated" ? 68 : posture === "kneeling" ? 56 : -kBob;
+  const kLeanDeg = posture === "kneeling" ? 12 : 0;
+
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
       {showContactShadow && <ellipse cx={0} cy={2} rx={50} ry={11} fill="#12161B" fillOpacity="0.34" />}
-      <ellipse cx={-13} cy={-2} rx={14} ry={4.8} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
-      <ellipse cx={16} cy={-2} rx={14} ry={4.8} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
-      <path d="M-32 -134 L32 -134 L35 -10 C12 -4, -12 -4, -35 -10 Z" fill="#465D66" stroke="#1C2327" strokeWidth="2" />
-      <path d="M-32 -104 H33 M-33 -72 H34 M-34 -40 H34 M-13 -134 V-8 M12 -134 V-8" stroke="#2A3B42" strokeWidth="2" strokeOpacity="0.62" />
-      <path d="M-32 -134 L-12 -134 L-16 -8 L-35 -10 Z" fill="#233138" fillOpacity="0.34" />
+      {posture === "seated" ? (
+        <g>
+          <path d="M-46 -12 C-38 -56, 38 -56, 46 -12 C34 2, -34 2, -46 -12 Z" fill="#465D66" stroke="#1C2327" strokeWidth="2" />
+          <ellipse cx={-30} cy={-3} rx={12} ry={4.6} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
+          <ellipse cx={30} cy={-3} rx={12} ry={4.6} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
+        </g>
+      ) : (
+        <g>
+          <ellipse cx={-13 - kStride * 14} cy={-2} rx={14} ry={4.8} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
+          <ellipse cx={16 + kStride * 14} cy={-2} rx={14} ry={4.8} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
+          <path
+            d={`M-32 -134 L32 -134 L${35 + kStride * 7} -10 C12 -4, -12 -4, ${-35 - kStride * 7} -10 Z`}
+            fill="#465D66"
+            stroke="#1C2327"
+            strokeWidth="2"
+          />
+          <path d="M-32 -104 H33 M-33 -72 H34 M-34 -40 H34 M-13 -134 V-8 M12 -134 V-8" stroke="#2A3B42" strokeWidth="2" strokeOpacity="0.62" />
+          <path d="M-32 -134 L-12 -134 L-16 -8 L-35 -10 Z" fill="#233138" fillOpacity="0.34" />
+        </g>
+      )}
 
+      <g transform={`translate(0, ${kDropY}) rotate(${kLeanDeg}, 0, -134)`}>
       {/* Sloped broader torso */}
       <path
         d="M-12 -236 C-26 -234, -38 -224, -40 -210 L-41 -130 C-15 -124, 15 -124, 41 -130 L40 -210 C38 -224, 26 -234, 12 -236 Z"
-        fill={variant === "present" ? "#8E8A80" : "#C6BB9F"}
+        fill={resolvedVariant === "present" ? "#8E8A80" : "#C6BB9F"}
         stroke="#221E1A"
         strokeWidth="2.1"
       />
       <path d="M-38 -216 L-14 -226 L-18 -128 L-40 -130 Z" fill="#8E846C" fillOpacity="0.42" />
       <path d="M-9 -235 L0 -216 L9 -235 M0 -216 L0 -175" stroke="#5A5344" strokeWidth="1.9" fill="none" />
 
-      {/* Natural arms & hands */}
+      {/* Natural arms & hands (with walk counter-swing) */}
       <path
-        d="M-38 -216 C-46 -192, -48 -166, -45 -142 L-33 -142 C-32 -164, -30 -186, -28 -202 Z"
-        fill={variant === "present" ? "#8E8A80" : "#C6BB9F"}
+        d={`M-38 -216 C${-46 + kStride * 8} -192, ${-48 + kStride * 11} -166, ${-45 + kStride * 12} -142 L${-33 + kStride * 12} -142 C${-32 + kStride * 8} -164, -30 -186, -28 -202 Z`}
+        fill={resolvedVariant === "present" ? "#8E8A80" : "#C6BB9F"}
         stroke="#221E1A"
         strokeWidth="1.9"
       />
       <path
-        d="M38 -216 C46 -192, 48 -166, 45 -142 L33 -142 C32 -164, 30 -186, 28 -202 Z"
-        fill={variant === "present" ? "#8E8A80" : "#C6BB9F"}
+        d={`M38 -216 C${46 - kStride * 8} -192, ${48 - kStride * 11} -166, ${45 - kStride * 12} -142 L${33 - kStride * 12} -142 C${32 - kStride * 8} -164, 30 -186, 28 -202 Z`}
+        fill={resolvedVariant === "present" ? "#8E8A80" : "#C6BB9F"}
         stroke="#221E1A"
         strokeWidth="1.9"
       />
-      <path d="M-44 -142 C-47 -133, -41 -128, -35 -130 C-32 -134, -33 -140, -35 -142 Z" fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
-      <path d="M44 -142 C47 -133, 41 -128, 35 -130 C32 -134, 33 -140, 35 -142 Z" fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
+      <path d={`M${-44 + kStride * 12} -142 C${-47 + kStride * 12} -133, ${-41 + kStride * 12} -128, ${-35 + kStride * 12} -130 C${-32 + kStride * 12} -134, ${-33 + kStride * 12} -140, ${-35 + kStride * 12} -142 Z`} fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
+      <path d={`M${44 - kStride * 12} -142 C${47 - kStride * 12} -133, ${41 - kStride * 12} -128, ${35 - kStride * 12} -130 C${32 - kStride * 12} -134, ${33 - kStride * 12} -140, ${35 - kStride * 12} -142 Z`} fill={skinBase} stroke="#221E1A" strokeWidth="1.5" />
 
       <g transform={`translate(0, ${-262 + breathOffset})`}>
         <rect x={-10} y={13} width={20} height={18} rx={6} fill={skinShadow} />
@@ -353,12 +439,13 @@ export const KamalRig: React.FC<
         <path d="M-21 2 C-19 16, -9 23, 3 23 C-7 18, -13 11, -14 0 Z" fill={skinShadow} fillOpacity="0.42" />
         <path
           d="M-23 -6 C-23 -31, 19 -33, 23 -10 C14 -18, -8 -18, -23 -6 Z"
-          fill={variant === "present" ? "#3A3735" : "#1C1816"}
+          fill={resolvedVariant === "present" ? "#3A3735" : "#1C1816"}
         />
         <path d="M4 -2 L7 6 L2.5 8" stroke="#754F3B" strokeWidth="1.5" fill="none" />
         <path d="M-4 11 Q3.5 8 11 11" stroke="#221D1A" strokeWidth="3" fill="none" strokeLinecap="round" />
         <ExpressiveEyes leftX={-5} rightX={11} y={-3} expression={expression} blink={blink} scale={0.84} />
         <PhoneticMouth x={3.5} y={15} shape={mouthShape} expression={expression} scale={0.82} />
+      </g>
       </g>
     </g>
   );

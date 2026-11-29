@@ -18,12 +18,14 @@ import { SupportingAdultRig } from "../characters/SupportingRigs";
 import { AsthmaInhaler, BlueWoolSweater, ClothBundle, DentedTinPlate, HorlicksJar } from "../props/HeroProps";
 import { DialogueBubble, ScreenRect } from "../bubbles/DialogueBubble";
 import {
+  canonicalSpeakerRole,
   easeInOutCubic,
   getActiveDialogue,
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
   isBlinkingAtFrame,
+  isSpeakerActive,
 } from "../timeline/lipsync";
 import type { FullSceneProps } from "./Seq01_03";
 
@@ -42,7 +44,8 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     avoidRects: ScreenRect[]
   ) => {
     if (!activeDlg) return null;
-    const pos = posMap[activeDlg.speaker] ?? { x: 960, y: 205, tail: "bottom-center" as const };
+    const role = canonicalSpeakerRole(activeDlg.speaker);
+    const pos = posMap[activeDlg.speaker] ?? posMap[role] ?? { x: 960, y: 205, tail: "bottom-center" as const };
     return (
       <DialogueBubble
         text={activeDlg.text}
@@ -61,13 +64,14 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
   switch (shot.shot_id) {
     case "S10_01": {
       const raselX = interpolate(localFrame, [0, dur], [520, 1140], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      const walkPhase = ((raselX - 520) / 48) * Math.PI;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + eased * 0.1} focusX={840 + eased * 240} focusY={610}>
               <VillageRoadNightSet mood="winter_night" frame={globalFrame} showFlashlight={true} flashlightOrigin={{ x: raselX + 35, y: 710 }}>
-                <RaselRig x={raselX} y={865} scale={1.16} facing="right" expression="guilty" />
+                <RaselRig x={raselX} y={865} scale={1.16} facing="right" walkPhase={walkPhase} expression="guilty" />
               </VillageRoadNightSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.075} />
@@ -81,6 +85,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       });
+      const walkPhase = ((1340 - raselX) / 48) * Math.PI;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -93,7 +98,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                   fillOpacity="0.2"
                   filter="url(#softMistBlur)"
                 />
-                <RaselRig x={raselX} y={845} scale={1.08} facing="left" expression="guilty" />
+                <RaselRig x={raselX} y={845} scale={1.08} facing="left" walkPhase={walkPhase} expression="guilty" />
               </CourtyardTwoHouses>
             </CameraRig>
             <PaperGrainOverlay opacity={0.075} />
@@ -104,6 +109,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
 
     case "S10_03": {
       const raselX = interpolate(localFrame, [0, dur], [1320, 960], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      const walkPhase = ((1320 - raselX) / 46) * Math.PI;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -116,7 +122,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                   fillOpacity="0.24"
                   filter="url(#softMistBlur)"
                 />
-                <RaselRig x={raselX} y={845} scale={1.06} facing="left" expression="shocked" />
+                <RaselRig x={raselX} y={845} scale={1.06} facing="left" walkPhase={walkPhase} expression="shocked" />
               </CourtyardTwoHouses>
             </CameraRig>
             <PaperGrainOverlay opacity={0.075} />
@@ -126,6 +132,8 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S10_04": {
+      const raselX = 1360 - eased * 140;
+      const walkPhase = ((1360 - raselX) / 42) * Math.PI;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -144,7 +152,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                   bundleFuller={true}
                   coldTint={true}
                 />
-                <RaselRig x={1360 - eased * 140} y={860} scale={1.4} facing="left" expression="shocked" />
+                <RaselRig x={raselX} y={860} scale={1.4} facing="left" walkPhase={walkPhase} expression="shocked" />
               </DhekighorSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.075} />
@@ -154,7 +162,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S10_05": {
-      const raselSpk = activeDlg?.speaker === "rasel";
+      const raselSpk = isSpeakerActive(activeDlg, "rasel");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -178,6 +186,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                   y={875}
                   scale={1.48}
                   facing="left"
+                  posture="kneeling"
                   expression="crying"
                   mouthShape={getMouthShapeAtFrame(lipsync, globalFrame, raselSpk)}
                 />
@@ -217,12 +226,13 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S11_02": {
+      const flashThumbRhyme = localFrame >= Math.round(dur * 0.42) && localFrame < Math.round(dur * 0.65);
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.25 + eased * 0.18} focusX={960} focusY={600}>
-              <ShroudRevealSet mode="notes_receipt" />
+            <CameraRig zoom={1.18 + eased * 0.16} focusX={960} focusY={580}>
+              <ShroudRevealSet mode="nail_thumb_rhyme" flashThumbRhyme={flashThumbRhyme} />
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
           </svg>
@@ -289,7 +299,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S11_06": {
-      const imamSpk = activeDlg?.speaker === "imam";
+      const imamSpk = isSpeakerActive(activeDlg, "imam");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -323,7 +333,6 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     case "S11_07": {
       // 5-beat letter flashback montage cleanly cut across the 66s duration (ZERO ghost fades!)
       const beat = Math.min(4, Math.floor((localFrame / dur) * 5));
-      const maSpk = activeDlg?.speaker === "ma" || activeDlg?.speaker === "imam";
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -336,7 +345,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               )}
               {beat === 1 && (
                 <VillageRoadNightSet mood="winter_dawn" frame={globalFrame}>
-                  <RaselRig x={960} y={850} scale={1.18} facing="right" expression="weary" />
+                  <RaselRig x={960} y={850} scale={1.18} facing="right" walkPhase={localFrame * 0.14} expression="weary" />
                 </VillageRoadNightSet>
               )}
               {beat === 2 && (
@@ -382,7 +391,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.14 + eased * 0.24} focusX={910} focusY={560}>
-              <ShroudRevealSet mode="sweater_reveal" revealProgress={1.0} />
+              <ShroudRevealSet mode="sweater_reveal" revealProgress={1.0} showRaselHand={true} />
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
           </svg>
@@ -391,7 +400,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S12_03": {
-      const raselSpk = activeDlg?.speaker === "rasel";
+      const raselSpk = isSpeakerActive(activeDlg, "rasel");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -400,18 +409,19 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               <CourtyardTwoHouses mood="winter_dawn" frame={globalFrame} kamalDoorOpen={true} raselDoorOpen={true} calendarCrossedUntil={30}>
                 {/* Kamal broken against left brick wall */}
                 <KamalRig x={430} y={815} scale={1.08} facing="left" expression="crying" />
-                {/* Shrouded cot center & Rasel clutching the new blue sweater weeping */}
+                {/* Shrouded cot center & Rasel kneeling while clutching the new blue sweater weeping */}
                 <rect x={800} y={825} width={300} height={44} rx={6} fill="#EAE7DF" stroke="#2D3034" strokeWidth="2.5" />
                 <RaselRig
                   x={1155}
                   y={848}
                   scale={1.16}
                   facing="left"
+                  posture="kneeling"
                   wearingBlueSweater={false}
                   expression="crying"
                   mouthShape={getMouthShapeAtFrame(lipsync, globalFrame, raselSpk)}
                 />
-                <BlueWoolSweater x={1105} y={718} scale={0.78} folded={true} />
+                <BlueWoolSweater x={1105} y={760} scale={0.78} folded={true} />
               </CourtyardTwoHouses>
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />
@@ -456,14 +466,17 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     case "S13_02": {
       const kamalX = interpolate(localFrame, [0, dur * 0.6], [240, 560], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
       const raselX = interpolate(localFrame, [0, dur * 0.6], [1680, 1360], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      const walking = localFrame < dur * 0.6;
+      const kamalWalk = walking ? ((kamalX - 240) / 46) * Math.PI : 0;
+      const raselWalk = walking ? ((1680 - raselX) / 46) * Math.PI : 0;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.02 + eased * 0.08} focusX={960} focusY={600}>
               <CourtyardTwoHouses mood="winter_night" frame={globalFrame} kamalDoorOpen={true} raselDoorOpen={true} calendarCrossedUntil={30}>
-                <KamalRig x={kamalX} y={825} scale={1.06} facing="right" age="present" expression="guilty" />
-                <RaselRig x={raselX} y={825} scale={1.06} facing="left" age="present" wearingBlueSweater={true} expression="guilty" />
+                <KamalRig x={kamalX} y={825} scale={1.06} facing="right" age="present" walkPhase={kamalWalk} expression="guilty" />
+                <RaselRig x={raselX} y={825} scale={1.06} facing="left" age="present" walkPhase={raselWalk} wearingBlueSweater={true} expression="guilty" />
               </CourtyardTwoHouses>
             </CameraRig>
             <PaperGrainOverlay opacity={0.075} />
@@ -479,11 +492,11 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + eased * 0.14} focusX={960} focusY={660}>
               <DhekighorSet mood="winter_night" frame={globalFrame} showTorchBeam={false}>
-                {/* Rasel wearing the Blue Wool Sweater & Kamal beside the cold chula with 2 untouched rice/fish plates */}
-                <RaselRig x={820} y={850} scale={1.36} facing="right" age="present" wearingBlueSweater={true} expression="sad" />
-                <KamalRig x={1150} y={850} scale={1.36} facing="left" age="present" expression="sad" />
-                <DentedTinPlate x={930} y={856} scale={0.95} />
-                <DentedTinPlate x={1055} y={856} scale={0.95} />
+                {/* Rasel seated wearing the Blue Wool Sweater & Kamal seated beside the cold chula with 2 untouched rice & fish-head plates */}
+                <RaselRig x={820} y={850} scale={1.36} facing="right" age="present" posture="seated" wearingBlueSweater={true} expression="sad" />
+                <KamalRig x={1150} y={850} scale={1.36} facing="left" age="present" posture="seated" expression="sad" />
+                <DentedTinPlate x={930} y={856} scale={0.95} withFishHead={true} />
+                <DentedTinPlate x={1055} y={856} scale={0.95} withFishHead={true} />
                 <AsthmaInhaler x={865} y={715} scale={0.62} mode="empty" />
               </DhekighorSet>
             </CameraRig>

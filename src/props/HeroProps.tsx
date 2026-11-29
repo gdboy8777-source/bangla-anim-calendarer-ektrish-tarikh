@@ -280,11 +280,12 @@ export const BlueSweaterRevealProp: React.FC<{
 /**
  * Locked Hero Prop 4: Dented Tin Plate, Aluminum Mug & Rusted Horlicks Jar
  */
-export const DentedTinPlate: React.FC<{ x: number; y: number; scale?: number; withBones?: boolean }> = ({
+export const DentedTinPlate: React.FC<{ x: number; y: number; scale?: number; withBones?: boolean; withFishHead?: boolean }> = ({
   x,
   y,
   scale = 1,
   withBones = false,
+  withFishHead = false,
 }) => (
   <g transform={`translate(${x}, ${y}) scale(${scale})`}>
     <ellipse cx={2} cy={7} rx={36} ry={11} fill="#11161C" fillOpacity="0.28" />
@@ -302,6 +303,13 @@ export const DentedTinPlate: React.FC<{ x: number; y: number; scale?: number; wi
     {withBones && (
       <g stroke="#DFD7C8" strokeWidth="1.6" strokeLinecap="round">
         <path d="M-12 2 L8 -1 M-5 -3 L-2 4 M2 -3 L5 4" />
+      </g>
+    )}
+    {withFishHead && (
+      <g>
+        <ellipse cx={-6} cy={-1} rx={15} ry={5.8} fill="#ECE6D8" stroke="#6E695E" strokeWidth="1" />
+        <ellipse cx={11} cy={-2} rx={9.5} ry={5.5} fill="#8C5939" stroke="#302016" strokeWidth="1.3" />
+        <circle cx={14} cy={-3} r={1.6} fill="#EFECE6" />
       </g>
     )}
   </g>

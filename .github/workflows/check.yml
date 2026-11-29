@@ -47,6 +47,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Studio v3 Compliance Audit
+        run: node tools/v3_audit.mjs
+
       - name: List compositions
         run: npx remotion compositions src/index.ts
 

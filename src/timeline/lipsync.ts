@@ -72,6 +72,33 @@ export function easeInOutCubic(t: number): number {
 }
 
 /**
+ * Canonical single-source-of-truth character speaker family matcher (v3 Upgrade 12 & Section 2).
+ * Maps age/variant speaker IDs (e.g. "ma_elderly", "rasel_adult", "nati_4yo", "imam_saheb")
+ * to canonical role keys ("ma", "rasel", "kamal", "runa", "boro_bhabi", "nati", "imam", "shopkeeper", "clerk").
+ */
+export function canonicalSpeakerRole(speaker?: string | null): string {
+  if (!speaker) return "";
+  const s = speaker.toLowerCase();
+  if (s === "ma" || s.startsWith("ma_")) return "ma";
+  if (s === "rasel" || s.startsWith("rasel_")) return "rasel";
+  if (s === "kamal" || s.startsWith("kamal_")) return "kamal";
+  if (s === "runa" || s.startsWith("runa_")) return "runa";
+  if (s === "boro_bhabi" || s.includes("bhabi")) return "boro_bhabi";
+  if (s === "nati" || s.startsWith("nati_")) return "nati";
+  if (s === "imam" || s.startsWith("imam_")) return "imam";
+  if (s === "shopkeeper" || s === "fishmonger") return "shopkeeper";
+  if (s === "clerk") return "clerk";
+  return s;
+}
+
+export function isSpeakerActive(
+  activeDlg: DialogueSpan | undefined,
+  role: "ma" | "rasel" | "kamal" | "runa" | "boro_bhabi" | "nati" | "imam" | "shopkeeper" | "clerk"
+): boolean {
+  return Boolean(activeDlg && canonicalSpeakerRole(activeDlg.speaker) === role);
+}
+
+/**
  * Look up the exact local frame (relative to shot.startFrame) of a spoken line's start, end, or fractional point.
  * Ensures every visual beat syncs 1:1 with the real forced-aligned narration timestamps.
  */

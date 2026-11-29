@@ -66,6 +66,7 @@ jobs:
           bash tools/gh_release.sh download_asset "$INPUTS_REL_ID" timing.json /tmp/plan/timing.json
           node tools/timeline.mjs /tmp/plan/shots.json /tmp/plan/timing.json /tmp/plan/timeline.json
           node tools/timeline_audit.mjs /tmp/plan/timeline.json
+          node tools/v3_audit.mjs /tmp/plan/timeline.json
           node tools/plan_chunks.mjs /tmp/plan/timeline.json "$RANGE_SPEC" "$MAX_CHUNKS" /tmp/plan/chunk_plan.json
 
           bash tools/gh_release.sh upload_asset "$WORK_REL_ID" /tmp/plan/timeline.json timeline.json application/json
@@ -248,7 +249,7 @@ jobs:
           fi
           ffprobe -v error -print_format json -show_format -show_streams "/tmp/asm/${OUT_NAME}" > /tmp/asm/report.json
           set +e
-          python3 tools/qa_validate.py "/tmp/asm/${OUT_NAME}" "$EXPECTED_TOTAL" /tmp/asm/qa_report.json /tmp/asm/qa_contact_sheet.jpg "$SAMPLE_COUNT"
+          python3 tools/qa_validate.py "/tmp/asm/${OUT_NAME}" "$EXPECTED_TOTAL" /tmp/asm/qa_report.json /tmp/asm/qa_contact_sheet.jpg "$SAMPLE_COUNT" /tmp/asm/timeline.json
           QA_EXIT=$?
           set -e
 
@@ -257,6 +258,12 @@ jobs:
           bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/qa_report.json qa_report.json application/json
           bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/sound_cues.json sound_cues.json application/json
           bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/qa_contact_sheet.jpg qa_contact_sheet.jpg image/jpeg
+          if [ -f /tmp/asm/qa_all68_part1.jpg ]; then
+            bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/qa_all68_part1.jpg qa_all68_part1.jpg image/jpeg
+          fi
+          if [ -f /tmp/asm/qa_all68_part2.jpg ]; then
+            bash tools/gh_release.sh upload_asset "$OUT_REL_ID" /tmp/asm/qa_all68_part2.jpg qa_all68_part2.jpg image/jpeg
+          fi
           rm -rf /tmp/asm
           if [ "$QA_EXIT" -ne 0 ]; then
             echo "QA gate failed — see qa_report.json and qa_contact_sheet.jpg in release" >&2

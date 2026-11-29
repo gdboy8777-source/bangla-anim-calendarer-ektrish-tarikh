@@ -49,12 +49,15 @@ const REPORTING_VERBS = [
   "জিগাইতো",
   "ডাকলো",
   "ডাকতো",
+  "দিতো",
+  "দিলো",
   "উঠলো",
   "গেলো",
   "করতো",
   "বললো",
   "বলতো",
   "বলে",
+  "লিখছে",
 ];
 
 function extractDialogueBeats(utt, speaker, shotStartFrame, shotEndFrame) {
@@ -116,6 +119,7 @@ function extractDialogueBeats(utt, speaker, shotStartFrame, shotEndFrame) {
       if (text && eF > sF) {
         beats.push({
           utterance_id: `${utt.utterance_id}_b${beats.length}`,
+          line_no: utt.line_no,
           speaker,
           text,
           startFrame: sF,

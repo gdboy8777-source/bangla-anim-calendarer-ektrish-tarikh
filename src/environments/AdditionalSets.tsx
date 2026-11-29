@@ -284,13 +284,17 @@ export const SimpleRoomSet: React.FC<{
 
 /**
  * Kamal's Brick Door & Wooden Window Shutter Set (S09_05)
+ * Smooth animated wooden shutter closure (shutterCloseProgress 0 = wide open -> 1 = slammed shut)
  */
 export const KamalDoorWindowSet: React.FC<{
   frame?: number;
   shutterOpen?: boolean;
+  shutterCloseProgress?: number;
   children?: React.ReactNode;
-}> = ({ frame = 0, shutterOpen = true, children }) => {
+}> = ({ frame = 0, shutterOpen = true, shutterCloseProgress, children }) => {
   const fogDrift = (frame * 0.7) % 1920;
+  const closeP = shutterCloseProgress !== undefined ? Math.max(0, Math.min(1, shutterCloseProgress)) : shutterOpen ? 0 : 1;
+  const leafW = Math.max(14, Math.round(165 * closeP));
   return (
     <g>
       <rect x={0} y={0} width={1920} height={1080} fill="#B8C2C8" />
@@ -305,13 +309,13 @@ export const KamalDoorWindowSet: React.FC<{
       <rect x={820} y={320} width={260} height={530} fill="#5C4030" stroke="#241913" strokeWidth="4" />
       <circle cx={1045} cy={585} r={10} fill="#25282C" />
 
-      {/* Window opening where Boro Bhabi looks out & slams wooden shutter */}
+      {/* Window opening where Boro Bhabi looks out & smoothly swings wooden shutters closed */}
       <rect x={1260} y={310} width={330} height={280} fill="#1E252D" stroke="#241913" strokeWidth="4" />
       {children}
-      {!shutterOpen && (
+      {closeP > 0.02 && (
         <g>
-          <rect x={1260} y={310} width={165} height={280} fill="#664835" stroke="#241913" strokeWidth="3.5" />
-          <rect x={1425} y={310} width={165} height={280} fill="#5E4230" stroke="#241913" strokeWidth="3.5" />
+          <rect x={1260} y={310} width={leafW} height={280} fill="#664835" stroke="#241913" strokeWidth="3.5" />
+          <rect x={1590 - leafW} y={310} width={leafW} height={280} fill="#5E4230" stroke="#241913" strokeWidth="3.5" />
         </g>
       )}
 
@@ -407,20 +411,56 @@ export const GraveyardSet: React.FC<{ frame?: number }> = ({ frame = 0 }) => {
 };
 
 /**
- * Dramatic Climax Top-Down Reveal Set (S11_03, S11_05, S12_01, S12_02)
- * Holds the Horlicks jar spill, crumpled taka notes, and the SOLE WARM ACCENT:
+ * Dramatic Climax Top-Down Reveal Set (S11_02, S11_03, S11_05, S12_01, S12_02)
+ * Holds dried-earth/ink-thumb visual rhyme, Horlicks jar spill, crumpled notes, and the SOLE WARM ACCENT:
  * New Blue Wool Sweater (#2B5C8F) + 2 tiny knit caps revealed inside white shroud cloth!
  */
 export const ShroudRevealSet: React.FC<{
-  mode: "jar_spill" | "notes_receipt" | "sweater_reveal";
+  mode: "nail_thumb_rhyme" | "jar_spill" | "notes_receipt" | "sweater_reveal";
   revealProgress?: number;
-}> = ({ mode, revealProgress = 1 }) => {
+  showRaselHand?: boolean;
+  flashThumbRhyme?: boolean;
+}> = ({ mode, revealProgress = 1, showRaselHand = false, flashThumbRhyme = false }) => {
   const spread = Math.max(0, Math.min(1, revealProgress));
   return (
     <g>
       {/* Damp winter dawn courtyard earth backdrop */}
       <rect x={0} y={0} width={1920} height={1080} fill="#8C867B" />
       <rect x={0} y={0} width={1920} height={1080} fill="url(#earthCourtyardTex)" />
+
+      {mode === "nail_thumb_rhyme" && (
+        <g>
+          {flashThumbRhyme ? (
+            /* Brief visual rhyme flash: blue-black ink thumbprint pressed onto registry deed */
+            <g>
+              <rect x={420} y={200} width={1080} height={680} rx={6} fill="#EFE9D5" stroke="#2D2720" strokeWidth="4" />
+              {[0, 1, 2, 3, 4].map((i) => (
+                <line key={i} x1={500} y1={310 + i * 56} x2={1420} y2={310 + i * 56} stroke="#6E6557" strokeWidth="3.5" />
+              ))}
+              <ellipse cx={960} cy={650} rx={64} ry={88} fill="#1E2D59" fillOpacity="0.86" transform="rotate(-12 960 650)" />
+            </g>
+          ) : (
+            /* Macro of Ma's wrinkled elderly hand gripping cloth bundle knot with dried earth under nails */
+            <g>
+              <ClothBundle x={830} y={560} scale={3.1} fuller={true} />
+              <path
+                d="M1120 790 C1060 720, 1020 640, 960 580 C930 550, 965 510, 1015 535 C1060 560, 1130 620, 1210 690 Z"
+                fill="#A98672"
+                stroke="#2A221E"
+                strokeWidth="3.5"
+              />
+              {/* Four rigid wrinkled fingers clutching cloth fold */}
+              {[0, 1, 2, 3].map((i) => (
+                <g key={i} transform={`translate(${940 + i * 32}, ${535 + i * 24}) rotate(${-22 + i * 4})`}>
+                  <rect x={-16} y={-52} width={30} height={64} rx={12} fill="#A37F6B" stroke="#2A221E" strokeWidth="2.8" />
+                  {/* Subtle dried courtyard earth crescent under fingernail */}
+                  <path d="M-10 -44 Q0 -50 10 -44" stroke="#4D4137" strokeWidth="4.5" fill="none" strokeLinecap="round" />
+                </g>
+              ))}
+            </g>
+          )}
+        </g>
+      )}
 
       {mode === "jar_spill" && (
         <g>
@@ -487,25 +527,45 @@ export const ShroudRevealSet: React.FC<{
             <circle cx={0} cy={-32} r={13} fill="#D5DFE8" stroke="#1E2C3A" strokeWidth="2" />
           </g>
 
-          {/* Top unfolding cloth flaps parting cleanly as revealProgress goes 0 -> 1 */}
-          <rect
-            x={420 - spread * 320}
-            y={250}
-            width={Math.max(10, 540 * (1 - spread * 0.72))}
-            height={620}
+          {/* Top unfolding shroud cloth flaps with organic fold lines parting smoothly 0 -> 1 */}
+          <path
+            d={`M${420 - spread * 320} 250 L${420 - spread * 320 + Math.max(10, 540 * (1 - spread * 0.72))} 264 L${410 - spread * 320 + Math.max(10, 520 * (1 - spread * 0.72))} 868 L${415 - spread * 320} 872 Z`}
             fill="#F2F0E9"
             stroke="#44484E"
             strokeWidth="3"
           />
-          <rect
-            x={960 + spread * 460}
-            y={250}
-            width={Math.max(10, 540 * (1 - spread * 0.72))}
-            height={620}
+          <path
+            d={`M${960 + spread * 460} 262 L${960 + spread * 460 + Math.max(10, 540 * (1 - spread * 0.72))} 250 L${968 + spread * 460 + Math.max(10, 540 * (1 - spread * 0.72))} 870 L${954 + spread * 460} 866 Z`}
             fill="#E9E6DE"
             stroke="#44484E"
             strokeWidth="3"
           />
+
+          {/* Rasel's trembling hand gently reaching to touch the blue wool sweater edge in S12_02 */}
+          {showRaselHand && (
+            <g transform={`translate(${Math.round(585 + spread * 145)}, ${Math.round(770 - spread * 125)})`}>
+              <path
+                d="M-210 180 C-140 115, -70 60, -10 10 C12 -8, 36 -2, 32 20 C24 38, -28 90, -120 220 Z"
+                fill="#A87E62"
+                stroke="#261E19"
+                strokeWidth="3.2"
+              />
+              {/* Extended fingertips gently brushing wool texture */}
+              {[0, 1, 2, 3].map((i) => (
+                <ellipse
+                  key={i}
+                  cx={14 + i * 16}
+                  cy={-4 + i * 11}
+                  rx={16}
+                  ry={7.5}
+                  fill="#A37A5E"
+                  stroke="#261E19"
+                  strokeWidth="2.2"
+                  transform={`rotate(${-34 + i * 7} ${14 + i * 16} ${-4 + i * 11})`}
+                />
+              ))}
+            </g>
+          )}
 
           {/* Subtle faded hem of Ma's thin cotton sari in bottom corner for emotional contrast */}
           <path d="M0 920 Q340 870 620 1080 L0 1080 Z" fill={HERO_COLORS.maSariBase} stroke="#363430" strokeWidth="2.5" />

@@ -5,7 +5,14 @@ import { ExpressiveEyes, Expression, MouthShape, PhoneticMouth } from "./MouthAn
 
 export type MaAge = "elderly" | "mid_age" | "young_widow";
 export type MaPosture = "standing" | "walking" | "sitting" | "curled";
-export type MaArmAction = "default" | "holding_mug" | "holding_plate" | "holding_inhaler" | "reaching_out";
+export type MaArmAction =
+  | "default"
+  | "holding_mug"
+  | "holding_plate"
+  | "holding_inhaler"
+  | "reaching_out"
+  | "stamping_thumb"
+  | "offering_sweet";
 
 export type MaRigProps = {
   x: number;
@@ -251,6 +258,27 @@ export const MaRig: React.FC<MaRigProps> = ({
             />
             <circle cx={24 - actionLift * 6} cy={-132 - actionLift * 28} r={6} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
           </g>
+        ) : armAction === "offering_sweet" ? (
+          <g>
+            {/* Ma gently extends hand holding a small white batasha sweet toward grandson */}
+            <path
+              d={`M-14 -132 C-6 -108, 16 -100, ${44 + actionLift * 14} ${-104 - actionLift * 8}`}
+              stroke={sariMain}
+              strokeWidth="12"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d={`M-14 -132 C-6 -108, 16 -100, ${44 + actionLift * 14} ${-104 - actionLift * 8}`}
+              stroke="#211D1A"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <ellipse cx={47 + actionLift * 14} cy={-104 - actionLift * 8} rx={7} ry={4.6} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
+            {/* Small white sugar batasha sweet resting cleanly in open palm */}
+            <ellipse cx={50 + actionLift * 14} cy={-109 - actionLift * 8} rx={5.5} ry={3.2} fill="#F2ECE0" stroke="#9B8E7A" strokeWidth="1.2" />
+          </g>
         ) : (
           <g>
             <path
@@ -411,27 +439,59 @@ export const MaRig: React.FC<MaRigProps> = ({
           />
         )}
 
-        {/* Tapered front arm & natural hand */}
-        <path
-          d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${20 + stoop * 0.8} ${-bodyH * 0.65}, ${27 + stoop - stride * 4} ${-bodyH * 0.58}, ${33 + stoop - stride * 5} ${-bodyH * 0.53}`}
-          stroke={sariMain}
-          strokeWidth="11.5"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <path
-          d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${20 + stoop * 0.8} ${-bodyH * 0.65}, ${27 + stoop - stride * 4} ${-bodyH * 0.58}, ${33 + stoop - stride * 5} ${-bodyH * 0.53}`}
-          stroke="#211D1A"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          fill="none"
-        />
-        <path
-          d={`M${31 + stoop - stride * 5} ${-bodyH * 0.55} C${36 + stoop - stride * 5} ${-bodyH * 0.56}, ${40 + stoop - stride * 5} ${-bodyH * 0.52}, ${38 + stoop - stride * 5} ${-bodyH * 0.48} C${35 + stoop - stride * 5} ${-bodyH * 0.47}, ${30 + stoop - stride * 5} ${-bodyH * 0.49}, ${31 + stoop - stride * 5} ${-bodyH * 0.55} Z`}
-          fill={skinBase}
-          stroke="#211D1A"
-          strokeWidth="1.5"
-        />
+        {/* Tapered front arm & natural hand (supports stamping_thumb in S03_06 registry office) */}
+        {armAction === "stamping_thumb" ? (
+          <g>
+            <path
+              d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${32 + actionLift * 12} ${-bodyH * 0.68}, ${54 + actionLift * 24} ${-bodyH * 0.56 + actionLift * 26}, ${74 + actionLift * 28} ${-bodyH * 0.44 + actionLift * 36}`}
+              stroke={sariMain}
+              strokeWidth="11.5"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${32 + actionLift * 12} ${-bodyH * 0.68}, ${54 + actionLift * 24} ${-bodyH * 0.56 + actionLift * 26}, ${74 + actionLift * 28} ${-bodyH * 0.44 + actionLift * 36}`}
+              stroke="#211D1A"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <ellipse
+              cx={77 + actionLift * 28}
+              cy={-bodyH * 0.43 + actionLift * 36}
+              rx={7}
+              ry={5}
+              fill={skinBase}
+              stroke="#211D1A"
+              strokeWidth="1.4"
+            />
+            {/* Blue-black registry ink stain visible on thumb */}
+            <circle cx={81 + actionLift * 28} cy={-bodyH * 0.42 + actionLift * 36} r={3.2} fill="#1E2D59" />
+          </g>
+        ) : (
+          <g>
+            <path
+              d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${20 + stoop * 0.8} ${-bodyH * 0.65}, ${27 + stoop - stride * 4} ${-bodyH * 0.58}, ${33 + stoop - stride * 5} ${-bodyH * 0.53}`}
+              stroke={sariMain}
+              strokeWidth="11.5"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${20 + stoop * 0.8} ${-bodyH * 0.65}, ${27 + stoop - stride * 4} ${-bodyH * 0.58}, ${33 + stoop - stride * 5} ${-bodyH * 0.53}`}
+              stroke="#211D1A"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d={`M${31 + stoop - stride * 5} ${-bodyH * 0.55} C${36 + stoop - stride * 5} ${-bodyH * 0.56}, ${40 + stoop - stride * 5} ${-bodyH * 0.52}, ${38 + stoop - stride * 5} ${-bodyH * 0.48} C${35 + stoop - stride * 5} ${-bodyH * 0.47}, ${30 + stoop - stride * 5} ${-bodyH * 0.49}, ${31 + stoop - stride * 5} ${-bodyH * 0.55} Z`}
+              fill={skinBase}
+              stroke="#211D1A"
+              strokeWidth="1.5"
+            />
+          </g>
+        )}
 
         {/* Head & Neck */}
         <g transform={`translate(${stoop + 3}, ${-bodyH * 0.89 + breathOffset}) rotate(${isElderly ? 6 : 0})`}>

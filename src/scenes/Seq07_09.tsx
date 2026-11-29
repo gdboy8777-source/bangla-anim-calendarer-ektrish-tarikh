@@ -18,12 +18,14 @@ import { ChildBoyRig, SupportingAdultRig } from "../characters/SupportingRigs";
 import { ClothBundle, DentedTinPlate } from "../props/HeroProps";
 import { DialogueBubble, ScreenRect } from "../bubbles/DialogueBubble";
 import {
+  canonicalSpeakerRole,
   easeInOutCubic,
   getActiveDialogue,
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
   isBlinkingAtFrame,
+  isSpeakerActive,
 } from "../timeline/lipsync";
 import type { FullSceneProps } from "./Seq01_03";
 
@@ -42,7 +44,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     avoidRects: ScreenRect[]
   ) => {
     if (!activeDlg) return null;
-    const pos = posMap[activeDlg.speaker] ?? { x: 960, y: 205, tail: "bottom-center" as const };
+    const role = canonicalSpeakerRole(activeDlg.speaker);
+    const pos = posMap[activeDlg.speaker] ?? posMap[role] ?? { x: 960, y: 205, tail: "bottom-center" as const };
     return (
       <DialogueBubble
         text={activeDlg.text}
@@ -74,8 +77,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S07_02": {
-      const maSpk = activeDlg?.speaker === "ma";
-      const shopSpk = activeDlg?.speaker === "shopkeeper";
+      const maSpk = isSpeakerActive(activeDlg, "ma");
+      const shopSpk = isSpeakerActive(activeDlg, "shopkeeper");
       const walkAwayStart = getLineLocalFrame(shot, 92, 0.35, 0.72);
       const maX = interpolate(localFrame, [0, walkAwayStart, dur], [760, 760, 320], {
         extrapolateLeft: "clamp",
@@ -125,7 +128,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S07_03": {
-      const runaSpk = activeDlg?.speaker === "runa";
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -169,8 +172,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S08_01": {
-      const boySpk = activeDlg?.speaker === "nati";
-      const maSpk = activeDlg?.speaker === "ma";
+      const boySpk = isSpeakerActive(activeDlg, "nati");
+      const maSpk = isSpeakerActive(activeDlg, "ma");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -217,8 +220,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S08_02": {
-      const boySpk = activeDlg?.speaker === "nati";
-      const maSpk = activeDlg?.speaker === "ma";
+      const boySpk = isSpeakerActive(activeDlg, "nati");
+      const maSpk = isSpeakerActive(activeDlg, "ma");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -264,7 +267,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S08_03": {
-      const runaSpk = activeDlg?.speaker === "runa";
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
       const exitStart = getLineLocalFrame(shot, 108, 0.0, 0.55);
       const runaX = interpolate(localFrame, [0, exitStart, dur], [880, 880, 420], {
         extrapolateLeft: "clamp",
@@ -356,8 +359,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_02": {
-      const runaSpk = activeDlg?.speaker === "runa";
-      const maSpk = activeDlg?.speaker === "ma";
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
+      const maSpk = isSpeakerActive(activeDlg, "ma");
       const isDrawing = localFrame < getLineLocalFrame(shot, 114, 0.0, 0.35);
       return (
         <AbsoluteFill>
@@ -429,8 +432,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_04": {
-      const runaSpk = activeDlg?.speaker === "runa";
-      const maSpk = activeDlg?.speaker === "ma";
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
+      const maSpk = isSpeakerActive(activeDlg, "ma");
       const maX = interpolate(localFrame, [dur * 0.65, dur], [1345, 960], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
@@ -486,16 +489,22 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_05": {
-      const bhabiSpk = activeDlg?.speaker === "boro_bhabi";
-      const maSpk = activeDlg?.speaker === "ma";
+      const bhabiSpk = isSpeakerActive(activeDlg, "boro_bhabi");
+      const maSpk = isSpeakerActive(activeDlg, "ma");
       const slamFrame = getLineLocalFrame(shot, 124, 0.3, 0.82);
-      const shutterOpen = localFrame < slamFrame;
+      const shutterCloseProgress = easeInOutCubic(
+        interpolate(localFrame, [Math.max(0, slamFrame - 12), slamFrame], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      );
+      const shutterOpen = shutterCloseProgress < 0.92;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + eased * 0.12} focusX={960} focusY={590}>
-              <KamalDoorWindowSet frame={globalFrame} shutterOpen={shutterOpen}>
+              <KamalDoorWindowSet frame={globalFrame} shutterOpen={shutterOpen} shutterCloseProgress={shutterCloseProgress}>
                 {shutterOpen && (
                   <BoroBhabiRig
                     x={1425}
@@ -540,8 +549,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_06": {
-      const maSpk = activeDlg?.speaker === "ma";
-      const raselSpk = activeDlg?.speaker === "rasel";
+      const maSpk = isSpeakerActive(activeDlg, "ma");
+      const raselSpk = isSpeakerActive(activeDlg, "rasel");
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -587,15 +596,16 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_07": {
-      const runaSpk = activeDlg?.speaker === "runa";
-      const raselSpk = activeDlg?.speaker === "rasel";
-      const maSpk = activeDlg?.speaker === "ma";
+      const runaSpk = isSpeakerActive(activeDlg, "runa");
+      const raselSpk = isSpeakerActive(activeDlg, "rasel");
+      const maSpk = isSpeakerActive(activeDlg, "ma");
       const walkOffStart = getLineLocalFrame(shot, 132, 0.0, 0.56);
       const raselX = interpolate(localFrame, [0, walkOffStart, dur], [1110, 1110, 2060], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       });
       const raselWalking = localFrame >= walkOffStart;
+      const raselWalkPhase = raselWalking ? ((raselX - 1110) / 48) * Math.PI : 0;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -631,6 +641,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                     y={848}
                     scale={1.14}
                     facing={raselWalking ? "right" : "left"}
+                    walkPhase={raselWalkPhase}
                     expression="guilty"
                     mouthShape={getMouthShapeAtFrame(lipsync, globalFrame, raselSpk)}
                   />
