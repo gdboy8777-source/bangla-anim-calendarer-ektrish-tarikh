@@ -61,7 +61,7 @@ export const WallCalendarCloseUpSet: React.FC<{
               y={0}
               scale={3.15}
               crossedUntil={fadeCrossesProgress > 0.7 ? 0 : crossedUntil}
-              highlightDay31={highlightDay31}
+              highlight31={highlightDay31}
             />
           </g>
         )}
@@ -345,8 +345,8 @@ export const VillageRoadNightSet: React.FC<{
       <rect x={0} y={0} width={1920} height={620} fill={`url(#vrSky_${mood})`} />
       {/* Distant tin village roofs & bamboo silhouettes */}
       <path d="M0 570 Q280 430 620 510 T1320 460 T1920 520 L1920 650 L0 650 Z" fill={p.distantTrees} />
-      <polygon points="180,550 320,490 460,550" fill={p.midgroundStructures} />
-      <polygon points="1340,560 1520,495 1690,560" fill={p.midgroundStructures} />
+      <polygon points="180,550 320,490 460,550" fill={p.tinRoof} />
+      <polygon points="1340,560 1520,495 1690,560" fill={p.tinRoof} />
       {/* Winding rural mud road */}
       <rect x={0} y={620} width={1920} height={460} fill={p.groundFar} />
       <polygon points="790,620 1130,620 1560,1080 340,1080" fill={p.groundNear} />
@@ -364,8 +364,8 @@ export const VillageRoadNightSet: React.FC<{
       {children}
 
       {/* Layered Poush winter fog */}
-      <ellipse cx={fogX - 200} cy={650} rx={720} ry={92} fill={p.mistColor} fillOpacity={p.mistOpacity} filter="url(#softMistBlur)" />
-      <ellipse cx={(fogX + 950) % 2100 - 200} cy={860} rx={680} ry={85} fill={p.mistColor} fillOpacity={p.mistOpacity * 0.9} filter="url(#softMistBlur)" />
+      <ellipse cx={fogX - 200} cy={650} rx={720} ry={92} fill={p.fogColor} fillOpacity={p.fogOpacity} filter="url(#softMistBlur)" />
+      <ellipse cx={(fogX + 950) % 2100 - 200} cy={860} rx={680} ry={85} fill={p.fogColor} fillOpacity={p.fogOpacity * 0.9} filter="url(#softMistBlur)" />
       <rect x={0} y={0} width={1920} height={1080} fill={p.ambientCoolOverlay} fillOpacity={p.ambientCoolOpacity} pointerEvents="none" />
     </g>
   );
@@ -400,7 +400,7 @@ export const GraveyardSet: React.FC<{ frame?: number }> = ({ frame = 0 }) => {
         <path key={i} d={`M${gx} 875 Q${gx + sway} 825 ${gx + sway * 1.4} 785`} stroke="#5E6952" strokeWidth="4" fill="none" />
       ))}
 
-      <ellipse cx={960} cy={620} rx={920} ry={95} fill={p.mistColor} fillOpacity="0.34" filter="url(#softMistBlur)" />
+      <ellipse cx={960} cy={620} rx={920} ry={95} fill={p.fogColor} fillOpacity="0.34" filter="url(#softMistBlur)" />
       <rect x={0} y={0} width={1920} height={1080} fill={p.ambientCoolOverlay} fillOpacity={p.ambientCoolOpacity} pointerEvents="none" />
     </g>
   );
