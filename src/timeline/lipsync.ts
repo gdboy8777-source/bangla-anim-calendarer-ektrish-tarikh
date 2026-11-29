@@ -92,7 +92,7 @@ export function canonicalSpeakerRole(speaker?: string | null): string {
 }
 
 export function isSpeakerActive(
-  activeDlg: DialogueSpan | undefined,
+  activeDlg: DialogueSpan | null | undefined,
   role: "ma" | "rasel" | "kamal" | "runa" | "boro_bhabi" | "nati" | "imam" | "shopkeeper" | "clerk"
 ): boolean {
   return Boolean(activeDlg && canonicalSpeakerRole(activeDlg.speaker) === role);
