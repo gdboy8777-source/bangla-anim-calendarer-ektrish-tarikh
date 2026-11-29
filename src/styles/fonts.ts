@@ -7,3 +7,6 @@ import "@fontsource/noto-serif-bengali/700.css";
 
 export const BENGALI_SANS = '"Noto Sans Bengali", sans-serif';
 export const BENGALI_SERIF = '"Noto Serif Bengali", serif';
+export const FONT_BENGALI_SANS = BENGALI_SANS;
+export const FONT_BENGALI_SERIF = BENGALI_SERIF;
+

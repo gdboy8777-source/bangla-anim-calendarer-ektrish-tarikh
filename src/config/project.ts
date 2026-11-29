@@ -21,3 +21,6 @@ export const projectConfig = {
   },
   renderQuality: "final",
 } as const;
+
+export const PROJECT_CONFIG = projectConfig;
+

@@ -86,24 +86,35 @@ jobs:
           JOB_JSON: ${{ inputs.job }}
         run: |
           SCALE=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.scale // 0.5')
+          # Bundle once for fast multi-still rendering
+          npx remotion bundle src/index.ts --out-dir=out/bundle --log=error
+
+          # Render LookApproval frames if requested (Stop 2)
+          LOOK_FRAMES=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.look_frames // [] | .[]')
+          for lf in $LOOK_FRAMES; do
+            PAD=$(printf "%02d" "$lf")
+            npx remotion still out/bundle LookApproval "out/preview_stills/look_${PAD}.png" \
+              --frame="$lf" --scale="$SCALE" --log=error
+          done
+
           # Render model sheets if requested
           SHEETS=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.sheets // [] | .[]')
           for sh in $SHEETS; do
-            npx remotion still src/index.ts Sheet "out/preview_stills/sheet_${sh}.png" \
+            npx remotion still out/bundle Sheet "out/preview_stills/sheet_${sh}.png" \
               --frame=0 --scale="$SCALE" --props="{\"sheetId\":\"${sh}\"}" --log=error
           done
 
           # Render shot stills if requested
           SHOTS=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.shots // [] | .[]')
           for shot_id in $SHOTS; do
-            npx remotion still src/index.ts Scene "out/preview_stills/shot_${shot_id}.png" \
+            npx remotion still out/bundle Scene "out/preview_stills/shot_${shot_id}.png" \
               --frame=12 --scale="$SCALE" --props="{\"dataSource\":\"private\",\"shotId\":\"${shot_id}\"}" --log=error
           done
 
           # Render explicit Film frames if requested
           FRAMES=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.frames // [] | .[]')
           for fr in $FRAMES; do
-            npx remotion still src/index.ts Film "out/preview_stills/frame_${fr}.png" \
+            npx remotion still out/bundle Film "out/preview_stills/frame_${fr}.png" \
               --frame="$fr" --scale="$SCALE" --props="{\"dataSource\":\"private\"}" --log=error
           done
 
@@ -111,7 +122,7 @@ jobs:
           BENCH_SHOT=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.benchmark_shot // empty')
           if [ -n "$BENCH_SHOT" ]; then
             T0=$(date +%s%3N)
-            npx remotion render src/index.ts Scene out/bench.mp4 \
+            npx remotion render out/bundle Scene out/bench.mp4 \
               --frames=0-23 --scale=1 --codec=h264 --crf=17 --pixel-format=yuv420p \
               --props="{\"dataSource\":\"private\",\"shotId\":\"${BENCH_SHOT}\"}" --log=error
             T1=$(date +%s%3N)

@@ -3,6 +3,7 @@ import { CalculateMetadataFunction, Composition, staticFile } from "remotion";
 import demoTimeline from "../demo/demo_shots.json";
 import { projectConfig } from "./config/project";
 import { Film } from "./compositions/Film";
+import { LookApproval } from "./compositions/LookApproval";
 import { ModelSheet } from "./compositions/ModelSheet";
 import { ScenePreview } from "./compositions/ScenePreview";
 import { FilmProps, ScenePreviewProps, TimelineData } from "./timeline/types";
@@ -87,6 +88,14 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{
           sheetId: "demo-sheet",
         }}
+      />
+      <Composition
+        id="LookApproval"
+        component={LookApproval}
+        durationInFrames={6}
+        fps={projectConfig.fps}
+        width={projectConfig.width}
+        height={projectConfig.height}
       />
     </>
   );
