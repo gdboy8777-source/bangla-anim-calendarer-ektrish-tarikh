@@ -982,17 +982,25 @@ export const CharacterBust: React.FC<{
           fill="none"
         />
 
-        {/* Authentic Bengali Adult Garment Necklines (ZERO vampire collar spikes!) */}
+        {/* Authentic Bengali Adult Garment Necklines (clamped strictly inside shoulder contour — ZERO floating triangles!) */}
         {!isChild && spec.isFemale && (
           <g>
             <path
-              d="M-50 96 Q4 146 58 96 L44 82 L-38 82 Z"
+              d={
+                spec.isElderly
+                  ? "M-34 109 Q2 148 36 109 L34 105 L-32 105 Z"
+                  : "M-38 98 Q4 142 44 98 L40 94 L-36 94 Z"
+              }
               fill={spec.skin}
               stroke="#241D1A"
-              strokeWidth="2.8"
+              strokeWidth="2.6"
             />
             <path
-              d="M-148 134 C-38 216, 56 310, 136 450 L220 450 C138 292, 42 188, -76 106 Z"
+              d={
+                spec.isElderly
+                  ? "M-126 144 C-32 214, 50 308, 128 450 L204 450 C124 294, 38 192, -64 118 Z"
+                  : "M-148 134 C-38 216, 56 310, 136 450 L220 450 C138 292, 42 188, -76 106 Z"
+              }
               fill={spec.outfitMain}
               stroke="#221C1A"
               strokeWidth="3.2"

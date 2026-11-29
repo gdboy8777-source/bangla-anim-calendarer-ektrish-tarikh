@@ -1,6 +1,6 @@
 import React from "react";
 import { HERO_COLORS } from "../styles/palette";
-import { HandTorch } from "../props/HeroProps";
+import { AsthmaInhaler, HandTorch } from "../props/HeroProps";
 import { ExpressiveEyes, Expression, MouthShape, PhoneticMouth } from "./MouthAndFace";
 
 type CommonRigProps = {
@@ -27,8 +27,17 @@ export const RaselRig: React.FC<
     variant?: "adult" | "present" | "child_7";
     age?: "adult" | "present";
     wearingBlueSweater?: boolean;
-    posture?: "standing" | "seated" | "kneeling" | "hunched";
-    armPose?: "neutral" | "holding_torch" | "clutching_sweater" | "head_bowed" | "hugging_feet" | "holding_head";
+    posture?: "standing" | "seated" | "seated_chair" | "kneeling" | "hunched";
+    armPose?:
+      | "neutral"
+      | "holding_torch"
+      | "torch_down"
+      | "clutching_sweater"
+      | "head_bowed"
+      | "hugging_feet"
+      | "holding_head"
+      | "writing"
+      | "holding_inhaler";
     torchAngleDeg?: number;
     torchBeamLength?: number;
     holdingBag?: boolean;
@@ -139,26 +148,89 @@ export const RaselRig: React.FC<
   const bob = isWalking ? Math.abs(Math.cos(walkPhase)) * 4.5 : 0;
   const leftFootLift = isWalking ? Math.max(0, -Math.cos(walkPhase)) * 6 : 0;
   const rightFootLift = isWalking ? Math.max(0, Math.cos(walkPhase)) * 6 : 0;
-  const torsoDropY = posture === "kneeling" ? 86 : posture === "hunched" ? 18 : posture === "seated" ? 68 : -bob;
-  const torsoLeanDeg = posture === "kneeling" ? (armPose === "hugging_feet" ? 28 : 14) : posture === "hunched" ? 16 : 0;
+  // Exact seamless waist-overlap drops (ZERO floating-torso gap!)
+  const torsoDropY =
+    posture === "kneeling"
+      ? 96
+      : posture === "hunched"
+        ? 18
+        : posture === "seated"
+          ? 100
+          : posture === "seated_chair"
+            ? 62
+            : -bob;
+  const torsoLeanDeg =
+    posture === "kneeling"
+      ? armPose === "hugging_feet"
+        ? 28
+        : 14
+      : posture === "hunched"
+        ? 16
+        : armPose === "writing"
+          ? 11
+          : armPose === "torch_down"
+            ? 14
+            : 0;
+  const effHeadTilt =
+    headTiltDeg !== 0
+      ? headTiltDeg
+      : armPose === "torch_down"
+        ? 20
+        : armPose === "writing"
+          ? 14
+          : 0;
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
       {showContactShadow && (
-        <ellipse cx={0} cy={2} rx={posture === "kneeling" ? 56 : 45} ry={10} fill="#12161B" fillOpacity="0.32" />
+        <ellipse
+          cx={posture === "seated_chair" ? 16 : 0}
+          cy={2}
+          rx={posture === "kneeling" || posture === "seated" ? 56 : 45}
+          ry={10}
+          fill="#12161B"
+          fillOpacity="0.32"
+        />
       )}
       {posture === "kneeling" ? (
         <g>
           {/* Kneeling folded legs & tucked shoes grounded firmly on earth */}
-          <path d="M-38 -10 C-26 -46, 26 -46, 34 -12 L24 -4 L-36 -4 Z" fill="#393E44" stroke="#1C1F22" strokeWidth="2" />
+          <path d="M-38 -8 C-30 -48, 28 -48, 36 -10 L26 -3 L-36 -3 Z" fill="#393E44" stroke="#1C1F22" strokeWidth="2" />
+          <path d="M-16 -38 Q6 -26 24 -12" stroke="#24282C" strokeWidth="2" fill="none" />
           <ellipse cx={-34} cy={-3} rx={13} ry={5} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
         </g>
       ) : posture === "seated" ? (
         <g>
-          {/* Seated cross-legged / dining posture */}
-          <path d="M-42 -12 C-34 -56, 36 -56, 44 -12 C34 2, -34 2, -42 -12 Z" fill="#393E44" stroke="#1C1F22" strokeWidth="2" />
-          <ellipse cx={-28} cy={-3} rx={12} ry={4.8} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
-          <ellipse cx={28} cy={-3} rx={12} ry={4.8} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+          {/* Cross-legged floor-seated trousers (hip joins seamlessly with torso bottom at y=-38 — ZERO gap!) */}
+          <path
+            d="M-48 -10 C-46 -40, -18 -50, 0 -46 C18 -50, 46 -40, 48 -10 C44 2, 16 4, 0 0 C-16 4, -44 2, -48 -10 Z"
+            fill="#393E44"
+            stroke="#1C1F22"
+            strokeWidth="2"
+          />
+          {/* Crossed knee crease folds & tucked ankles/feet */}
+          <path d="M-40 -18 C-18 -26, 8 -20, 32 -8 M40 -18 C20 -26, -6 -22, -26 -8" stroke="#23272B" strokeWidth="2.2" fill="none" />
+          <ellipse cx={-28} cy={-2} rx={12} ry={4.6} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+          <ellipse cx={28} cy={-2} rx={12} ry={4.6} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
+        </g>
+      ) : posture === "seated_chair" ? (
+        <g>
+          {/* Chair-seated 3/4 legs: horizontal thighs resting on seat (y=-82..-54) + bent knee + vertical trouser shins + grounded shoes! */}
+          <path
+            d="M-18 -74 C6 -78, 36 -74, 46 -60 L46 -6 L30 -6 L30 -52 C14 -50, -8 -52, -22 -56 Z"
+            fill="#2E3338"
+            stroke="#1C1F22"
+            strokeWidth="1.8"
+          />
+          <ellipse cx={42} cy={-3} rx={13} ry={4.8} fill="#221D1A" stroke="#141110" strokeWidth="1.4" />
+          <path
+            d="M-30 -84 C-4 -88, 38 -86, 56 -68 C62 -58, 58 -16, 54 -5 L32 -5 C32 -28, 32 -48, 24 -54 C6 -52, -16 -54, -30 -58 Z"
+            fill="#393E44"
+            stroke="#1C1F22"
+            strokeWidth="2"
+          />
+          <path d="M24 -54 C36 -58, 48 -62, 54 -68" stroke="#23272B" strokeWidth="2.2" fill="none" />
+          <ellipse cx={48} cy={-2} rx={14} ry={5} fill="#2A2421" stroke="#141110" strokeWidth="1.4" />
         </g>
       ) : (
         <g>
@@ -188,53 +260,97 @@ export const RaselRig: React.FC<
       <g transform={`translate(0, ${torsoDropY}) rotate(${torsoLeanDeg}, 0, -138)`}>
       {/* Natural sloped torso (Office shirt OR Ma's new blue wool sweater) */}
       <path
-        d="M-10 -234 C-22 -232, -31 -224, -33 -212 L-30 -138 L30 -138 L33 -212 C31 -224, 22 -232, 10 -234 Z"
+        d="M-10 -234 C-22 -232, -31 -224, -33 -212 L-30 -134 L30 -134 L33 -212 C31 -224, 22 -232, 10 -234 Z"
         fill={shirtFill}
         stroke="#1B1F24"
         strokeWidth="2"
       />
       {isPresent && (
         <path
-          d="M-10 -233 C-21 -231, -30 -223, -32 -211 L-29 -139 L29 -139 L32 -211 C30 -223, 21 -231, 10 -233 Z"
+          d="M-10 -233 C-21 -231, -30 -223, -32 -211 L-29 -135 L29 -135 L32 -211 C30 -223, 21 -231, 10 -233 Z"
           fill="url(#woolKnitTex)"
         />
       )}
-      <path d="M-31 -216 L-12 -224 L-15 -139 L-29 -139 Z" fill={shirtShadow} fillOpacity="0.42" />
+      <path d="M-31 -216 L-12 -224 L-15 -135 L-29 -135 Z" fill={shirtShadow} fillOpacity="0.42" />
       {isPresent ? (
         <g>
           <path d="M-11 -234 L0 -216 L11 -234" fill="#CBD0D3" stroke="#1E2328" strokeWidth="1.5" />
           <path d="M-14 -233 L0 -212 L14 -233" fill="none" stroke={HERO_COLORS.sweaterBlueLight} strokeWidth="3.8" />
-          <rect x={-30} y={-147} width={60} height={9} fill={HERO_COLORS.sweaterBlueDark} />
+          <rect x={-30} y={-143} width={60} height={9} fill={HERO_COLORS.sweaterBlueDark} />
         </g>
       ) : (
         <g>
           <path d="M-10 -234 L0 -218 L10 -234" fill="none" stroke="#858E94" strokeWidth="1.9" />
-          <line x1={0} y1={-218} x2={0} y2={-140} stroke="#9BA3A8" strokeWidth="1.3" />
+          <line x1={0} y1={-218} x2={0} y2={-136} stroke="#9BA3A8" strokeWidth="1.3" />
         </g>
       )}
 
-      {/* Natural curved sleeves & tapered hands (supports holding_torch with physically anchored HandTorch beam!) */}
+      {/* Natural curved sleeves & tapered hands */}
       <path
         d={
           posture === "kneeling"
             ? "M-26 -216 C-12 -184, 16 -156, 38 -142 L30 -134 C8 -150, -18 -178, -32 -204 Z"
-            : `M-31 -218 C${-38 + stride * 8} -194, ${-40 + stride * 12} -168, ${-38 + stride * 14} -144 L${-27 + stride * 14} -144 C${-26 + stride * 10} -166, ${-24 + stride * 6} -188, -22 -204 Z`
+            : armPose === "writing"
+              ? "M-24 -216 C-12 -188, 12 -168, 42 -162 L38 -150 C6 -158, -20 -180, -32 -204 Z"
+              : `M-31 -218 C${-38 + stride * 8} -194, ${-40 + stride * 12} -168, ${-38 + stride * 14} -144 L${-27 + stride * 14} -144 C${-26 + stride * 10} -166, ${-24 + stride * 6} -188, -22 -204 Z`
         }
         fill={shirtFill}
         stroke="#1B1F24"
         strokeWidth="1.9"
       />
-      {armPose === "holding_torch" ? (
+      {armPose === "holding_torch" || armPose === "torch_down" ? (
         <g>
-          {/* Front arm raised naturally forward gripping the ribbed hand flashlight! */}
+          {/* Front arm angled downward (torch_down) or forward gripping the ribbed hand flashlight! */}
           <path
-            d="M26 -216 C40 -196, 52 -178, 68 -170 L64 -158 C44 -166, 30 -184, 18 -204 Z"
+            d={
+              armPose === "torch_down"
+                ? "M24 -216 C38 -192, 54 -168, 70 -144 L59 -136 C42 -160, 28 -182, 16 -202 Z"
+                : "M26 -216 C40 -196, 52 -178, 68 -170 L64 -158 C44 -166, 30 -184, 18 -204 Z"
+            }
             fill={shirtFill}
             stroke="#1B1F24"
             strokeWidth="1.9"
           />
-          <HandTorch x={74} y={-163} angleDeg={torchAngleDeg} beamOn={true} beamLength={torchBeamLength} />
-          <ellipse cx={68} cy={-163} rx={6.5} ry={5.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
+          <HandTorch
+            x={armPose === "torch_down" ? 72 : 74}
+            y={armPose === "torch_down" ? -138 : -163}
+            angleDeg={armPose === "torch_down" ? (torchAngleDeg !== 4 ? torchAngleDeg : 32) : torchAngleDeg}
+            beamOn={true}
+            beamLength={torchBeamLength}
+          />
+          <ellipse
+            cx={armPose === "torch_down" ? 66 : 68}
+            cy={armPose === "torch_down" ? -140 : -163}
+            rx={6.8}
+            ry={5.6}
+            fill={skinBase}
+            stroke="#211D1A"
+            strokeWidth="1.5"
+          />
+        </g>
+      ) : armPose === "writing" ? (
+        <g>
+          {/* Front arm bent naturally onto study desk gripping a blue ballpoint pen */}
+          <path
+            d="M24 -216 C32 -188, 44 -166, 68 -154 L63 -143 C36 -156, 22 -180, 16 -204 Z"
+            fill={shirtFill}
+            stroke="#1B1F24"
+            strokeWidth="1.9"
+          />
+          <ellipse cx={68} cy={-148} rx={7} ry={5} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
+          <line x1={65} y1={-152} x2={82} y2={-140} stroke="#244B7A" strokeWidth="3.2" strokeLinecap="round" />
+        </g>
+      ) : armPose === "holding_inhaler" ? (
+        <g>
+          {/* Seated Rasel holding Ma's empty blue asthma inhaler gently over his lap */}
+          <path
+            d="M24 -216 C32 -186, 38 -162, 48 -144 L36 -138 C26 -158, 20 -182, 16 -204 Z"
+            fill={shirtFill}
+            stroke="#1B1F24"
+            strokeWidth="1.9"
+          />
+          <AsthmaInhaler x={50} y={-142} scale={0.56} rotation={-18} mode="empty" />
+          <ellipse cx={45} cy={-139} rx={6.8} ry={5} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
         </g>
       ) : (
         <g>
@@ -265,13 +381,15 @@ export const RaselRig: React.FC<
         d={
           posture === "kneeling"
             ? "M32 -142 C38 -140, 44 -135, 41 -129 C36 -127, 29 -131, 29 -138 Z"
-            : `M${-37 + stride * 14} -144 C${-39 + stride * 14} -136, ${-34 + stride * 14} -131, ${-29 + stride * 14} -133 C${-26 + stride * 14} -136, ${-27 + stride * 14} -142, ${-29 + stride * 14} -144 Z`
+            : armPose === "writing"
+              ? "M38 -160 C44 -158, 48 -153, 45 -148 C40 -147, 35 -151, 35 -156 Z"
+              : `M${-37 + stride * 14} -144 C${-39 + stride * 14} -136, ${-34 + stride * 14} -131, ${-29 + stride * 14} -133 C${-26 + stride * 14} -136, ${-27 + stride * 14} -142, ${-29 + stride * 14} -144 Z`
         }
         fill={skinBase}
         stroke="#211D1A"
         strokeWidth="1.5"
       />
-      {posture === "standing" && armPose !== "holding_torch" && (
+      {posture === "standing" && armPose !== "holding_torch" && armPose !== "torch_down" && (
         <rect x={27 - stride * 14} y={-150} width={11} height={4.5} rx={1.5} fill="#2A2624" />
       )}
 
@@ -284,7 +402,7 @@ export const RaselRig: React.FC<
       )}
 
       {/* Head with ears & natural hairline */}
-      <g transform={`translate(0, ${-261 + effBreath}) rotate(${headTiltDeg})`}>
+      <g transform={`translate(0, ${-261 + effBreath}) rotate(${effHeadTilt})`}>
         <rect x={-8.5} y={13} width={17} height={18} rx={6} fill={skinShadow} />
         <ellipse cx={-19.5} cy={1} rx={3.8} ry={6.2} fill={skinShadow} stroke="#211D1A" strokeWidth="1.4" />
         <ellipse cx={19.5} cy={1} rx={3.6} ry={5.8} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
@@ -417,17 +535,32 @@ export const KamalRig: React.FC<
   const kWalk = posture === "standing" && walkPhase !== 0;
   const kStride = kWalk ? Math.sin(walkPhase) : 0;
   const kBob = kWalk ? Math.abs(Math.cos(walkPhase)) * 4 : 0;
-  const kDropY = posture === "seated" ? 68 : posture === "kneeling" ? 56 : -kBob;
+  // Exact seamless waist overlap (ZERO floating-torso gap!)
+  const kDropY = posture === "seated" ? 96 : posture === "kneeling" ? 84 : -kBob;
   const kLeanDeg = posture === "kneeling" ? 12 : 0;
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
-      {showContactShadow && <ellipse cx={0} cy={2} rx={50} ry={11} fill="#12161B" fillOpacity="0.34" />}
+      {showContactShadow && <ellipse cx={0} cy={2} rx={posture === "seated" ? 58 : 50} ry={11} fill="#12161B" fillOpacity="0.34" />}
       {posture === "seated" ? (
         <g>
-          <path d="M-46 -12 C-38 -56, 38 -56, 46 -12 C34 2, -34 2, -46 -12 Z" fill="#465D66" stroke="#1C2327" strokeWidth="2" />
-          <ellipse cx={-30} cy={-3} rx={12} ry={4.6} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
-          <ellipse cx={30} cy={-3} rx={12} ry={4.6} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
+          {/* Grounded cross-legged checkered lungi with knee folds — overlaps panjabi hem seamlessly at y=-34! */}
+          <path
+            d="M-52 -10 C-50 -42, -20 -52, 0 -48 C20 -52, 50 -42, 52 -10 C46 3, 18 5, 0 1 C-18 5, -46 3, -52 -10 Z"
+            fill="#465D66"
+            stroke="#1C2327"
+            strokeWidth="2"
+          />
+          <path d="M-44 -20 C-20 -28, 10 -22, 36 -8 M44 -20 C22 -28, -8 -22, -32 -8" stroke="#26373E" strokeWidth="2.4" fill="none" />
+          <path d="M-24 -44 V-4 M0 -46 V0 M24 -44 V-4" stroke="#2A3B42" strokeWidth="1.8" strokeOpacity="0.58" />
+          <ellipse cx={-32} cy={-2} rx={12} ry={4.6} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
+          <ellipse cx={32} cy={-2} rx={12} ry={4.6} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
+        </g>
+      ) : posture === "kneeling" ? (
+        <g>
+          <path d="M-40 -8 C-32 -50, 32 -50, 38 -10 L28 -3 L-38 -3 Z" fill="#465D66" stroke="#1C2327" strokeWidth="2" />
+          <path d="M-18 -40 Q6 -26 24 -12" stroke="#26373E" strokeWidth="2.2" fill="none" />
+          <ellipse cx={-34} cy={-2} rx={13} ry={4.8} fill="#46372C" stroke="#1A1410" strokeWidth="1.4" />
         </g>
       ) : (
         <g>

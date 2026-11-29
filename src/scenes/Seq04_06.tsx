@@ -268,7 +268,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
               <CourtyardTwoHouses mood="day_muted" frame={globalFrame} kamalDoorOpen={true} raselDoorOpen={true} calendarCrossedUntil={0}>
                 <KamalRig x={785} y={835} scale={1.15} facing="right" expression="stern" blink={isBlinkingAtFrame(globalFrame, 17)} breathOffset={getBreathOffset(globalFrame, 4, 1.1)} />
                 <RaselRig x={1135} y={835} scale={1.15} facing="left" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 29)} breathOffset={getBreathOffset(globalFrame, 8, 1.1)} />
-                <MaRig x={1450} y={778} scale={1.02} facing="left" age="elderly" posture="standing" expression="sad" blink={isBlinkingAtFrame(globalFrame, 13)} breathOffset={getBreathOffset(globalFrame, 12, 1.2)} />
+                <MaRig x={1418} y={782} scale={1.04} facing="right" age="elderly" posture="standing" armAction="clinging_pillar" expression="weeping" blink={isBlinkingAtFrame(globalFrame, 13)} breathOffset={getBreathOffset(globalFrame, 12, 1.2)} />
               </CourtyardTwoHouses>
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -350,7 +350,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <CameraRig zoom={1.06 + eased * 0.12} focusX={900 + eased * 80} focusY={575} frame={globalFrame} handheld={0.28}>
               <DiningWindowSet view="split" frame={globalFrame} showSteam={true}>
                 <MaRig x={480} y={845} scale={1.25} facing="right" age="elderly" posture="standing" expression="pleading" frame={globalFrame} />
-                <RaselRig x={1110} y={850} scale={1.26} facing="right" posture="seated" expression="guilty" frame={globalFrame} />
+                <RaselRig x={1110} y={850} scale={1.26} facing="right" posture="seated_chair" expression="guilty" frame={globalFrame} />
                 <RunaRig x={1525} y={850} scale={1.26} facing="left" posture="seated" expression="stern" armPose="neutral" frame={globalFrame} />
               </DiningWindowSet>
             </CameraRig>
@@ -410,7 +410,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <CameraRig zoom={1.16 + eased * 0.14} focusX={1120} focusY={610} frame={globalFrame} handheld={0.28}>
               <DiningWindowSet view="split" frame={globalFrame} showSteam={true}>
                 <MaRig x={485} y={845} scale={1.25} facing="right" age="elderly" posture="standing" expression="sad" frame={globalFrame} />
-                <RaselRig x={1125} y={850} scale={1.28} facing="right" posture="seated" expression="guilty" frame={globalFrame} />
+                <RaselRig x={1125} y={850} scale={1.28} facing="right" posture="seated_chair" expression="guilty" frame={globalFrame} />
                 <RunaRig x={1450} y={850} scale={1.28} facing="left" posture="seated" expression="angry" armPose="pointing" frame={globalFrame} />
               </DiningWindowSet>
             </CameraRig>
@@ -519,7 +519,7 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
             <SharedTextureDefs />
             <CameraRig zoom={1.24 + eased * 0.14} focusX={1040} focusY={590} frame={globalFrame} handheld={0.28}>
               <DiningWindowSet view="inside_dining" frame={globalFrame} showSteam={false}>
-                <RaselRig x={960} y={850} scale={1.38} facing="left" posture="seated" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 19)} breathOffset={getBreathOffset(globalFrame, 6, 1.2)} />
+                <RaselRig x={960} y={850} scale={1.38} facing="left" posture="seated_chair" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 19)} breathOffset={getBreathOffset(globalFrame, 6, 1.2)} />
               </DiningWindowSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.07} />

@@ -780,7 +780,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               <CameraRig zoom={1.04 + ((progress - 0.71) / 0.29) * 0.14} focusX={960} focusY={540} frame={globalFrame} handheld={0.22}>
                 <OfficeDeskHollowSet frame={globalFrame}>
                   <rect x={855} y={475} width={210} height={245} rx={18} fill="#4E3826" stroke="#1E140C" strokeWidth="3.5" />
-                  <RaselRig x={960} y={960} scale={2.15} facing="left" posture="seated" armPose="head_bowed" expression="guilty" frame={globalFrame} />
+                  <RaselRig x={960} y={960} scale={2.15} facing="left" posture="seated_chair" armPose="head_bowed" expression="guilty" frame={globalFrame} />
                 </OfficeDeskHollowSet>
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />

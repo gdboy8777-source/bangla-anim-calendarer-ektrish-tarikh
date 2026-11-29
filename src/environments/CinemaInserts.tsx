@@ -9,120 +9,161 @@ import {
   DentedTinPlate,
   HorlicksJar,
 } from "../props/HeroProps";
+import {
+  AgedPinchingHand,
+  ColdElderlyHand,
+  OpenInkedPalmHand,
+  ReachingMaleHand,
+  StampingThumbHand,
+  WristGrabbingFemaleHand,
+} from "../characters/AnatomicalHands";
 import { BananaPlant, CoconutPalmRich } from "./BanglaWorldElements";
 
 /**
  * 1. HAND IN COLD CHULA ASH MACRO (`S01_04`, `S10_04`)
- * Extreme close-up of elderly Ma's frail right hand buried inside dead grey wood-ash
- * beside the cracked mud chula rim, with drifting winter fog & moonlight.
+ * Studio-grade 5-fingered frail cold-pale hand half-buried inside powdery wood ash
+ * of a sculpted cracked earthen matir chula, rim-lit by winter moonlight.
  */
 export const HandInAshMacro: React.FC<{ frame: number }> = ({ frame }) => {
   const mistShift = (frame * 0.7) % 1920;
   return (
     <g>
-      <rect x={0} y={0} width={1920} height={1080} fill="#141C24" />
-      <rect x={0} y={0} width={1920} height={1080} fill="url(#earthCourtyardTex)" opacity={0.55} />
-      {/* Curved cracked mud chula rim */}
-      <ellipse cx={820} cy={640} rx={580} ry={340} fill="#36383B" stroke="#181C20" strokeWidth="6" />
-      <ellipse cx={820} cy={660} rx={445} ry={245} fill="#25292E" stroke="#15191D" strokeWidth="4" />
-      {/* Cold dead grey wood-ash bed + charred black embers */}
-      <ellipse cx={810} cy={675} rx={390} ry={195} fill="#5E6369" />
-      <ellipse cx={795} cy={685} rx={295} ry={135} fill="#767C82" opacity={0.72} />
-      {[
-        { x: 640, y: 690, r: 22 },
-        { x: 735, y: 745, r: 16 },
-        { x: 960, y: 645, r: 26 },
-        { x: 1020, y: 715, r: 18 },
-      ].map((c, i) => (
-        <ellipse key={i} cx={c.x} cy={c.y} rx={c.r * 1.4} ry={c.r * 0.7} fill="#1D2024" transform={`rotate(${i * 22}, ${c.x}, ${c.y})`} />
-      ))}
+      <rect x={0} y={0} width={1920} height={1080} fill="#101821" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#earthCourtyardTex)" opacity={0.48} />
 
-      {/* Damp white cotton sari sleeve entering from right */}
-      <path
-        d="M1920 390 C1660 440, 1460 515, 1260 590 L1320 755 C1540 705, 1740 660, 1920 630 Z"
-        fill="#CBC6BC"
-        stroke="#22262B"
-        strokeWidth="4.5"
-      />
-      <path d="M1320 620 Q1580 545 1880 515" stroke="#857E73" strokeWidth="4" fill="none" />
-
-      {/* Elderly frail hand & wrinkled fingers resting inside dead ash */}
-      <g transform="translate(1060, 665)">
+      {/* 3D Sculpted cracked earthen matir chula (raised horseshoe mud rim + deep recessed ash pit) */}
+      <g transform="translate(1060, 620)">
+        <ellipse cx={0} cy={45} rx={650} ry={385} fill="#23272D" />
         <path
-          d="M235 -48 C170 -35, 108 -18, 42 -6 C-12 2, -62 -10, -108 -2 C-124 2, -124 24, -102 28 C-62 34, -22 24, 10 26 C-45 38, -110 40, -138 52 C-152 60, -144 82, -122 80 C-74 74, -22 60, 22 58 C-28 74, -84 86, -112 104 C-124 114, -112 134, -90 126 C-42 108, 12 88, 62 82 C122 76, 185 88, 255 82 Z"
-          fill="#AE8D7A"
-          stroke="#221C18"
-          strokeWidth="4"
+          d="M-590 20 C-580 -210, -340 -340, 20 -330 C390 -320, 600 -180, 590 40 C580 260, 320 385, -30 375 C-370 365, -600 245, -590 20 Z"
+          fill="#3C3A38"
+          stroke="#161A20"
+          strokeWidth="7"
         />
-        {/* Knuckle age creases */}
-        <path d="M22 14 Q44 6 58 22 M-18 48 Q4 44 16 58 M68 38 Q92 32 108 50" stroke="#7A5A48" strokeWidth="2.6" fill="none" />
-        {/* Fine grey ash dusting clinging to fingertips */}
-        <ellipse cx={-118} cy={58} rx={44} ry={22} fill="#868C94" fillOpacity="0.62" filter="url(#softMistBlur)" />
+        {/* Raised mud wall cracks & inner lip highlight */}
+        <path d="M-480 -130 Q-430 -90 -460 -35 M390 -180 Q350 -120 390 -75 M-120 310 Q-70 275 -20 315" stroke="#1E2023" strokeWidth="4" fill="none" />
+        <ellipse cx={-10} cy={35} rx={455} ry={255} fill="#22262B" stroke="#14181C" strokeWidth="5" />
+        {/* Layered cold grey wood-ash bed */}
+        <ellipse cx={-15} cy={55} rx={405} ry={205} fill="#5C626A" />
+        <ellipse cx={-25} cy={65} rx={315} ry={145} fill="#767D86" opacity={0.78} />
+        <ellipse cx={25} cy={45} rx={195} ry={85} fill="#8D949E" opacity={0.45} />
+        {/* Cold dead charred firewood sticks & black charcoal chunks */}
+        <path d="M-290 125 L-115 70 L-100 94 L-275 152 Z" fill="#1D2024" stroke="#0F1114" strokeWidth="3" />
+        <path d="M165 -35 L335 30 L320 56 L152 -8 Z" fill="#202328" stroke="#0F1114" strokeWidth="3" />
+        {[
+          { x: -195, y: 12, r: 22 },
+          { x: 145, y: 115, r: 24 },
+          { x: 255, y: -5, r: 18 },
+          { x: -45, y: 145, r: 16 },
+        ].map((c, i) => (
+          <ellipse key={i} cx={c.x} cy={c.y} rx={c.r * 1.4} ry={c.r * 0.72} fill="#181B1F" transform={`rotate(${i * 28}, ${c.x}, ${c.y})`} />
+        ))}
       </g>
 
+      {/* Anatomical 5-fingered cold pale elderly hand reaching in from left into the cold wood ash! */}
+      <ColdElderlyHand x={795} y={640} scale={1.58} rotation={-4} mode="resting_in_ash" />
+
+      {/* Soft grey powdery ash veil dusting over fingertips */}
+      <ellipse cx={1165} cy={670} rx={125} ry={58} fill="#858D96" fillOpacity="0.34" filter="url(#softMistBlur)" />
+
       {/* Cold blue moonlight shaft & slow drifting Poush fog */}
-      <polygon points="340,0 1040,0 1480,1080 540,1080" fill="#8BB5DA" fillOpacity="0.11" />
-      <g opacity={0.28} filter="url(#softMistBlur)">
-        <ellipse cx={(mistShift + 400) % 2100 - 150} cy={880} rx={520} ry={120} fill="#B8C8D6" />
+      <polygon points="360,0 1080,0 1540,1080 560,1080" fill="#8BB5DA" fillOpacity="0.12" />
+      <g opacity={0.3} filter="url(#softMistBlur)">
+        <ellipse cx={(mistShift + 420) % 2100 - 150} cy={885} rx={540} ry={120} fill="#B8C8D6" />
       </g>
     </g>
   );
 };
 
 /**
- * 2. RIGID FINGERS CLUTCHING CLOTH BUNDLE WITH BLUE WOOL SWEATER GLIMPSE (`S01_05`, `S14_01`)
+ * 2. RIGID FINGERS CLUTCHING CLOTH BUNDLE WITH BLUE WOOL SWEATER GLIMPSE (`S01_05`, `S10_04`, `S14_01`)
+ * Real veined cold 5-fingered elderly hand locked onto pleated cotton bundle parting to reveal cable-knit navy wool.
  */
 export const RigidFingersSweaterMacro: React.FC<{ frame: number; progress: number }> = ({ frame, progress }) => {
-  const partOpen = interpolate(progress, [0.15, 0.85], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const partOpen = interpolate(progress, [0.12, 0.85], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <g>
-      <rect x={0} y={0} width={1920} height={1080} fill="#141C25" />
-      {/* Damp pale sari backdrop */}
-      <path d="M0 160 Q480 90 960 155 Q1440 210 1920 140 L1920 1080 L0 1080 Z" fill="#ABA69B" opacity={0.45} />
+      <rect x={0} y={0} width={1920} height={1080} fill="#101822" />
+      {/* Cold moonlit earthen dhekighor backdrop & draped thin cotton sari folds */}
+      <path d="M0 190 Q460 115 960 175 Q1480 230 1920 155 L1920 1080 L0 1080 Z" fill="#5D646E" opacity={0.36} />
+      <path d="M-40 310 Q520 225 1120 310 Q1580 375 1960 285 L1960 1080 L-40 1080 Z" fill="#8E949B" opacity={0.28} />
 
-      {/* Knotted coarse cotton bundle centered */}
-      <g transform="translate(960, 560)">
-        <ellipse cx={0} cy={120} rx={460} ry={260} fill="#CFC6B4" stroke="#28231E" strokeWidth="5" />
-        <ellipse cx={0} cy={120} rx={460} ry={260} fill="url(#plasterTex)" opacity={0.4} />
-
-        {/* Parted fold revealing rich cable-knit blue wool sweater inside! */}
+      {/* Sculpted knotted coarse cotton bundle (heavy organic drapery folds — ZERO flat omelette!) */}
+      <g transform="translate(1030, 565)">
+        {/* Ground shadow beneath bundle */}
+        <ellipse cx={-10} cy={295} rx={560} ry={115} fill="#080C12" opacity={0.62} />
+        {/* Main organic crumpled cotton bundle mass */}
         <path
-          d={`M${-160 - partOpen * 55} -20 Q0 ${-130 - partOpen * 45} ${160 + partOpen * 55} -20 Q0 ${145 + partOpen * 45} ${-160 - partOpen * 55} -20 Z`}
-          fill="#2B5C8F"
-          stroke="#142942"
+          d="M-510 65 C-495 -165, -310 -315, -20 -325 C280 -335, 515 -185, 535 55 C555 245, 345 340, 15 335 C-325 330, -525 245, -510 65 Z"
+          fill="#C2BCAE"
+          stroke="#1E2228"
+          strokeWidth="5.5"
+        />
+        <path
+          d="M-510 65 C-495 -165, -310 -315, -20 -325 C280 -335, 515 -185, 535 55 C555 245, 345 340, 15 335 C-325 330, -525 245, -510 65 Z"
+          fill="url(#cottonWeaveTex)"
+          opacity={0.55}
+        />
+        {/* Deep natural fabric tension folds radiating from top knot */}
+        <path
+          d="M-440 160 C-310 60, -210 -80, -140 -230 M445 140 C320 45, 225 -90, 130 -235 M-285 280 Q-40 215 265 265"
+          stroke="#797468"
+          strokeWidth="5"
+          fill="none"
+          opacity={0.72}
+        />
+
+        {/* Deep recessed parted pocket revealing rich chunky navy cable-knit wool sweater! */}
+        <path
+          d={`M${-210 - partOpen * 65} -25 C-110 ${-165 - partOpen * 55}, 125 ${-175 - partOpen * 55}, ${225 + partOpen * 65} -25 C155 ${175 + partOpen * 55}, -120 ${185 + partOpen * 55}, ${-210 - partOpen * 65} -25 Z`}
+          fill="#1D446E"
+          stroke="#0F2036"
+          strokeWidth="5.5"
+        />
+        <path
+          d={`M${-200 - partOpen * 60} -25 C-105 ${-155 - partOpen * 52}, 115 ${-165 - partOpen * 52}, ${215 + partOpen * 60} -25 C145 ${165 + partOpen * 52}, -115 ${175 + partOpen * 52}, ${-200 - partOpen * 60} -25 Z`}
+          fill="#2B5E94"
+        />
+        <path
+          d={`M${-200 - partOpen * 60} -25 C-105 ${-155 - partOpen * 52}, 115 ${-165 - partOpen * 52}, ${215 + partOpen * 60} -25 C145 ${165 + partOpen * 52}, -115 ${175 + partOpen * 52}, ${-200 - partOpen * 60} -25 Z`}
+          fill="url(#woolKnitTex)"
+          opacity={0.95}
+        />
+        {/* Crisp hand-knitted vertical cable-braid ridges catching cold moonlight */}
+        <g stroke="#5C94CC" strokeWidth="4.5" strokeOpacity="0.62" fill="none" strokeLinecap="round">
+          {[-105, -35, 35, 105].map((kx) => (
+            <path key={kx} d={`M${kx} -130 Q${kx - 14} -65 ${kx} 0 Q${kx + 14} 65 ${kx} 135`} />
+          ))}
+        </g>
+
+        {/* Folded-back layered cotton flaps framing the blue wool */}
+        <path
+          d={`M-470 95 C-395 -115, -225 -245, ${-120 - partOpen * 35} -165 C-205 -25, -235 125, -335 245 Z`}
+          fill="#D4CEC0"
+          stroke="#25282E"
           strokeWidth="4.5"
         />
         <path
-          d={`M${-160 - partOpen * 55} -20 Q0 ${-130 - partOpen * 45} ${160 + partOpen * 55} -20 Q0 ${145 + partOpen * 45} ${-160 - partOpen * 55} -20 Z`}
-          fill="url(#woolKnitTex)"
-          opacity={0.9}
+          d={`M485 90 C410 -120, 235 -250, ${125 + partOpen * 35} -160 C215 -15, 245 130, 345 245 Z`}
+          fill="#CCC5B6"
+          stroke="#25282E"
+          strokeWidth="4.5"
         />
-        {/* Crisp outer cloth edges folded back */}
-        <path
-          d={`M-420 55 C-310 -120, -140 -150, ${-85 - partOpen * 35} -55 C-180 55, -240 160, -340 215 Z`}
-          fill="#DDD5C5"
-          stroke="#2A2520"
-          strokeWidth="4"
-        />
-        <path
-          d={`M420 55 C310 -120, 140 -150, ${85 + partOpen * 35} -55 C180 55, 240 160, 340 215 Z`}
-          fill="#D6CEBE"
-          stroke="#2A2520"
-          strokeWidth="4"
-        />
-
-        {/* Elderly Ma's weathered fingers gripping tightly over left side of cloth fold */}
-        <g transform={`translate(-225, -45) rotate(${Math.sin(frame * 0.06) * 0.8})`}>
-          <path
-            d="M-340 245 C-210 180, -110 120, -25 58 C25 22, 85 -8, 122 12 C136 22, 124 48, 96 58 C56 72, 18 88, -12 108 C42 92, 110 82, 142 104 C156 116, 142 142, 110 144 C56 146, 6 154, -26 168 C22 162, 84 166, 108 188 C118 202, 102 224, 72 222 C16 218, -42 212, -98 225 C-165 245, -255 295, -340 345 Z"
-            fill="#B28E79"
-            stroke="#221C18"
-            strokeWidth="4"
-          />
-          <path d="M18 45 Q38 35 52 52 M36 112 Q58 104 70 122" stroke="#7A5A48" strokeWidth="2.6" fill="none" />
-        </g>
+        {/* Bundle top cloth ears/knot */}
+        <path d="M-95 -275 C-140 -355, -45 -395, 5 -320 C65 -395, 155 -345, 95 -275 Z" fill="#C9C2B3" stroke="#23262C" strokeWidth="4.5" />
       </g>
-      <circle cx={960} cy={540} r={340} fill="#4F8AC4" fillOpacity="0.14" filter="url(#lampGlowBlur)" />
+
+      {/* Anatomical frost-stiffened 5-fingered elderly hand locked onto left cloth fold! */}
+      <ColdElderlyHand
+        x={565}
+        y={590}
+        scale={1.58}
+        rotation={-10 + Math.sin(frame * 0.05) * 0.6}
+        mode="gripping_cloth"
+      />
+
+      {/* Cold blue moonlight spotlight over the untouched wool */}
+      <circle cx={1030} cy={540} r={390} fill="#5C9AD6" fillOpacity="0.16" filter="url(#lampGlowBlur)" />
     </g>
   );
 };
@@ -200,60 +241,49 @@ export const ThumbprintDeedMacro: React.FC<{ progress: number; inkThumbWalkMode?
   frame = 0,
 }) => {
   if (inkThumbWalkMode) {
-    // Ma walking home along rural road staring down at the dark blue ink stain on her own right thumb!
-    const bob = Math.sin(frame * 0.14) * 10;
+    // Poignant walking-home POV: Ma's full weathered 5-fingered open hand raised softly in foreground
+    // over a blurred warm late-afternoon rural Bengali village dirt road (ZERO flag stripes, ZERO bullseye!)
+    const bob = Math.sin(frame * 0.14) * 11;
+    const roadDrift = (frame * 1.6) % 420;
     return (
       <g>
-        <rect x={0} y={0} width={1920} height={1080} fill="#8D9996" />
-        {/* Blurred earthen rural road & grass passing beneath */}
+        {/* Warm sunlit rural Bangladesh village afternoon sky & distant trees (soft depth-of-field bokeh) */}
+        <linearGradient id="walkHomeSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#D6CDB8" />
+          <stop offset="48%" stopColor="#B8A98E" />
+          <stop offset="100%" stopColor="#85745C" />
+        </linearGradient>
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#walkHomeSky)" />
         <g filter="url(#bgDepthBlur)">
-          <rect x={0} y={0} width={1920} height={1080} fill="#7B7568" />
-          <path d="M-200 180 L2120 180 L2120 920 L-200 920 Z" fill="#9E9380" />
-          <path d="M0 0 L1920 0 L1920 220 L0 220 Z" fill="#465A3D" />
-          <path d="M0 880 L1920 880 L1920 1080 L0 1080 Z" fill="#43553A" />
+          {/* Soft-focus village treeline & palm silhouettes along horizon */}
+          <path d="M0 240 Q260 155 560 220 Q920 140 1320 215 Q1640 150 1920 205 L1920 460 L0 460 Z" fill="#4E6042" opacity={0.72} />
+          <path d="M0 320 Q340 270 720 330 Q1220 260 1920 325 L1920 510 L0 510 Z" fill="#3E4E34" opacity={0.68} />
+          {/* Converging sunlit rural clay dirt road (মেঠো পথ) */}
+          <path d="M-120 1080 L680 430 L1180 430 L2040 1080 Z" fill="#A59174" />
+          <path d="M-120 1080 L680 430 L760 430 L120 1080 Z" fill="#63734E" opacity={0.72} />
+          <path d="M2040 1080 L1180 430 L1100 430 L1760 1080 Z" fill="#5D6D49" opacity={0.72} />
+          {/* Sun-dappled road ruts drifting smoothly past */}
+          {[0, 1, 2].map((i) => {
+            const ry = 500 + ((roadDrift + i * 190) % 560);
+            return <ellipse key={i} cx={920 + i * 35} cy={ry} rx={210 + i * 70} ry={22} fill="#C6B392" opacity={0.28} />;
+          })}
+          {/* Soft warm golden bokeh circles */}
+          <circle cx={420} cy={220} r={85} fill="#FFF2CA" opacity={0.26} />
+          <circle cx={1480} cy={260} r={110} fill="#FFE9B0" opacity={0.22} />
         </g>
-        {/* Ma's weathered right hand held up in foreground with unmistakable dark blue ink stain on thumb */}
-        <g transform={`translate(960, ${610 + bob})`}>
-          <path
-            d="M-540 520 L-260 110 C-180 15, -90 -45, 20 -35 C120 -25, 195 35, 185 125 C175 210, 95 275, -15 310 L-190 520 Z"
-            fill="#BA8E72"
-            stroke="#241C17"
-            strokeWidth="4.5"
-          />
-          {/* Extended wrinkled thumb raised in center frame */}
-          <path
-            d="M-35 -25 C-55 -165, -25 -295, 58 -310 C138 -324, 188 -230, 175 -115 C165 -35, 128 28, 70 55 Z"
-            fill="#BA8E72"
-            stroke="#241C17"
-            strokeWidth="4.5"
-          />
-          {/* Dark blue-black registry ink stain coating the thumb pad */}
-          <ellipse cx={68} cy={-188} rx={64} ry={88} fill="#1E2C5E" fillOpacity="0.88" />
-          <ellipse cx={66} cy={-194} rx={44} ry={62} fill="#121C42" fillOpacity="0.72" />
-          {[0, 1, 2, 3].map((i) => (
-            <ellipse
-              key={i}
-              cx={66}
-              cy={-194}
-              rx={14 + i * 11}
-              ry={22 + i * 15}
-              fill="none"
-              stroke="#3B4E8A"
-              strokeOpacity="0.52"
-              strokeWidth="2.4"
-            />
-          ))}
-        </g>
+
+        {/* Full anatomical weathered 5-fingered open palm raised gently in foreground */}
+        <OpenInkedPalmHand x={1045} y={640 + bob} scale={1.58} rotation={-7 + Math.sin(frame * 0.08) * 1.4} />
       </g>
     );
   }
 
-  // Animated stamping sequence: 0..0.35 approach -> 0.35..0.62 press -> 0.62..1.0 lift leaving thumbprint
-  const thumbX = interpolate(progress, [0, 0.35, 0.62, 1], [1360, 960, 960, 1280], {
+  // Animated stamping sequence: 0..0.35 approach -> 0.35..0.62 press -> 0.62..1.0 lift leaving organic thumbprint
+  const thumbX = interpolate(progress, [0, 0.35, 0.62, 1], [1390, 975, 975, 1340], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const thumbY = interpolate(progress, [0, 0.35, 0.62, 1], [690, 625, 625, 760], {
+  const thumbY = interpolate(progress, [0, 0.35, 0.62, 1], [670, 745, 745, 685], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -261,114 +291,157 @@ export const ThumbprintDeedMacro: React.FC<{ progress: number; inkThumbWalkMode?
 
   return (
     <g>
-      <rect x={0} y={0} width={1920} height={1080} fill="#4D3725" />
+      <rect x={0} y={0} width={1920} height={1080} fill="#463120" />
       <rect x={0} y={0} width={1920} height={1080} fill="url(#woodGrainTex)" />
+      {/* Warm clerk desk sunlight wash */}
+      <polygon points="180,0 1420,0 1720,1080 340,1080" fill="#FFE7BA" fillOpacity="0.09" />
 
-      {/* Open blue-black metal stamp ink pad on top-left */}
-      <g transform="translate(320, 260)">
-        <rect x={-125} y={-80} width={250} height={160} rx={16} fill="#252B34" stroke="#11151A" strokeWidth="4" />
-        <rect x={-105} y={-62} width={210} height={124} rx={10} fill="#1A2652" />
+      {/* Open vintage metal indigo stamp ink-pad on top-left */}
+      <g transform="translate(275, 255) rotate(-8)">
+        <rect x={-130} y={-84} width={260} height={168} rx={16} fill="#252B34" stroke="#10141A" strokeWidth="4.5" />
+        <rect x={-110} y={-64} width={220} height={128} rx={10} fill="#1B285A" stroke="#10183A" strokeWidth="2.5" />
+        <ellipse cx={-12} cy={0} rx={58} ry={40} fill="#2C3F86" opacity={0.48} />
       </g>
 
-      {/* Official green-bordered Bengali Land Deed Stamp Paper (দলিল) */}
+      {/* Brass paperweight on upper-right corner */}
+      <g transform="translate(1545, 235)">
+        <circle cx={6} cy={8} r={54} fill="#1E150D" opacity={0.35} />
+        <circle cx={0} cy={0} r={52} fill="#B89348" stroke="#4D3A16" strokeWidth="4" />
+        <circle cx={-12} cy={-12} r={24} fill="#E0C070" opacity={0.45} />
+      </g>
+
+      {/* Authentic Bangladeshi Non-Judicial Emerald-Header Stamp Paper (বসতভিটা বণ্টন দলিল) */}
       <g transform="translate(960, 540)">
-        <rect x={-460} y={-410} width={920} height={820} rx={6} fill="#EFE8D4" stroke="#352E24" strokeWidth="4.5" />
-        <rect x={-420} y={-370} width={840} height={115} fill="#5B785A" stroke="#2D422C" strokeWidth="3" />
-        <text x={0} y={-298} textAnchor="middle" fill="#F6F1E2" fontSize={40} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+        {/* Paper shadow */}
+        <rect x={-462} y={-402} width={940} height={830} rx={6} fill="#1F150D" opacity={0.42} />
+        <rect x={-470} y={-420} width={940} height={840} rx={5} fill="#F2EBD7" stroke="#352E24" strokeWidth="4.5" />
+        <rect x={-470} y={-420} width={940} height={840} rx={5} fill="url(#plasterTex)" opacity={0.22} />
+
+        {/* Ornate Bangladeshi Government Green Stamp Header Band */}
+        <rect x={-435} y={-385} width={870} height={148} fill="#2F6A4A" stroke="#1B422D" strokeWidth="3.5" />
+        <rect x={-423} y={-373} width={846} height={124} fill="none" stroke="#BFE0C8" strokeWidth="2" strokeDasharray="6 4" />
+        {/* Decorative emblem circle */}
+        <circle cx={-345} cy={-311} r={38} fill="#23543A" stroke="#D4EBD9" strokeWidth="2.5" />
+        <text x={-345} y={-301} textAnchor="middle" fill="#F2F7F3" fontSize={22} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+          ১০০৳
+        </text>
+        <text x={28} y={-328} textAnchor="middle" fill="#E3F2E7" fontSize={24} fontWeight={600} fontFamily="Noto Sans Bengali, sans-serif">
+          গণপ্রজাতন্ত্রী বাংলাদেশ সরকার • নন-জুডিশিয়াল স্ট্যাম্প
+        </text>
+        <text x={28} y={-278} textAnchor="middle" fill="#FFFFFF" fontSize={38} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
           বসতভিটা বণ্টন দলিল
         </text>
-        {/* Handwritten Bengali deed lines */}
-        {[-195, -135, -75, -15, 45].map((ly, i) => (
-          <line key={ly} x1={-370} y1={ly} x2={i === 4 ? 140 : 370} y2={ly} stroke="#5E5242" strokeWidth="4.5" strokeLinecap="round" />
+
+        {/* Red clerk margin line & realistic Bengali deed handwriting rows */}
+        <line x1={-370} y1={-225} x2={-370} y2={385} stroke="#B34A4A" strokeWidth="2.4" opacity={0.62} />
+        {[
+          { y: -182, txt: "দাতা: মোছাঃ আয়েশা বেগম (স্বামী: মৃত আবুল কাশেম) — গ্রাম: চরপল্লী" },
+          { y: -130, txt: "গ্রহীতা: ১। মোঃ কামাল উদ্দিন   ২। মোঃ রাসেল মিয়া (পুত্রদ্বয়)" },
+          { y: -78, txt: "তফসিল: পৈতৃক বসতভিটা ও আঙিনার সম্পূর্ণ অংশ সমান দুই ভাগে" },
+          { y: -26, txt: "স্বেচ্ছায় ও সজ্ঞানে অত্র বণ্টননামা দলিল সম্পাদন করিয়া দিলাম।" },
+        ].map((row, idx) => (
+          <g key={idx}>
+            <line x1={-350} y1={row.y + 10} x2={410} y2={row.y + 10} stroke="#C7BEA6" strokeWidth="1.6" />
+            <text x={-348} y={row.y} fill="#362F28" fontSize={23} fontFamily="Noto Sans Bengali, sans-serif">
+              {row.txt}
+            </text>
+          </g>
         ))}
 
-        {/* Signature / Thumbprint box */}
-        <rect x={-130} y={125} width={260} height={195} rx={8} fill="#E6DEC8" stroke="#4D4438" strokeWidth="3" strokeDasharray="8 6" />
-        <text x={0} y={358} textAnchor="middle" fill="#3C342B" fontSize={26} fontFamily="Noto Sans Bengali, sans-serif">
-          দাতার স্বাক্ষর / টিপসই
+        {/* Signature / Thumbprint Box */}
+        <rect x={-135} y={95} width={270} height={210} rx={8} fill="#E9E1CA" stroke="#4D4438" strokeWidth="3" strokeDasharray="8 6" />
+        <text x={0} y={348} textAnchor="middle" fill="#3C342B" fontSize={26} fontWeight={600} fontFamily="Noto Sans Bengali, sans-serif">
+          দাতার স্বাক্ষর / বৃদ্ধাঙ্গুলির টিপসই
         </text>
 
-        {/* Crisp dark blue-black thumbprint left behind on deed */}
+        {/* Realistic organic smudged indigo thumbprint left on deed */}
         {stamped && (
-          <g transform="translate(0, 220)">
-            <ellipse cx={0} cy={0} rx={48} ry={66} fill="#1D2C5E" fillOpacity="0.9" />
-            {[0, 1, 2, 3].map((i) => (
-              <ellipse
-                key={i}
-                cx={0}
-                cy={0}
-                rx={10 + i * 10}
-                ry={15 + i * 13}
-                fill="none"
-                stroke="#EAE3CE"
-                strokeOpacity="0.34"
-                strokeWidth="2.4"
-              />
-            ))}
+          <g transform="translate(0, 200)">
+            <ellipse cx={0} cy={0} rx={44} ry={62} fill="#1E2D61" fillOpacity="0.86" />
+            <ellipse cx={-3} cy={-4} rx={32} ry={46} fill="#141F4A" fillOpacity="0.58" />
+            <path
+              d="M-24 -24 Q0 -40 24 -22 M-28 -6 Q0 -20 28 -4 M-26 12 Q0 0 26 14 M-20 30 Q0 20 20 32"
+              stroke="#ECE4CF"
+              strokeOpacity="0.34"
+              strokeWidth="2.2"
+              fill="none"
+            />
           </g>
         )}
       </g>
 
-      {/* Elderly Ma's right hand & thumb pressing down onto deed box */}
-      <g transform={`translate(${thumbX}, ${thumbY})`}>
-        <path
-          d="M-36 120 C-52 35, -48 -35, 0 -52 C48 -68, 86 -20, 96 42 L265 185 L220 345 L10 215 Z"
-          fill="#BA8E72"
-          stroke="#221C18"
-          strokeWidth="4"
-        />
-        <ellipse cx={6} cy={-18} rx={36} ry={46} fill="#1D2C5E" fillOpacity="0.72" />
-      </g>
+      {/* Full Anatomical 5-Fingered Hand pressing thumb firmly onto stamp box! */}
+      <StampingThumbHand x={thumbX} y={thumbY} scale={1.48} inked={true} />
     </g>
   );
 };
 
 /**
  * 5. FOUR POSSESSIONS MONTAGE (`S04_01`)
- * Cycles cleanly through elderly Ma's 4 possessions on her verandah corner bamboo chouki & cement floor:
- * (0) Dented tin plate -> (1) Aluminum mug -> (2) Rusty Horlicks jar -> (3) Knotted cotton bundle!
+ * Warm intimate verandah bamboo-chouki & mud-floor still life — ZERO floating plaid wall board!
+ * Sequentially shifts warm side-light & gentle zoom focus across all 4 possessions as narrated in L039.
  */
 export const FourPossessionsMontage: React.FC<{ progress: number }> = ({ progress }) => {
   const focusIdx = Math.min(3, Math.floor(progress * 4));
   const spots = [
-    { x: 460, label: "পুরান টিনের থালা" },
-    { x: 785, label: "অ্যালুমিনিয়ামের মগ" },
-    { x: 1125, label: "মরচা ধরা হরলিকসের কৌটা" },
-    { x: 1470, label: "কাপড়ের পুটলি" },
+    { x: 430, y: 740 },
+    { x: 775, y: 720 },
+    { x: 1135, y: 705 },
+    { x: 1500, y: 710 },
   ];
   return (
     <g>
-      {/* Cement verandah floor & bamboo chouki edge */}
-      <rect x={0} y={0} width={1920} height={440} fill="#B2ACA0" />
-      <rect x={0} y={0} width={1920} height={440} fill="url(#plasterTex)" />
-      <rect x={0} y={440} width={1920} height={640} fill="#88857D" />
-      <rect x={0} y={440} width={1920} height={640} fill="url(#earthCourtyardTex)" opacity={0.35} />
-      {/* Bamboo chouki edge above */}
-      <rect x={160} y={245} width={1600} height={155} rx={6} fill="#A68B64" stroke="#2A2016" strokeWidth="4" />
-      <rect x={160} y={245} width={1600} height={155} fill="url(#bambooWeaveTex)" opacity={0.7} />
+      {/* Authentic aged rural verandah plaster wall & warm woven bamboo chouki mat */}
+      <rect x={0} y={0} width={1920} height={470} fill="#9F9687" />
+      <rect x={0} y={0} width={1920} height={470} fill="url(#plasterTex)" opacity={0.75} />
+      {/* Subtle peeling lime-wash & verandah damp skirt along wall base */}
+      <rect x={0} y={390} width={1920} height={82} fill="#7C7568" opacity={0.62} />
+      {/* Warm mud-cement verandah floor */}
+      <rect x={0} y={470} width={1920} height={610} fill="#6F695E" />
+      <rect x={0} y={470} width={1920} height={610} fill="url(#earthCourtyardTex)" opacity={0.55} />
 
-      {/* Warm spotlight shifting cleanly to the narrated possession */}
+      {/* Grounded woven shitalpati / bamboo mat spread naturally across the verandah floor */}
+      <path d="M135 520 L1785 520 L1875 940 L45 940 Z" fill="#A99068" stroke="#362A1C" strokeWidth="4.5" />
+      <path d="M135 520 L1785 520 L1875 940 L45 940 Z" fill="url(#bambooWeaveTex)" opacity={0.72} />
+      <path d="M120 555 L1800 555 M65 900 L1855 900" stroke="#7A4236" strokeWidth="9" opacity={0.65} />
+
+      {/* Slanting warm golden late-afternoon verandah sunbeam */}
+      <polygon points="0,0 760,0 1380,1080 120,1080" fill="#FFE7B3" fillOpacity="0.12" />
+
+      {/* Warm focus glow shifting smoothly to each narrated possession */}
       <circle
         cx={spots[focusIdx].x}
-        cy={685}
-        r={285}
+        cy={spots[focusIdx].y}
+        r={295}
         fill="#FFE6AE"
-        fillOpacity="0.28"
+        fillOpacity={0.32}
         filter="url(#lampGlowBlur)"
       />
 
-      {/* The 4 Hero Props rendered at rich close-up Tier-A scale */}
-      <g opacity={focusIdx === 0 ? 1 : 0.65} transform={focusIdx === 0 ? "translate(460, 710) scale(1.12)" : "translate(460, 710)"}>
-        <DentedTinPlate x={0} y={0} scale={1.95} />
+      {/* Contact shadows & Hero Props at rich macro Tier-A detail */}
+      {spots.map((s, idx) => (
+        <ellipse
+          key={idx}
+          cx={s.x + 12}
+          cy={s.y + 88}
+          rx={idx === 0 ? 155 : 118}
+          ry={34}
+          fill="#261E15"
+          opacity={focusIdx === idx ? 0.42 : 0.28}
+        />
+      ))}
+
+      <g opacity={focusIdx === 0 ? 1 : 0.58} transform={`translate(430, 745) scale(${focusIdx === 0 ? 1.15 : 0.98})`}>
+        <DentedTinPlate x={0} y={0} scale={2.1} />
       </g>
-      <g opacity={focusIdx === 1 ? 1 : 0.65} transform={focusIdx === 1 ? "translate(785, 695) scale(1.12)" : "translate(785, 695)"}>
-        <AluminumMug x={0} y={0} scale={2.15} />
+      <g opacity={focusIdx === 1 ? 1 : 0.58} transform={`translate(775, 720) scale(${focusIdx === 1 ? 1.15 : 0.98})`}>
+        <AluminumMug x={0} y={0} scale={2.25} />
       </g>
-      <g opacity={focusIdx === 2 ? 1 : 0.65} transform={focusIdx === 2 ? "translate(1125, 685) scale(1.12)" : "translate(1125, 685)"}>
-        <HorlicksJar x={0} y={0} scale={2.05} />
+      <g opacity={focusIdx === 2 ? 1 : 0.58} transform={`translate(1135, 705) scale(${focusIdx === 2 ? 1.15 : 0.98})`}>
+        <HorlicksJar x={0} y={0} scale={2.15} />
       </g>
-      <g opacity={focusIdx === 3 ? 1 : 0.65} transform={focusIdx === 3 ? "translate(1470, 685) scale(1.12)" : "translate(1470, 685)"}>
-        <ClothBundle x={0} y={0} scale={1.85} fuller={false} />
+      <g opacity={focusIdx === 3 ? 1 : 0.58} transform={`translate(1500, 710) scale(${focusIdx === 3 ? 1.15 : 0.98})`}>
+        <ClothBundle x={0} y={0} scale={1.95} fuller={false} />
       </g>
     </g>
   );
@@ -376,8 +449,8 @@ export const FourPossessionsMontage: React.FC<{ progress: number }> = ({ progres
 
 /**
  * 6. WRIST GRAB & CHEWED FISH-BONES PLATE INSERT (`S05_03`, `S05_04`)
- * Mode "wrist_grab": Rasel's hand reaches for fish bhuna piece -> Runa's hand snaps over his wrist!
- * Mode "fish_bones": Ladle pours chewed fish-head bones & thin pot-rinse water onto Ma's dented tin plate!
+ * Mode "wrist_grab": Authentic Bengali steamed rice & WHOLE Rohu fish head curry (মাছের মাথা — ZERO donuts!)
+ * with Rasel's 5-fingered hand reaching in and Runa's bangle-clad 5-fingered hand seizing his wrist!
  */
 export const WristGrabAndFishPlateInsert: React.FC<{
   mode: "wrist_grab" | "fish_bones";
@@ -385,61 +458,95 @@ export const WristGrabAndFishPlateInsert: React.FC<{
   frame: number;
 }> = ({ mode, progress, frame }) => {
   if (mode === "wrist_grab") {
-    const grabP = interpolate(progress, [0.22, 0.55], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    const grabP = interpolate(progress, [0.22, 0.54], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    const raselWristX = 540 + (1 - grabP) * 90;
+    const raselWristY = 825 - (1 - grabP) * 75;
+    const runaGrabX = interpolate(grabP, [0, 1], [1360, raselWristX + 26]);
+    const runaGrabY = interpolate(grabP, [0, 1], [590, raselWristY - 8]);
+
     return (
       <g>
-        <rect x={0} y={0} width={1920} height={1080} fill="#6F4C30" />
+        {/* Warm varnished Bengali dining table surface */}
+        <rect x={0} y={0} width={1920} height={1080} fill="#5E3D24" />
         <rect x={0} y={0} width={1920} height={1080} fill="url(#woodGrainTex)" />
-        <circle cx={960} cy={520} r={580} fill="#FFCB70" fillOpacity="0.28" filter="url(#lampGlowBlur)" />
+        {/* Warm overhead dining bulb pool */}
+        <circle cx={960} cy={470} r={620} fill="#FFCB70" fillOpacity={0.28} filter="url(#lampGlowBlur)" />
 
-        {/* Steaming white plate with golden-red Pangash fish bhuna pieces */}
-        <g transform="translate(960, 565)">
-          <ellipse cx={0} cy={0} rx={360} ry={225} fill="#ECE9E0" stroke="#36322C" strokeWidth="5" />
-          <ellipse cx={0} cy={0} rx={290} ry={170} fill="#DFD9CC" />
-          {/* Rich orange-red curry pool */}
-          <ellipse cx={0} cy={12} rx={235} ry={125} fill="#B84B24" fillOpacity="0.88" />
-          {/* 4 distinct meaty fish steak pieces */}
-          {[
-            { x: -110, y: -20, r: -14 },
-            { x: 55, y: -40, r: 10 },
-            { x: -45, y: 55, r: 6 },
-            { x: 118, y: 40, r: -18 },
-          ].map((f, i) => (
-            <g key={i} transform={`translate(${f.x}, ${f.y}) rotate(${f.r})`}>
-              <ellipse cx={0} cy={0} rx={68} ry={38} fill="#D68E4E" stroke="#4D2612" strokeWidth="3.5" />
-              <ellipse cx={0} cy={0} rx={34} ry={16} fill="#F2DEC0" stroke="#7A4422" strokeWidth="2" />
-            </g>
+        {/* Subtle brass water glass & dal bowl edge in upper background */}
+        <ellipse cx={365} cy={220} rx={88} ry={58} fill="#B89B5E" stroke="#382A14" strokeWidth="4" />
+        <ellipse cx={365} cy={220} rx={68} ry={42} fill="#D9B14C" />
+        <ellipse cx={1555} cy={235} rx={64} ry={44} fill="#CBD4DB" stroke="#2D3338" strokeWidth="3.5" />
+        <ellipse cx={1555} cy={235} rx={52} ry={34} fill="#88A4B8" opacity={0.45} />
+
+        {/* Enameled Bengali Serving Plate with Steamed Rice + Rich Curry + WHOLE ROHU FISH HEAD (মাছের মাথা!) */}
+        <g transform="translate(975, 495)">
+          <ellipse cx={12} cy={22} rx={395} ry={250} fill="#2A180D" opacity={0.42} />
+          <ellipse cx={0} cy={0} rx={385} ry={240} fill="#F2EFE7" stroke="#342E28" strokeWidth="5.5" />
+          <ellipse cx={0} cy={0} rx={322} ry={192} fill="#E6E1D5" stroke="#BDB4A2" strokeWidth="2.5" />
+
+          {/* Rich golden-red mustard & chili fish curry pool (ঝোল) */}
+          <ellipse cx={18} cy={14} rx={268} ry={154} fill="#AE3F1C" fillOpacity={0.92} />
+          <ellipse cx={-12} cy={2} rx={212} ry={116} fill="#CC5926" fillOpacity={0.68} />
+          {/* Floating oil glisten & green chili */}
+          <path d="M-190 55 Q-145 35 -105 58" stroke="#3C7D34" strokeWidth="14" strokeLinecap="round" fill="none" />
+          <path d="M165 -68 Q205 -48 228 -18" stroke="#448C3B" strokeWidth="12" strokeLinecap="round" fill="none" />
+
+          {/* Steaming mound of fluffy white Bengali rice on left side of plate */}
+          <path
+            d="M-288 -12 C-272 -96, -152 -136, -64 -92 C-24 -68, -28 24, -76 74 C-146 116, -276 86, -288 -12 Z"
+            fill="#FAF8F2"
+            stroke="#C2B9A8"
+            strokeWidth="3"
+          />
+          {[-230, -185, -140, -100, -165, -205].map((rx, i) => (
+            <ellipse key={i} cx={rx} cy={-35 + (i % 3) * 32} rx={14} ry={5} fill="#E3DDD0" transform={`rotate(${i * 25}, ${rx}, ${-35 + (i % 3) * 32})`} />
           ))}
+
+          {/* UNMISTAKABLE WHOLE GOLDEN-FRIED ROHU FISH HEAD (বড় রুই মাছের মাথা — ZERO donuts!) */}
+          <g transform="translate(88, 12) rotate(-10)">
+            {/* Crispy golden-brown seared fish head silhouette */}
+            <path
+              d="M-158 -8 C-140 -76, -34 -102, 74 -72 C136 -54, 174 -18, 178 16 C176 54, 124 88, 42 94 C-58 100, -148 56, -158 -8 Z"
+              fill="#B66324"
+              stroke="#4A210B"
+              strokeWidth="4.5"
+            />
+            {/* Golden turmeric seared upper crust & gill plate (কানকো) */}
+            <path
+              d="M-134 -6 C-110 -58, -18 -80, 68 -56 C106 -44, 134 -20, 140 8 C92 -6, 18 -14, -48 16 C-88 32, -124 22, -134 -6 Z"
+              fill="#D68634"
+              opacity={0.85}
+            />
+            {/* Curved gill cover seam */}
+            <path d="M-38 -74 C-10 -28, -14 34, -46 86" stroke="#4D230C" strokeWidth="4.5" fill="none" />
+            <path d="M-64 -66 C-40 -26, -42 28, -68 74" stroke="#6B3314" strokeWidth="3" fill="none" />
+            {/* Fish eye & mouth cleft */}
+            <circle cx={96} cy={-16} r={22} fill="#E8DCC2" stroke="#4A210B" strokeWidth="3.5" />
+            <circle cx={100} cy={-16} r={10} fill="#261C16" />
+            <circle cx={96} cy={-20} r={3.5} fill="#FFFFFF" opacity={0.8} />
+            <path d="M126 32 Q152 24 174 16" stroke="#3F1C09" strokeWidth="4" fill="none" strokeLinecap="round" />
+            {/* Crispy pectoral fin & flaky golden flesh */}
+            <path d="M-142 -22 L-190 -56 L-176 -8 L-192 28 L-140 24 Z" fill="#9E521C" stroke="#4A210B" strokeWidth="3" />
+            <path d="M-104 -32 L-148 -14 M-104 4 L-146 18 M-96 36 L-136 46" stroke="#6B3314" strokeWidth="2.4" />
+          </g>
+
+          {/* Subtle rising warm curry steam */}
+          <path
+            d={`M-40 -140 Q${-22 + Math.sin(frame * 0.08) * 14} -205 -46 -265 M110 -120 Q${128 + Math.cos(frame * 0.08) * 14} -195 102 -255`}
+            stroke="#FFF4DC"
+            strokeOpacity={0.28}
+            strokeWidth="12"
+            fill="none"
+            strokeLinecap="round"
+            filter="url(#softMistBlur)"
+          />
         </g>
 
-        {/* Rasel's right forearm & hand reaching from bottom-left toward a fish piece */}
-        <g transform={`translate(${420 + (1 - grabP) * 165}, ${820 - (1 - grabP) * 120})`}>
-          <path
-            d="M-380 340 L-120 45 C-30 -25, 95 -85, 220 -115 C258 -124, 272 -92, 232 -76 L150 -35 C200 -45, 265 -42, 275 -16 C282 6, 238 22, 165 26 C115 34, 48 65, -20 120 L-220 380 Z"
-            fill="#BE9275"
-            stroke="#241C17"
-            strokeWidth="4.2"
-          />
-        </g>
+        {/* Rasel's realistic 5-fingered male hand reaching toward the fish head */}
+        <ReachingMaleHand x={raselWristX} y={raselWristY} scale={1.58} rotation={-26} />
 
-        {/* Runa's maroon-sleeved arm & hand snapping firmly onto Rasel's wrist from right! */}
-        <g transform={`translate(${1240 - grabP * 545}, ${420 + grabP * 225})`}>
-          <path
-            d="M680 -120 L215 -10 L225 135 L680 90 Z"
-            fill={HERO_COLORS.runaSari}
-            stroke="#241518"
-            strokeWidth="4.5"
-          />
-          <path d="M220 -10 L230 135" stroke="#C29B58" strokeWidth="14" />
-          {/* Runa's fingers gripping Rasel's wrist tightly */}
-          <path
-            d="M220 5 C140 -12, 42 -22, -25 10 C-68 32, -74 96, -24 128 C38 164, 145 148, 228 128 Z"
-            fill="#C79B7E"
-            stroke="#241C17"
-            strokeWidth="4.2"
-          />
-          <path d="M25 22 Q-20 45 10 85 M68 25 Q26 52 54 96 M112 30 Q74 58 98 102" stroke="#7A5440" strokeWidth="3.2" fill="none" />
-        </g>
+        {/* Runa's realistic 5-fingered bangle-clad hand snapping tightly onto Rasel's wrist! */}
+        <WristGrabbingFemaleHand x={runaGrabX} y={runaGrabY} scale={1.56} rotation={-6} />
       </g>
     );
   }
@@ -541,48 +648,87 @@ export const BatashaAnchalInsert: React.FC<{ progress: number }> = ({ progress }
 
 /**
  * 8. MONEY FOLDED INTO RUSTY HORLICKS JAR (`S07_01` — NO GOLDSMITH RECEIPT SPOILER!)
+ * Studio-grade aged 5-fingered pinching hand tucking a realistically folded Bangladeshi 50-taka note
+ * through the threaded glass rim of Ma's vintage Horlicks jar on her woven bamboo mat!
  */
 export const MoneyFoldIntoJarInsert: React.FC<{ progress: number }> = ({ progress }) => {
-  const dropY = interpolate(progress, [0.15, 0.72], [-220, 20], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const dropY = interpolate(progress, [0.12, 0.72], [-210, 18], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <g>
-      <rect x={0} y={0} width={1920} height={1080} fill="#9C8768" />
-      <rect x={0} y={0} width={1920} height={1080} fill="url(#bambooWeaveTex)" opacity={0.65} />
-      <circle cx={960} cy={520} r={500} fill="#FFE2A8" fillOpacity="0.22" filter="url(#lampGlowBlur)" />
+      <rect x={0} y={0} width={1920} height={1080} fill="#877355" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#bambooWeaveTex)" opacity={0.72} />
+      <rect x={0} y={0} width={1920} height={260} fill="#463C32" opacity={0.55} />
+      <circle cx={920} cy={540} r={540} fill="#FFE2A8" fillOpacity={0.26} filter="url(#lampGlowBlur)" />
 
-      {/* Open rusty Horlicks glass jar centered */}
-      <g transform="translate(960, 650)">
-        <ellipse cx={0} cy={195} rx={215} ry={46} fill="#2A2218" fillOpacity="0.35" />
-        <rect x={-165} y={-210} width={330} height={385} rx={36} fill="#D5D2C6" fillOpacity="0.72" stroke="#36322C" strokeWidth="5" />
-        {/* Already-saved folded 20/50/100 taka notes visible inside glass */}
-        <rect x={-130} y={10} width={165} height={82} rx={6} fill="#7CA382" stroke="#2D4A32" strokeWidth="2.8" transform="rotate(-8, -45, 50)" />
-        <rect x={-45} y={45} width={168} height={82} rx={6} fill="#C98A7E" stroke="#5A2F28" strokeWidth="2.8" transform="rotate(6, 35, 85)" />
-        <rect x={-110} y={88} width={195} height={72} rx={6} fill="#88A4B8" stroke="#2A4052" strokeWidth="2.8" />
-        {/* Faded vintage Horlicks paper label */}
-        <rect x={-155} y={-55} width={310} height={115} fill="#C6A975" fillOpacity="0.88" stroke="#544226" strokeWidth="3" />
-        <text x={0} y={12} textAnchor="middle" fill="#3D2B14" fontSize={44} fontWeight={700} fontFamily="Georgia, serif">
+      {/* Open vintage Horlicks glass jar centered-left */}
+      <g transform="translate(860, 675)">
+        <ellipse cx={16} cy={210} rx={235} ry={52} fill="#1E1710" fillOpacity={0.42} />
+        {/* Back glass rim & threaded screw neck */}
+        <ellipse cx={0} cy={-236} rx={138} ry={34} fill="#3E362C" stroke="#221C16" strokeWidth="4.5" />
+        <rect x={-142} y={-236} width={284} height={44} rx={12} fill="#B9C0BA" fillOpacity={0.55} stroke="#2E2B26" strokeWidth="4" />
+        <path d="M-140 -220 Q0 -204 140 -220 M-140 -204 Q0 -188 140 -204" stroke="#6E7470" strokeWidth="3.5" fill="none" />
+
+        {/* Thick glass jar body */}
+        <path
+          d="M-140 -192 C-178 -172, -186 -138, -186 -95 L-186 155 C-186 196, -152 214, 0 214 C152 214, 186 196, 186 155 L186 -95 C186 -138, 178 -172, 140 -192 Z"
+          fill="#CFD6CF"
+          fillOpacity={0.52}
+          stroke="#2E2B26"
+          strokeWidth="5"
+        />
+
+        {/* Already-saved folded Bangladeshi 20 / 50 / 100 taka notes visible through glass */}
+        <g opacity={0.92}>
+          <rect x={-148} y={14} width={175} height={82} rx={6} fill="#7CA382" stroke="#2D4A32" strokeWidth="3" transform="rotate(-9, -60, 55)" />
+          <line x1={-128} y1={52} x2={-10} y2={42} stroke="#476D4D" strokeWidth="2.5" strokeDasharray="6 4" />
+          <rect x={-48} y={52} width={178} height={82} rx={6} fill="#C98A7E" stroke="#5A2F28" strokeWidth="3" transform="rotate(7, 40, 92)" />
+          <rect x={-122} y={102} width={215} height={74} rx={6} fill="#88A4B8" stroke="#2A4052" strokeWidth="3" />
+          <text x={-16} y={148} textAnchor="middle" fill="#1F3445" fontSize={28} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+            ১০০
+          </text>
+        </g>
+
+        {/* Peeling vintage Horlicks paper label */}
+        <rect x={-174} y={-58} width={348} height={122} rx={4} fill="#C9AE79" fillOpacity={0.92} stroke="#544226" strokeWidth="3.2" />
+        <rect x={-162} y={-46} width={324} height={98} fill="none" stroke="#8C6D3E" strokeWidth="2" />
+        <text x={0} y={16} textAnchor="middle" fill="#3D2B14" fontSize={46} fontWeight={700} fontFamily="Georgia, serif">
           HORLICKS
         </text>
-        {/* Open rim & rusty metal lid resting right */}
-        <ellipse cx={0} cy={-210} rx={138} ry={34} fill="#52483C" stroke="#26201A" strokeWidth="4.5" />
-        <g transform="translate(360, 125)">
-          <ellipse cx={0} cy={0} rx={130} ry={42} fill="#8B5A3C" stroke="#362014" strokeWidth="4" />
-          <ellipse cx={-28} cy={-4} rx={45} ry={16} fill="#A86E48" opacity={0.65} />
+
+        {/* Crisp glass specular reflections */}
+        <path d="M-156 -140 L-156 155" stroke="#FFFFFF" strokeOpacity={0.44} strokeWidth="14" strokeLinecap="round" />
+        <path d="M150 -125 L150 140" stroke="#FFFFFF" strokeOpacity={0.22} strokeWidth="8" strokeLinecap="round" />
+
+        {/* Rusted brown metal screw-lid resting naturally on the bamboo mat at right */}
+        <g transform="translate(415, 138)">
+          <ellipse cx={6} cy={14} rx={145} ry={48} fill="#1E1710" opacity={0.34} />
+          <path d="M-134 -26 L-134 12 C-134 38, 134 38, 134 12 L134 -26 Z" fill="#6D4329" stroke="#2D190C" strokeWidth="4" />
+          <ellipse cx={0} cy={-26} rx={134} ry={42} fill="#8B5A3C" stroke="#2D190C" strokeWidth="4" />
+          <ellipse cx={-32} cy={-30} rx={52} ry={18} fill="#AE764E" opacity={0.62} />
+          <ellipse cx={42} cy={-18} rx={36} ry={12} fill="#54301B" opacity={0.55} />
         </g>
 
-        {/* Animated folded 50-taka note tucked in by Ma's wrinkled fingers */}
-        <g transform={`translate(0, ${-185 + dropY})`}>
-          <rect x={-78} y={-44} width={156} height={88} rx={6} fill="#C98A7E" stroke="#5A2F28" strokeWidth="3.2" />
-          <text x={0} y={14} textAnchor="middle" fill="#4A211A" fontSize={36} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
-            ৫০
-          </text>
-          <path
-            d="M45 -45 C95 -115, 195 -155, 340 -175 L350 -55 C220 -45, 130 -25, 55 12 Z"
-            fill="#BA8E72"
-            stroke="#241C17"
-            strokeWidth="3.8"
-          />
+        {/* Animated folded Bangladeshi 50-taka note pinched by Ma's real 5-fingered aged hand! */}
+        <g transform={`translate(-8, ${-245 + dropY})`}>
+          <g transform="rotate(-6)">
+            <rect x={-86} y={-44} width={172} height={96} rx={5} fill="#C98A7E" stroke="#542820" strokeWidth="3.4" />
+            <rect x={-74} y={-34} width={148} height={76} fill="none" stroke="#85483D" strokeWidth="2" />
+            <line x1={0} y1={-44} x2={0} y2={52} stroke="#73392F" strokeWidth="2.4" opacity={0.65} />
+            <text x={-34} y={14} textAnchor="middle" fill="#471D17" fontSize={36} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+              ৫০
+            </text>
+            <text x={32} y={4} textAnchor="middle" fill="#542820" fontSize={16} fontWeight={600} fontFamily="Noto Sans Bengali, sans-serif">
+              বাংলাদেশ
+            </text>
+            <text x={32} y={24} textAnchor="middle" fill="#542820" fontSize={15} fontWeight={600} fontFamily="Noto Sans Bengali, sans-serif">
+              ব্যাংক
+            </text>
+          </g>
+          <AgedPinchingHand x={66} y={-28} scale={1.78} rotation={8} />
         </g>
+
+        {/* Front glass lip edge overlapping the lowered note cleanly */}
+        <path d="M-138 -236 C-95 -206, 95 -206, 138 -236" fill="none" stroke="#D8DFD8" strokeWidth="6" opacity={0.65} />
       </g>
     </g>
   );

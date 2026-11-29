@@ -10,6 +10,7 @@ import {
   HorlicksJar,
   WallCalendar,
 } from "../props/HeroProps";
+import { DeadFingertipsNailRhyme, ReachingMaleHand } from "../characters/AnatomicalHands";
 import {
   AmbientLifeLayer,
   BananaPlant,
@@ -81,112 +82,263 @@ export const BazaarStallSet: React.FC<{
         </g>
       ))}
 
-      {/* ======================== MODE 1: STOCKED RURAL CLOTH SHOP ======================== */}
+      {/* ======================== MODE 1: AUTHENTIC BANGLADESHI RURAL WINTER CLOTH SHOP ======================== */}
       {mode === "cloth" && (
         <g>
-          {/* Deep wooden back shelving cabinet filling the entire shop wall */}
-          <rect x={148} y={196} width={1640} height={585} fill="#463324" stroke="#1D140D" strokeWidth="3" />
-          <rect x={148} y={196} width={1640} height={585} fill="url(#woodGrainTex)" />
-          {/* 4 richly stocked tiers of folded colorful saris, checkered lungis, gamchas & shawls */}
-          {[225, 360, 495, 625].map((sy, rowIdx) => (
+          {/* Wooden shop interior back shelving wall */}
+          <rect x={148} y={196} width={1640} height={588} fill="#3E2D20" stroke="#1A120C" strokeWidth="3" />
+          <rect x={148} y={196} width={1640} height={588} fill="url(#woodGrainTex)" />
+          {/* Hand-painted cloth shop signboard overhead */}
+          <g transform="translate(960, 148)">
+            <rect x={-235} y={-28} width={470} height={52} rx={4} fill="#5C2D2E" stroke="#1E0E0E" strokeWidth="3" />
+            <text x={0} y={8} textAnchor="middle" fill="#F5E9D0" fontSize={27} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+              মা বস্ত্রালয় • শীতবস্ত্র ও কাপড়ের দোকান
+            </text>
+          </g>
+
+          {/* 3 Varied authentic Bengali cloth racks: vertical thaan bolts, folded lungis, gamchas, shawls (ZERO copy-paste grid!) */}
+          {[242, 412, 580].map((sy, rowIdx) => (
             <g key={sy}>
-              {/* Wooden shelf plank */}
-              <rect x={156} y={sy + 104} width={1624} height={15} fill="#5E442F" stroke="#22170E" strokeWidth="2" />
-              {/* Vertical cubby dividers */}
-              {[510, 875, 1245, 1595].map((dx) => (
-                <rect key={dx} x={dx} y={sy - 12} width={12} height={122} fill="#3A281B" />
+              <rect x={156} y={sy + 128} width={1624} height={15} fill="#5A402C" stroke="#20160E" strokeWidth="2.2" />
+              {[495, 860, 1265, 1610].map((dx) => (
+                <rect key={dx} x={dx} y={sy - 14} width={12} height={144} fill="#332318" />
               ))}
-              {/* 9 densely stacked cloth stacks per shelf (36 stacks!) */}
-              {clothColors[rowIdx].map((col, colIdx) => {
-                const bx = 182 + colIdx * 174;
-                const stackH = 74 + ((rowIdx * 3 + colIdx * 7) % 24);
-                return (
-                  <g key={colIdx} transform={`translate(${bx}, ${sy + 104 - stackH})`}>
-                    {/* Stack of 4-5 folded cloth bolts */}
-                    {[0, 1, 2, 3].map((layer) => {
-                      const ly = (layer * stackH) / 4;
-                      const lh = stackH / 4 - 2;
-                      return (
-                        <g key={layer}>
-                          <rect
-                            x={(layer % 2) * 3}
-                            y={ly}
-                            width={142}
-                            height={lh}
-                            rx={6}
-                            fill={layer % 2 === 0 ? col : "#8B8172"}
-                            stroke="#1D1712"
-                            strokeOpacity="0.65"
-                            strokeWidth="1.4"
-                          />
-                          {/* Soft horizontal fold shading & subtle weave texture (NO Lego blocks!) */}
-                          <rect
-                            x={(layer % 2) * 3}
-                            y={ly}
-                            width={142}
-                            height={lh}
-                            rx={6}
-                            fill={colIdx % 3 === 0 ? "url(#gamchaCheckTex)" : "url(#lungiCheckTex)"}
-                            opacity={0.28}
-                          />
-                          <line x1={10} y1={ly + lh - 2} x2={136} y2={ly + lh - 2} stroke="#140F0B" strokeOpacity="0.38" strokeWidth="2.4" />
-                        </g>
-                      );
-                    })}
-                  </g>
-                );
-              })}
+              {rowIdx === 0
+                ? /* Top tier: Upright rolled cotton thaan bolts & bundled winter blankets */
+                  Array.from({ length: 14 }).map((_, ci) => {
+                    const rx = 185 + ci * 112;
+                    const h = 92 + ((ci * 17) % 30);
+                    const col = clothColors[0][ci % clothColors[0].length];
+                    return (
+                      <g key={ci} transform={`translate(${rx}, ${sy + 128 - h})`}>
+                        <rect x={0} y={0} width={76 + (ci % 3) * 8} height={h} rx={12} fill={col} stroke="#1B1410" strokeWidth="1.8" />
+                        <ellipse cx={(76 + (ci % 3) * 8) / 2} cy={8} rx={(76 + (ci % 3) * 8) / 2 - 4} ry={7} fill="#E5DEC9" opacity={0.42} />
+                        <line x1={12} y1={24} x2={12} y2={h - 10} stroke="#FFFFFF" strokeOpacity={0.18} strokeWidth="4" />
+                      </g>
+                    );
+                  })
+                : /* Middle & lower tiers: Organic stacks of folded saris, lungis, shawls & polythene winter packets */
+                  clothColors[rowIdx].map((col, colIdx) => {
+                    const bx = 182 + colIdx * 174;
+                    const stackH = 82 + ((rowIdx * 5 + colIdx * 11) % 36);
+                    const layers = 4 + (colIdx % 2);
+                    return (
+                      <g key={colIdx} transform={`translate(${bx}, ${sy + 128 - stackH})`}>
+                        {Array.from({ length: layers }).map((_, layer) => {
+                          const ly = (layer * stackH) / layers;
+                          const lh = stackH / layers - 2;
+                          const w = 132 + ((colIdx + layer) % 3) * 8;
+                          return (
+                            <g key={layer}>
+                              <rect
+                                x={(layer % 2) * 4}
+                                y={ly}
+                                width={w}
+                                height={lh}
+                                rx={5}
+                                fill={layer % 2 === 0 ? col : clothColors[(rowIdx + 1) % 4][colIdx]}
+                                stroke="#1A1410"
+                                strokeWidth="1.5"
+                              />
+                              <rect
+                                x={(layer % 2) * 4}
+                                y={ly}
+                                width={w}
+                                height={lh}
+                                rx={5}
+                                fill={colIdx % 2 === 0 ? "url(#lungiCheckTex)" : "url(#gamchaCheckTex)"}
+                                opacity={0.25}
+                              />
+                            </g>
+                          );
+                        })}
+                      </g>
+                    );
+                  })}
             </g>
           ))}
 
-          {/* Overhead hanging winter display rod with sweaters & shawls + HERO BLUE WOOL SWEATER */}
-          <line x1={155} y1={232} x2={1785} y2={232} stroke="#221D1A" strokeWidth="5" />
-          {/* Secondary background hanging garments left & right so shop looks genuinely full */}
-          <g transform="translate(360, 295) scale(0.88)" opacity={0.92}>
-            <path d="M-38 -30 L38 -30 L48 75 L-48 75 Z" fill="#7D3B3B" stroke="#1E1414" strokeWidth="2.4" />
-            <path d="M-38 -30 L38 -30 L48 75 L-48 75 Z" fill="url(#woolKnitTex)" />
-          </g>
-          <g transform="translate(540, 295) scale(0.86)" opacity={0.92}>
-            <path d="M-36 -30 L36 -30 L44 75 L-44 75 Z" fill="#5D6B4C" stroke="#191E16" strokeWidth="2.4" />
-            <path d="M-36 -30 L36 -30 L44 75 L-44 75 Z" fill="url(#woolKnitTex)" />
-          </g>
-          <g transform="translate(1395, 295) scale(0.88)" opacity={0.92}>
-            <path d="M-36 -30 L36 -30 L46 75 L-46 75 Z" fill="#8C6743" stroke="#221A12" strokeWidth="2.4" />
-            <path d="M-36 -30 L36 -30 L46 75 L-46 75 Z" fill="url(#woolKnitTex)" />
-          </g>
-          {showSweater && <BlueWoolSweater x={965} y={325} scale={1.58} hanging={true} />}
+          {/* Overhead metal hanger rod with REALISTICALLY HUMAN-SCALED hanging winter sweaters (ZERO Godzilla giant sweater!) */}
+          <line x1={155} y1={226} x2={1785} y2={226} stroke="#1F1B18" strokeWidth="5" />
+          {[
+            { gx: 315, col: "#7A3838", sc: 0.72 },
+            { gx: 475, col: "#4F6347", sc: 0.70 },
+            { gx: 640, col: "#6D5038", sc: 0.72 },
+            { gx: 1320, col: "#5D4258", sc: 0.72 },
+            { gx: 1495, col: "#3D5E59", sc: 0.70 },
+          ].map((gItem) => (
+            <g key={gItem.gx} transform={`translate(${gItem.gx}, 302) scale(${gItem.sc})`}>
+              {/* Wire hanger hook */}
+              <path d="M0 -104 C0 -116, 12 -116, 12 -106 M-48 -74 L0 -96 L48 -74" stroke="#221E1A" strokeWidth="4" fill="none" />
+              {/* Realistic human-sized folded/hanging winter sweater */}
+              <path d="M-54 -70 L-88 8 L-62 20 L-44 -28 L-44 68 L44 68 L44 -28 L62 20 L88 8 L54 -70 Q0 -52 -54 -70 Z" fill={gItem.col} stroke="#181412" strokeWidth="2.8" />
+              <path d="M-54 -70 L-88 8 L-62 20 L-44 -28 L-44 68 L44 68 L44 -28 L62 20 L88 8 L54 -70 Z" fill="url(#woolKnitTex)" opacity={0.78} />
+            </g>
+          ))}
+          {/* HERO NAVY-BLUE WOOL SWEATER — realistically human-sized (scale=0.80), catching warm tungsten bulb highlight! */}
+          {showSweater && (
+            <g>
+              <circle cx={965} cy={340} r={118} fill="#FFE29E" fillOpacity={0.22} filter="url(#lampGlowBlur)" />
+              <line x1={965} y1={226} x2={965} y2={264} stroke="#1F1B18" strokeWidth="3.2" />
+              <BlueWoolSweater x={965} y={338} scale={0.82} hanging={true} />
+            </g>
+          )}
         </g>
       )}
 
-      {/* ======================== MODE 2: STOCKED VILLAGE GROCERY SHOP ======================== */}
+      {/* ======================== MODE 2: AUTHENTIC BANGLADESHI MUDIR DOKAN (Reference-Backed!) ======================== */}
       {mode === "grocery" && (
         <g>
-          <rect x={148} y={196} width={1640} height={585} fill="#503B2A" stroke="#1D140D" strokeWidth="3" />
-          <rect x={148} y={196} width={1640} height={585} fill="url(#woodGrainTex)" />
-          {[250, 395, 540].map((sy, r) => (
+          {/* Warm wooden shop interior back wall & rustic ceiling fan + fluorescent tube light */}
+          <rect x={148} y={180} width={1640} height={610} fill="#463526" stroke="#1A120C" strokeWidth="3" />
+          <rect x={148} y={180} width={1640} height={610} fill="url(#woodGrainTex)" />
+
+          {/* Glowing fluorescent tube light inside shop */}
+          <rect x={675} y={196} width={570} height={13} rx={6} fill="#FFF9E6" stroke="#4D483E" strokeWidth="2" />
+          <ellipse cx={960} cy={222} rx={360} ry={68} fill="#FFF2CA" fillOpacity={0.22} filter="url(#lampGlowBlur)" />
+
+          {/* Hand-painted Bangladeshi shop signboard under corrugated tin roof */}
+          <g transform="translate(960, 128)">
+            <rect x={-295} y={-34} width={590} height={66} rx={5} fill="#215B5C" stroke="#112D2E" strokeWidth="3.5" />
+            <rect x={-284} y={-24} width={568} height={46} fill="none" stroke="#E8D28C" strokeWidth="2" />
+            <text x={0} y={10} textAnchor="middle" fill="#FFF8E2" fontSize={33} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+              কামাল স্টোর • মুদির দোকান
+            </text>
+          </g>
+
+          {/* Authentic painted teal wooden left shop pillar with vertical Bengali merchandise list! */}
+          <g transform="translate(116, 178)">
+            <rect x={0} y={0} width={96} height={625} fill="#256E6D" stroke="#133837" strokeWidth="3" />
+            <rect x={6} y={10} width={84} height={605} fill="none" stroke="#85C7C4" strokeWidth="1.6" opacity={0.55} />
+            {["এখানে", "চাল", "ডাল", "তেল", "চিনি", "মসলা", "সাবান", "বিস্কুট", "পাওয়া", "যায়"].map((w, idx) => (
+              <text
+                key={w}
+                x={48}
+                y={58 + idx * 54}
+                textAnchor="middle"
+                fill="#F7F2E2"
+                fontSize={idx === 0 || idx >= 8 ? 19 : 23}
+                fontWeight={700}
+                fontFamily="Noto Sans Bengali, sans-serif"
+              >
+                {w}
+              </text>
+            ))}
+          </g>
+
+          {/* VARIED BACK WOODEN SHELVES (ZERO copy-paste 36 jars! Authentic oil bottles, soap cartons, milk/tea tins, spice jars!) */}
+          {[242, 396, 550].map((sy, rowIdx) => (
             <g key={sy}>
-              <rect x={156} y={sy + 94} width={1624} height={14} fill="#664A32" stroke="#20160E" strokeWidth="2" />
-              {Array.from({ length: 12 }).map((_, c) => {
-                const jx = 195 + c * 130;
-                const fillCols = ["#C7973C", "#A84A32", "#7E8C4A", "#C4B18D", "#8A5638", "#C27C3A"];
-                const col = fillCols[(r * 5 + c) % fillCols.length];
-                return (
-                  <g key={c} transform={`translate(${jx}, ${sy + 14})`}>
-                    <rect x={0} y={16} width={68} height={64} rx={8} fill="#D9D5C7" fillOpacity="0.32" stroke="#241C16" strokeWidth="2" />
-                    <rect x={5} y={34} width={58} height={42} rx={5} fill={col} />
-                    <rect x={10} y={4} width={48} height={14} rx={3} fill={c % 2 === 0 ? "#8E382D" : "#345973"} stroke="#1C1612" strokeWidth="1.6" />
-                  </g>
-                );
-              })}
+              <rect x={220} y={sy + 114} width={1440} height={15} fill="#664A32" stroke="#1E140D" strokeWidth="2.2" />
+              {[580, 965, 1340].map((dx) => (
+                <rect key={dx} x={dx} y={sy - 10} width={12} height={126} fill="#362518" />
+              ))}
+
+              {/* ROW 0 (Top): Golden Soybean/Mustard Oil Bottles + Powdered Milk & Horlicks Tins + Tea Boxes */}
+              {rowIdx === 0 && (
+                <g>
+                  {[248, 304, 360, 416, 472, 524].map((ox, i) => (
+                    <g key={ox} transform={`translate(${ox}, ${sy + 18})`}>
+                      <rect x={4} y={24} width={38} height={72} rx={8} fill={i % 2 === 0 ? "#E0A82E" : "#C87D1E"} stroke="#3A250A" strokeWidth="2" />
+                      <rect x={14} y={6} width={18} height={20} rx={3} fill="#EFECE2" stroke="#3A250A" strokeWidth="1.6" />
+                      <rect x={12} y={0} width={22} height={9} rx={2} fill={i % 2 === 0 ? "#B82924" : "#226B3E"} />
+                      <rect x={8} y={44} width={30} height={24} fill="#F4EFE2" opacity={0.88} />
+                    </g>
+                  ))}
+                  {/* Horlicks / Tea / Milk cartons & tins in center-left */}
+                  {[608, 678, 748, 822, 892].map((tx, i) => (
+                    <g key={tx} transform={`translate(${tx}, ${sy + 26})`}>
+                      <rect x={0} y={0} width={54} height={88} rx={4} fill={["#24568A", "#9E2A2B", "#2D6A4F", "#C48A28", "#6B3860"][i]} stroke="#1B1612" strokeWidth="2" />
+                      <rect x={7} y={16} width={40} height={26} fill="#F2EAD8" opacity={0.85} />
+                    </g>
+                  ))}
+                  {/* Tall spice/biscuit tins & bottles right */}
+                  {[995, 1068, 1142, 1218, 1280, 1370, 1445, 1525, 1595].map((sx, i) => (
+                    <g key={sx} transform={`translate(${sx}, ${sy + 18})`}>
+                      <rect x={0} y={10 + (i % 2) * 14} width={52} height={86 - (i % 2) * 14} rx={6} fill={["#C44536", "#D9A441", "#3D7068", "#8B4A34", "#556B2F"][i % 5]} stroke="#1F1812" strokeWidth="2" />
+                      <rect x={8} y={2 + (i % 2) * 14} width={36} height={11} rx={2} fill="#2A2420" />
+                    </g>
+                  ))}
+                </g>
+              )}
+
+              {/* ROW 1 (Middle): Stacked Soap, Detergent, Biscuit & Noodle Cartons (authentic Bangladeshi retail packs!) */}
+              {rowIdx === 1 && (
+                <g>
+                  {[242, 336, 434, 604, 704, 804, 992, 1094, 1196, 1368, 1472, 1568].map((cx, i) => (
+                    <g key={cx} transform={`translate(${cx}, ${sy + 24})`}>
+                      <rect x={0} y={22} width={82} height={68} rx={3} fill={["#C93B3B", "#2A6B8F", "#D99A2E", "#3B7A4A", "#9E4668", "#B85D2A"][i % 6]} stroke="#1E1612" strokeWidth="2" />
+                      <rect x={8} y={36} width={66} height={24} rx={2} fill="#F6F1E2" opacity={0.86} />
+                      {i % 2 === 0 && (
+                        <rect x={6} y={-6} width={70} height={28} rx={3} fill={["#E0B038", "#3D7A56", "#8F384A"][i % 3]} stroke="#1E1612" strokeWidth="1.8" />
+                      )}
+                    </g>
+                  ))}
+                </g>
+              )}
+
+              {/* ROW 2 (Lower): Glass spice jars, turmeric/chili/lentil containers & matchbox stacks */}
+              {rowIdx === 2 && (
+                <g>
+                  {[248, 334, 420, 506, 610, 696, 782, 868, 998, 1084, 1170, 1256, 1374, 1460, 1546].map((jx, i) => (
+                    <g key={jx} transform={`translate(${jx}, ${sy + 28})`}>
+                      <rect x={0} y={14} width={64} height={72} rx={9} fill="#E4DFD2" fillOpacity={0.36} stroke="#231B14" strokeWidth="2" />
+                      <rect x={5} y={32} width={54} height={48} rx={6} fill={["#D69E2E", "#B53B24", "#C97D2E", "#7B8C42", "#E6DFC8", "#8B4E32"][i % 6]} />
+                      <rect x={9} y={2} width={46} height={14} rx={3} fill={i % 2 === 0 ? "#962B24" : "#2D5A78"} stroke="#1C1510" strokeWidth="1.6" />
+                    </g>
+                  ))}
+                </g>
+              )}
             </g>
           ))}
-          {/* Open burlap rice/dal/potato sacks along lower shelf */}
-          {[320, 560, 800, 1140, 1400, 1620].map((sx, idx) => (
-            <g key={sx} transform={`translate(${sx}, 660)`}>
-              <path d="M-65 110 C-74 42, -55 -22, 0 -22 C55 -22, 74 42, 65 110 Z" fill="#9E8259" stroke="#281E12" strokeWidth="2.4" />
-              <ellipse cx={0} cy={-16} rx={48} ry={16} fill={idx % 2 === 0 ? "#E6DEC8" : "#C98D3A"} stroke="#382A1A" strokeWidth="1.8" />
+
+          {/* Hanging colorful chip, tea & shampoo sachet strips (পাতা/সachets) dangling from eaves! */}
+          {[226, 268, 1656, 1706].map((sx, sIdx) => (
+            <g key={sx} transform={`translate(${sx}, 190)`}>
+              <line x1={18} y1={-12} x2={18} y2={380} stroke="#26201A" strokeWidth="2" />
+              {Array.from({ length: 7 }).map((_, k) => (
+                <rect
+                  key={k}
+                  x={0}
+                  y={k * 52}
+                  width={36}
+                  height={46}
+                  rx={4}
+                  fill={[
+                    ["#D93829", "#E6B422", "#2C7A4B", "#2E5E99"][sIdx % 4],
+                    ["#E67E22", "#9B2C52", "#2980B9", "#C0392B"][(sIdx + k) % 4],
+                  ][k % 2]}
+                  stroke="#1D1612"
+                  strokeWidth="1.6"
+                />
+              ))}
             </g>
           ))}
+
+          {/* Authentic hanging yellow-green banana bunch (কলার ছড়ি) on right eave! */}
+          <g transform="translate(1572, 232)">
+            <line x1={0} y1={-52} x2={0} y2={8} stroke="#2B2118" strokeWidth="4" />
+            <path d="M-8 0 L8 0 L12 135 L-12 135 Z" fill="#4E6630" stroke="#222E14" strokeWidth="2" />
+            {[16, 48, 82, 114].map((by, idx) => (
+              <g key={by} transform={`translate(0, ${by})`}>
+                <path d="M-6 0 C-36 -6, -54 14, -44 36 C-32 32, -16 20, -4 14 Z" fill={idx % 2 === 0 ? "#E0B938" : "#C9A832"} stroke="#382C10" strokeWidth="1.8" />
+                <path d="M6 0 C36 -6, 54 14, 44 36 C32 32, 16 20, 4 14 Z" fill={idx % 2 === 0 ? "#D4AE32" : "#E5C13E"} stroke="#382C10" strokeWidth="1.8" />
+                <path d="M-12 8 C-26 24, -18 42, 0 42 C18 42, 26 24, 12 8 Z" fill="#E8C644" stroke="#382C10" strokeWidth="1.8" />
+              </g>
+            ))}
+          </g>
+
+          {/* Stacked grey cardboard egg trays (ডিমের খাঁচি) on right side! */}
+          <g transform="translate(1540, 682)">
+            {[0, 1, 2].map((t) => (
+              <g key={t} transform={`translate(0, ${-t * 32})`}>
+                <polygon points="0,24 145,24 132,0 14,0" fill="#8C8980" stroke="#2A2824" strokeWidth="2" />
+                {[28, 56, 84, 112].map((ex) => (
+                  <ellipse key={ex} cx={ex} cy={-2} rx={11} ry={14} fill="#E8DCC8" stroke="#5A5042" strokeWidth="1.6" />
+                ))}
+              </g>
+            ))}
+          </g>
         </g>
       )}
 
@@ -196,9 +348,84 @@ export const BazaarStallSet: React.FC<{
       {/* ======================== FOREGROUND MARKET COUNTER & HERO PROPS ======================== */}
       <g>
         {/* Weathered timber counter top & front planks */}
-        <polygon points="0,786 1920,786 1920,852 0,852" fill={mode === "fish" ? "#5A4738" : "#6D5037"} stroke="#1C140E" strokeWidth="2.8" />
+        <polygon points="0,786 1920,786 1920,852 0,852" fill={mode === "fish" ? "#5A4738" : "#7A583A"} stroke="#1C140E" strokeWidth="2.8" />
         <rect x={0} y={852} width={1920} height={228} fill="#463324" stroke="#1A120C" strokeWidth="3" />
         <rect x={0} y={852} width={1920} height={228} fill="url(#woodGrainTex)" />
+
+        {/* GROCERY MUDIR DOKAN FOREGROUND COUNTER & UNDER-COUNTER RICE/ATTA SACKS! */}
+        {mode === "grocery" && (
+          <g>
+            {/* Open rolled-top jute sacks (বস্তা) stamped চাল & আটা standing below counter! */}
+            {[
+              { sx: 265, lbl: "চাল", fill: "#F0EAE0" },
+              { sx: 465, lbl: "ডাল", fill: "#D48836" },
+              { sx: 1475, lbl: "আটা", fill: "#EFECE4" },
+              { sx: 1675, lbl: "আলু", fill: "#B89362" },
+            ].map((sk) => (
+              <g key={sk.sx} transform={`translate(${sk.sx}, 915)`}>
+                <path d="M-76 165 C-88 85, -72 10, -58 -14 L58 -14 C72 10, 88 85, 76 165 Z" fill="#A6885E" stroke="#281E12" strokeWidth="2.8" />
+                <ellipse cx={0} cy={-12} rx={58} ry={20} fill={sk.fill} stroke="#382A1A" strokeWidth="2" />
+                <text x={0} y={82} textAnchor="middle" fill="#3B2B18" fontSize={32} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+                  {sk.lbl}
+                </text>
+              </g>
+            ))}
+
+            {/* Round red vintage biscuit tin drum on left counter corner */}
+            <g transform="translate(210, 772)">
+              <rect x={-64} y={-88} width={128} height={116} rx={10} fill="#B8342A" stroke="#26100E" strokeWidth="2.6" />
+              <ellipse cx={0} cy={-88} rx={64} ry={16} fill="#D6483B" stroke="#26100E" strokeWidth="2.4" />
+              <rect x={-48} y={-44} width={96} height={34} rx={4} fill="#F4EBD6" />
+              <text x={0} y={-20} textAnchor="middle" fill="#8C241C" fontSize={20} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+                বিস্কুট
+              </text>
+            </g>
+
+            {/* Clear glass biscuit & candy jars resting on wooden counter */}
+            <g transform="translate(385, 778)">
+              <rect x={-44} y={-92} width={88} height={112} rx={14} fill="#DFE6E0" fillOpacity={0.55} stroke="#28231D" strokeWidth="2.4" />
+              {[-18, 12].map((bx) =>
+                [-62, -38, -14, 6].map((by) => (
+                  <ellipse key={`${bx}_${by}`} cx={bx} cy={by} rx={16} ry={10} fill="#D9A860" stroke="#6E4A1C" strokeWidth="1.4" />
+                ))
+              )}
+              <rect x={-32} y={-106} width={64} height={16} rx={4} fill="#B8342A" stroke="#26100E" strokeWidth="2" />
+            </g>
+
+            {/* Open Bengali Credit Ledger (বাকি খাতা) + red wooden pencil + metal Cash Box (ক্যাশ বাক্স)! */}
+            <g transform="translate(885, 812)">
+              <polygon points="-110,-28 110,-28 128,28 -128,28" fill="#8C2E2E" stroke="#240F0F" strokeWidth="2.4" />
+              <polygon points="-98,-20 98,-20 112,20 -112,20" fill="#F2EBD6" stroke="#4D4436" strokeWidth="1.6" />
+              <line x1={0} y1={-20} x2={0} y2={20} stroke="#5E5446" strokeWidth="2" />
+              <text x={-48} y={4} textAnchor="middle" fill="#3D342A" fontSize={16} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+                বাকি খাতা
+              </text>
+              <line x1={22} y1={-6} x2={88} y2={-6} stroke="#6E6252" strokeWidth="2" />
+              <line x1={22} y1={6} x2={82} y2={6} stroke="#6E6252" strokeWidth="2" />
+              {/* Red wooden pencil */}
+              <line x1={64} y1={14} x2={132} y2={-16} stroke="#C83228" strokeWidth="5" strokeLinecap="round" />
+            </g>
+            {/* Vintage metal Cash Box (ক্যাশ বাক্স) */}
+            <g transform="translate(1155, 796)">
+              <polygon points="-78,-26 78,-26 92,8 -92,8" fill="#3B4D54" stroke="#162024" strokeWidth="2.4" />
+              <rect x={-92} y={8} width={184} height={46} fill="#2A3A40" stroke="#162024" strokeWidth="2.4" />
+              <rect x={-14} y={14} width={28} height={20} rx={3} fill="#C9A44C" stroke="#3B2E12" strokeWidth="1.8" />
+            </g>
+
+            {/* Classic vintage balance weighing scale (দাঁড়িপাল্লা) on right counter */}
+            <g transform="translate(1435, 774)">
+              <rect x={-52} y={12} width={104} height={24} rx={4} fill="#34424A" stroke="#141B20" strokeWidth="2.2" />
+              <rect x={-7} y={-68} width={14} height={82} fill="#4A5C66" stroke="#141B20" strokeWidth="2" />
+              <line x1={-88} y1={-62} x2={88} y2={-62} stroke="#B89448" strokeWidth="6" strokeLinecap="round" />
+              <path d="M-112 -22 Q-88 2 -64 -22 Z" fill="#C4A04E" stroke="#362A12" strokeWidth="2" />
+              <line x1={-88} y1={-62} x2={-106} y2={-22} stroke="#443828" strokeWidth="1.8" />
+              <line x1={-88} y1={-62} x2={-70} y2={-22} stroke="#443828" strokeWidth="1.8" />
+              <path d="M64 -22 Q88 2 112 -22 Z" fill="#C4A04E" stroke="#362A12" strokeWidth="2" />
+              <line x1={88} y1={-62} x2={70} y2={-22} stroke="#443828" strokeWidth="1.8" />
+              <line x1={88} y1={-62} x2={106} y2={-22} stroke="#443828" strokeWidth="1.8" />
+            </g>
+          </g>
+        )}
 
         {/* MODE 3: OVERFLOWING BANGLADESHI FISH MARKET COUNTER */}
         {mode === "fish" && (
@@ -214,21 +441,18 @@ export const BazaarStallSet: React.FC<{
               />
             ))}
 
-            {/* 3 Woven Bamboo FishBaskets brimming with realistically scaled silver Rohu fish (fixes #141 whale fish!) */}
             <FishBasket x={380} y={822} scale={0.86} />
             <FishBasket x={1540} y={824} scale={0.84} />
-
-            {/* Natural-sized Bengali Rohu Fish (বড় রুই মাছ — proportionate to hands & baskets!) */}
             <DetailedRohuFish x={885} y={818} scale={0.78} flipX={false} />
             <DetailedRohuFish x={1155} y={826} scale={0.68} flipX={true} />
 
-            {/* Curved traditional Bengali iron boti fish-cutter (বঁটি) on wooden base right */}
+            {/* Curved traditional Bengali iron boti fish-cutter (বঁটি) */}
             <g transform="translate(1335, 818)">
               <rect x={-55} y={14} width={110} height={14} rx={3} fill="#5C4028" stroke="#1E140C" strokeWidth="2" />
               <path d="M-12 14 C-18 -36, 18 -72, 48 -68 C32 -40, 26 -10, 28 14 Z" fill="#9BA6AE" stroke="#1E252A" strokeWidth="2.2" />
             </g>
 
-            {/* Hanging brass market balance scale (দাঁড়িপাল্লা) suspended cleanly between Rasel & Fishmonger */}
+            {/* Hanging brass market balance scale (দাঁড়িপাল্লা) */}
             <g transform="translate(955, 415)">
               <line x1={0} y1={-320} x2={0} y2={0} stroke="#2A241E" strokeWidth="4" />
               <line x1={-110} y1={0} x2={110} y2={0} stroke="#8A6D3B" strokeWidth="6" strokeLinecap="round" />
@@ -242,15 +466,19 @@ export const BazaarStallSet: React.FC<{
           </g>
         )}
 
-        {/* CLOTH SHOP FOREGROUND COUNTER DETAILS: folded saris, wooden yardstick & ledger */}
+        {/* CLOTH SHOP FOREGROUND COUNTER DETAILS: organic piles of winter shawls, folded sweaters & wooden yardstick */}
         {mode === "cloth" && (
           <g>
-            <rect x={280} y={796} width={220} height={36} rx={4} fill="#A64444" stroke="#221414" strokeWidth="2" />
-            <rect x={290} y={774} width={200} height={26} rx={4} fill="#D9B98A" stroke="#221414" strokeWidth="2" />
+            {/* Left stack of folded winter shawls & jackets */}
+            <rect x={235} y={796} width={230} height={38} rx={6} fill="#8C3838" stroke="#221414" strokeWidth="2.2" />
+            <rect x={248} y={770} width={205} height={30} rx={6} fill="#C9A878" stroke="#221414" strokeWidth="2" />
+            <rect x={262} y={746} width={180} height={26} rx={6} fill="#3B5C4E" stroke="#14221B" strokeWidth="2" />
             {/* Wooden yardstick (গজকাঠি) */}
             <rect x={680} y={818} width={310} height={11} rx={2} fill="#C9A86A" stroke="#302412" strokeWidth="1.6" />
-            <rect x={1410} y={792} width={240} height={38} rx={4} fill="#355C7D" stroke="#162230" strokeWidth="2" />
-            <rect x={1420} y={772} width={220} height={24} rx={4} fill="#8C583A" stroke="#20150E" strokeWidth="2" />
+            {/* Right pile of polythene-wrapped folded winter wool sweaters */}
+            <rect x={1395} y={792} width={250} height={40} rx={6} fill="#355C7D" stroke="#162230" strokeWidth="2.2" />
+            <rect x={1412} y={766} width={220} height={28} rx={6} fill="#7A4C34" stroke="#20150E" strokeWidth="2" />
+            <rect x={1428} y={744} width={192} height={24} rx={5} fill="#5C4456" stroke="#1D141B" strokeWidth="2" />
           </g>
         )}
       </g>
@@ -305,10 +533,23 @@ export const RegistryOfficeSet: React.FC<{
         ))}
       </g>
 
-      {/* Vintage round office wall clock & faded Bengali office signboard */}
-      <g transform="translate(960, 165)">
-        <rect x={-210} y={-22} width={420} height={54} rx={4} fill="#3B4A54" stroke="#1D2429" strokeWidth="2.4" />
-        <line x1={-150} y1={5} x2={150} y2={5} stroke="#DCE4E8" strokeWidth="5" strokeDasharray="36 14 54 12" />
+      {/* Authentic Bengali Government Sub-Registry Office Signboard & Vintage Wall Clock (ZERO Morse-code dashes!) */}
+      <g transform="translate(960, 152)">
+        <rect x={-285} y={-34} width={570} height={74} rx={5} fill="#2A463B" stroke="#14241E" strokeWidth="3.2" />
+        <rect x={-273} y={-24} width={546} height={54} fill="none" stroke="#C9DFD2" strokeWidth="1.8" opacity={0.7} />
+        <text x={0} y={-2} textAnchor="middle" fill="#F2F7F4" fontSize={27} fontWeight={700} fontFamily="Noto Sans Bengali, sans-serif">
+          সাব-রেজিস্ট্রার অফিস
+        </text>
+        <text x={0} y={22} textAnchor="middle" fill="#C7DED0" fontSize={17} fontWeight={600} fontFamily="Noto Sans Bengali, sans-serif">
+          ভূমি নিবন্ধন ও দলিল সম্পাদন কার্যালয়
+        </text>
+      </g>
+      {/* Vintage round office wall clock right of signboard */}
+      <g transform="translate(1355, 165)">
+        <circle cx={0} cy={0} r={42} fill="#EFECE2" stroke="#362A1E" strokeWidth="5" />
+        <line x1={0} y1={0} x2={-16} y2={-14} stroke="#1E1C1A" strokeWidth="3.8" strokeLinecap="round" />
+        <line x1={0} y1={0} x2={22} y2={4} stroke="#1E1C1A" strokeWidth="2.8" strokeLinecap="round" />
+        <circle cx={0} cy={0} r={4} fill="#1E1C1A" />
       </g>
 
       {/* Barred daylight office window right casting soft diagonal daylight */}
@@ -961,6 +1202,14 @@ export const SimpleRoomSet: React.FC<{
           <rect x={615} y={530} width={130} height={18} fill="#8C483B" stroke="#261411" strokeWidth="1.8" />
           <rect x={621} y={514} width={118} height={16} fill="#5C7352" stroke="#1A2416" strokeWidth="1.8" />
           <path d="M395 582 L475 568 L560 582 L555 552 L475 544 L400 552 Z" fill="#F2ECE0" stroke="#363026" strokeWidth="2.2" />
+          {/* Wooden student study chair aligned for chair-seated Rasel (backrest right, seat plank y=704) */}
+          <g transform="translate(760, 704)">
+            <rect x={46} y={-122} width={18} height={248} rx={3} fill="#543A24" stroke="#22160D" strokeWidth="2.4" />
+            <rect x={-52} y={0} width={112} height={18} rx={3} fill="#6B4C32" stroke="#22160D" strokeWidth="2.4" />
+            <rect x={-46} y={18} width={16} height={108} fill="#4D3520" stroke="#22160D" strokeWidth="2" />
+            <rect x={34} y={18} width={16} height={108} fill="#4D3520" stroke="#22160D" strokeWidth="2" />
+            <line x1={-40} y1={72} x2={42} y2={72} stroke="#442E1B" strokeWidth="7" />
+          </g>
         </g>
       ) : (
         <g>
@@ -1045,25 +1294,22 @@ export const ShroudRevealSet: React.FC<{
       )}
 
       {mode === "nail_thumb_rhyme" && (
-        <g transform="translate(960, 540)">
-          {flashThumbRhyme ? (
-            <g>
-              {/* Visual rhyme flash: old blue-inked thumb pressing onto land deed */}
-              <rect x={-420} y={-270} width={840} height={540} rx={8} fill="#EFE6D0" stroke="#3E3629" strokeWidth="3" />
-              <rect x={-380} y={-230} width={760} height={68} fill="#5C8265" fillOpacity="0.6" />
-              <ellipse cx={60} cy={85} rx={68} ry={46} fill="#213D75" fillOpacity="0.82" />
-              <path d="M-420 140 C-260 80, -100 40, 35 72 C95 85, 110 145, 50 175 C-70 215, -260 245, -420 260 Z" fill="#C49675" stroke="#2D2016" strokeWidth="3.2" />
-            </g>
-          ) : (
-            <g>
-              {/* Aged frail fingers & cracked nails gripping the faded bundle knot tightly */}
-              <ellipse cx={0} cy={45} rx={260} ry={175} fill="#C2B39C" stroke="#453C31" strokeWidth="3" />
-              <path d="M-240 160 C-185 35, -95 -30, 15 -22 C72 -18, 95 25, 58 64 C28 96, -55 125, -130 185 Z" fill="#C29676" stroke="#2C2017" strokeWidth="3.2" />
-              <path d="M-165 185 C-110 75, -15 25, 85 34 C135 40, 152 80, 115 112 C62 152, -25 178, -95 225 Z" fill="#BC8E6E" stroke="#2C2017" strokeWidth="3" />
-              {/* Subtle blue ink trace remaining under thumbnail */}
-              <ellipse cx={38} cy={12} rx={24} ry={14} fill="#364C78" fillOpacity="0.58" />
-            </g>
-          )}
+        <g>
+          {/* Soft white kafon shroud drapery folds with cold tragic morning light */}
+          <rect x={0} y={0} width={1920} height={1080} fill="#E4E7E9" />
+          <rect x={0} y={0} width={1920} height={1080} fill="url(#cottonWeaveTex)" opacity={0.35} />
+          <path d="M0 180 Q480 265 1020 190 T1920 235" stroke="#B6BDC4" strokeWidth="14" opacity={0.45} fill="none" />
+          <path d="M0 840 Q560 760 1180 865 T1920 810" stroke="#B6BDC4" strokeWidth="16" opacity={0.45} fill="none" />
+          <polygon points="160,0 1320,0 1740,1080 420,1080" fill="#B5CEE4" fillOpacity={0.14} />
+
+          {/* Studio-Grade 5-Fingered Upturned Dead Fingertips showing dark dried hearth-soil under curved fingernails
+              AND poetic indigo registry ink match-cut echo on the thumb when flashThumbRhyme is active! */}
+          <DeadFingertipsNailRhyme
+            x={875}
+            y={495}
+            scale={1.82}
+            inkEchoOpacity={flashThumbRhyme ? 0.92 : 0.24}
+          />
         </g>
       )}
 
@@ -1107,16 +1353,12 @@ export const ShroudRevealSet: React.FC<{
             </g>
           )}
           {showRaselHand && (
-            <g transform="translate(1245, 650)">
-              {/* Rasel's trembling hand touching the knitted blue wool sweater */}
-              <path
-                d="M360 220 C220 140, 120 75, 10 22 C-55 -10, -110 -5, -120 26 C-128 54, -80 86, -24 108 C45 142, 165 225, 290 315 Z"
-                fill="#C49370"
-                stroke="#291E15"
-                strokeWidth="3.5"
-              />
+            <g>
+              <g transform="translate(1390, 740) scale(-1.45, 1.45) rotate(12)">
+                <ReachingMaleHand x={0} y={0} scale={1} rotation={0} />
+              </g>
               {/* Tear drop glistening on the blue knit fabric */}
-              <path d="M-195 -40 C-185 -20, -182 2, -195 10 C-208 2, -205 -20, -195 -40 Z" fill="#B5D8F2" fillOpacity="0.84" />
+              <path d="M1050 610 C1060 630, 1063 652, 1050 660 C1037 652, 1040 630, 1050 610 Z" fill="#B5D8F2" fillOpacity="0.86" />
             </g>
           )}
         </g>

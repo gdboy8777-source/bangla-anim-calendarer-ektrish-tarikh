@@ -133,21 +133,35 @@ export const MaRig: React.FC<MaRigProps> = ({
         {/* Thin sari border hem */}
         <path d="M-64 14 Q14 23 92 13" stroke={sariBorder} strokeWidth="4.2" fill="none" strokeOpacity="0.78" />
 
-        {/* Right frail arm & hand extended gently into the cold mud chula ash */}
+        {/* Right frail arm & hand extended naturally from bent shoulder into the cold mud chula ash */}
         <path
-          d="M-56 -24 C-78 -16, -98 -4, -124 8 C-136 13, -144 10, -142 4 C-130 -4, -104 -18, -68 -36 Z"
+          d="M-56 -24 C-78 -16, -98 -4, -124 8 C-134 12, -140 10, -138 4 C-128 -4, -104 -18, -68 -36 Z"
           fill={sariMain}
           stroke="#1B1F23"
           strokeWidth="1.9"
         />
-        {/* Frail open fingers resting inside ash */}
-        <path
-          d="M-124 5 C-134 7, -144 9, -152 10 M-126 8 C-137 11, -146 13, -150 14 M-122 3 C-131 3, -140 5, -146 6"
-          stroke={skinBase}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <ellipse cx={-128} cy={7} rx={9} ry={5} fill={skinBase} stroke="#1B1F23" strokeWidth="1.4" />
+        {/* Frail anatomical 5-fingered hand resting pale & limp in cold ash */}
+        <g>
+          <path
+            d="M-124 4 C-132 3, -138 5, -142 9 C-137 13, -128 13, -122 10 Z"
+            fill={skinBase}
+            stroke="#1B1F23"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M-134 4 L-148 3 M-137 6 L-153 7 M-137 9 L-152 11 M-135 11 L-147 14 M-129 3 L-137 -2"
+            stroke={skinBase}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-134 4 L-148 3 M-137 6 L-153 7 M-137 9 L-152 11 M-135 11 L-147 14 M-129 3 L-137 -2"
+            stroke="#1B1F23"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+            opacity={0.75}
+          />
+        </g>
 
         {/* Fuller cloth bundle clutched tightly under left arm */}
         <ClothBundle x={-8} y={-2} scale={0.78} fuller={true} glimpseBlueWool={true} rotation={-14} />
@@ -160,8 +174,8 @@ export const MaRig: React.FC<MaRigProps> = ({
           strokeWidth="1.6"
         />
 
-        {/* Head resting gently sideways on folded sari/arm */}
-        <g transform="translate(-68, -28) rotate(24)">
+        {/* Head resting limp sideways on folded sari/earth */}
+        <g transform="translate(-68, -28) rotate(28)">
           <circle cx={20} cy={-8} r={13} fill={hairShadow} stroke="#1B1F23" strokeWidth="1.7" />
           <ellipse cx={0} cy={0} rx={20} ry={23} fill={skinBase} stroke="#1B1F23" strokeWidth="1.9" />
           <path d="M-18 -6 C-15 -24, 14 -26, 20 -6 C11 -14, -9 -14, -18 -6 Z" fill={hairColor} stroke="#1B1F23" strokeWidth="1.5" />
@@ -182,9 +196,17 @@ export const MaRig: React.FC<MaRigProps> = ({
     );
   }
 
-  // Sitting posture (on bamboo chouki/bench OR woven floor mat — TRUE ANATOMICAL LEGS & FEET, fixes #130!)
+  // Sitting posture (on bamboo chouki/bench OR woven floor mat — GROUNDED FLUSH ON SEAT, ZERO FLOATING!)
   if (posture === "sitting") {
     const isBench = seatStyle === "bench";
+    const benchDropY = isBench ? 30 : 0;
+    const effMouth: MouthShape =
+      armAction === "holding_inhaler" && actionLift > 0.68 ? "E" : mouthShape;
+
+    // Inhaler coordinates in torso-local space (head at x=7, y=-179; mouth at x=10.5, y=-166)
+    const inhX = 36 - actionLift * 9; // at lift=1 -> x=27 -> flipped mouthpiece tip hits x=13.5 (right on lips!)
+    const inhY = -132 - actionLift * 43; // at lift=1 -> y=-175 -> mouthpiece hits y=-166.2 (dead center of lips!)
+
     return (
       <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>
         {showContactShadow && (
@@ -192,220 +214,212 @@ export const MaRig: React.FC<MaRigProps> = ({
         )}
 
         {isBench ? (
-          /* BENCH-SEATED LEGS: clear lap thighs projecting forward + knee bend + sari-draped shins hanging down + BOTH bare feet! */
+          /* BENCH-SEATED LEGS: hips & thighs rest FLUSH on bamboo chouki surface (y=0), knees bend naturally over front lip, bare feet grounded on verandah floor! */
           <g>
-            {/* Back foot & shin */}
+            {/* Seat contact shadow anchoring Ma firmly to the bamboo chouki slats */}
+            <ellipse cx={-2} cy={3} rx={38} ry={6.5} fill="#16120D" fillOpacity="0.34" />
+            {/* Back shin & grounded bare foot */}
             <path
-              d="M16 -52 C34 -50, 44 -40, 44 -20 L40 34 L22 34 L24 -16 C16 -22, 6 -28, 6 -44 Z"
+              d="M16 -24 C34 -22, 44 -14, 44 2 L40 36 L22 36 L24 4 C16 -2, 6 -4, 6 -16 Z"
               fill={sariShadow}
               stroke="#211D1A"
               strokeWidth="1.8"
             />
-            <ellipse cx={36} cy={38} rx={12.5} ry={5} fill={skinShadow} stroke="#211D1A" strokeWidth="1.5" />
-            {/* Front thigh projecting cleanly forward + bent knee + hanging shin draped in sari */}
+            <ellipse cx={36} cy={40} rx={12.5} ry={4.8} fill={skinShadow} stroke="#211D1A" strokeWidth="1.5" />
+            {/* Front thigh resting flush along y=-34..+2 + bent knee + hanging shin draped in cotton sari */}
             <path
-              d="M-28 -64 C-8 -72, 34 -70, 56 -56 C64 -48, 62 -16, 56 36 L28 36 C28 2, 26 -24, 22 -30 C6 -28, -16 -30, -30 -36 C-38 -44, -36 -58, -28 -64 Z"
+              d="M-32 -34 C-10 -40, 34 -38, 55 -24 C63 -16, 61 6, 55 38 L28 38 C28 16, 26 4, 22 -1 C4 3, -18 3, -32 -3 C-38 -10, -38 -26, -32 -34 Z"
               fill={sariMain}
               stroke="#211D1A"
               strokeWidth="2"
             />
-            {/* Knee shadow crease & hem border */}
-            <path d="M22 -30 C34 -34, 48 -40, 56 -50" stroke={sariShadow} strokeWidth="2.4" fill="none" />
-            <path d="M28 32 Q42 36 56 32" stroke={sariBorder} strokeWidth="4.6" fill="none" />
+            {/* Knee fold crease & thin dark sari hem border */}
+            <path d="M22 -1 C34 -6, 47 -12, 54 -20" stroke={sariShadow} strokeWidth="2.3" fill="none" />
+            <path d="M28 34 Q42 38 55 34" stroke={sariBorder} strokeWidth="4.4" fill="none" />
             {/* Front bare ankle & grounded foot */}
-            <path d="M36 35 L48 35 L56 41 C58 44, 52 46, 38 45 C32 45, 30 41, 36 35 Z" fill={skinBase} stroke="#211D1A" strokeWidth="1.6" />
+            <path d="M36 37 L48 37 L56 42 C58 45, 52 47, 38 46 C32 46, 30 42, 36 37 Z" fill={skinBase} stroke="#211D1A" strokeWidth="1.6" />
           </g>
         ) : (
           /* FLOOR-SEATED LEGS: real cross-legged / tucked knees, sari folds, and both visible bare feet! */
           <g>
-            {/* Back tucked foot peeking under knee */}
             <ellipse cx={-26} cy={-2} rx={11.5} ry={4.6} fill={skinShadow} stroke="#211D1A" strokeWidth="1.4" />
-            {/* Wide folded thighs & knees wrapped gracefully in cotton sari */}
             <path
               d="M-32 -66 C-10 -76, 30 -72, 54 -52 C62 -40, 60 -12, 46 -2 L-30 -2 C-44 -14, -46 -46, -32 -66 Z"
               fill={sariMain}
               stroke="#211D1A"
               strokeWidth="2"
             />
-            {/* Inner knee/thigh drapery crease showing clear bent legs */}
             <path d="M-12 -52 C10 -46, 32 -36, 46 -24 M-26 -18 C-4 -24, 22 -22, 46 -12" stroke={sariShadow} strokeWidth="2.4" fill="none" />
             <path d="M-30 -3 C-8 -10, 22 -10, 46 -3" stroke={sariBorder} strokeWidth="4.5" fill="none" />
-            {/* Front bare foot resting cleanly on floor */}
             <ellipse cx={46} cy={-1} rx={12.5} ry={4.8} fill={skinBase} stroke="#211D1A" strokeWidth="1.5" />
           </g>
         )}
 
-        {/* Gently curved torso with realistic shoulder slope */}
-        <path
-          d={`M-24 -144 C-18 -160, 14 -158, 22 -138 C28 -116, 28 -84, 22 -64 L-26 -64 C-32 -88, -32 -120, -24 -144 Z`}
-          fill={sariMain}
-          stroke="#211D1A"
-          strokeWidth="2"
-        />
-        {/* Draped anchal */}
-        <path
-          d="M-20 -150 C-4 -138, 14 -108, 26 -66 L8 -64 C-6 -98, -22 -124, -28 -138 Z"
-          fill={sariShadow}
-          fillOpacity="0.54"
-        />
-        <path d="M-20 -148 Q4 -116 22 -66" stroke={sariBorder} strokeWidth="3.2" fill="none" />
+        {/* Torso + Arms + Head group — seamlessly joined to hips with ZERO gap! */}
+        <g transform={`translate(0, ${benchDropY})`}>
+          {/* Gently curved torso with realistic shoulder slope */}
+          <path
+            d={`M-24 -144 C-18 -160, 14 -158, 22 -138 C28 -116, 28 -80, 22 -58 L-28 -58 C-34 -84, -32 -120, -24 -144 Z`}
+            fill={sariMain}
+            stroke="#211D1A"
+            strokeWidth="2"
+          />
+          {/* Draped anchal */}
+          <path
+            d="M-20 -150 C-4 -138, 14 -106, 26 -60 L8 -58 C-6 -96, -22 -124, -28 -138 Z"
+            fill={sariShadow}
+            fillOpacity="0.54"
+          />
+          <path d="M-20 -148 Q4 -114 22 -60" stroke={sariBorder} strokeWidth="3.2" fill="none" />
 
-        {/* Strictly owned front arm + hand (supports resting on lap, holding plate, lifting aluminum mug, inhaler, offering sweet/money, clinging pillar) */}
-        {armAction === "holding_mug" ? (
-          <g>
+          {/* Head (rendered before front raised arm so inhaler & raised hand overlap chin naturally!) */}
+          <g transform={`translate(${isElderly ? 7 : 2}, ${-179 + effBreath}) rotate(${isElderly ? 5 : 0})`}>
+            <rect x={-6.5} y={13} width={13} height={15} rx={5} fill={skinShadow} />
+            <circle cx={-20} cy={3} r={12.5} fill={hairShadow} stroke="#211D1A" strokeWidth="1.7" />
+            <circle cx={-18} cy={1} r={9.5} fill={hairColor} />
+            <ellipse cx={-16} cy={2} rx={3.5} ry={5.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.3" />
             <path
-              d={`M-14 -132 C-12 -106, ${6 + actionLift * 6} ${-90 - actionLift * 22}, ${30 - actionLift * 8} ${-92 - actionLift * 64}`}
-              stroke={sariMain}
-              strokeWidth="12"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d={`M-14 -132 C-12 -106, ${6 + actionLift * 6} ${-90 - actionLift * 22}, ${30 - actionLift * 8} ${-92 - actionLift * 64}`}
-              stroke="#211D1A"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <AluminumMug
-              x={38 - actionLift * 14}
-              y={-94 - actionLift * 64}
-              scale={0.78}
-            />
-            <ellipse
-              cx={29 - actionLift * 8}
-              cy={-93 - actionLift * 64}
-              rx={7}
-              ry={5}
+              d="M-17 -7 C-18 -26, 15 -27, 19 -5 C20 11, 11 23, 0 23 C-12 23, -17 11, -17 -7 Z"
               fill={skinBase}
               stroke="#211D1A"
-              strokeWidth="1.4"
+              strokeWidth="1.9"
             />
-          </g>
-        ) : armAction === "holding_inhaler" ? (
-          <g>
+            <path d="M-16 4 C-14 15, -6 21, 3 21 C-5 17, -11 10, -12 1 Z" fill={skinShadow} fillOpacity="0.42" />
             <path
-              d={`M-14 -132 C-8 -108, 12 -112, ${24 - actionLift * 6} ${-134 - actionLift * 28}`}
-              stroke={sariMain}
-              strokeWidth="12"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d={`M-14 -132 C-8 -108, 12 -112, ${24 - actionLift * 6} ${-134 - actionLift * 28}`}
-              stroke="#211D1A"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <AsthmaInhaler
-              x={22 - actionLift * 6}
-              y={-136 - actionLift * 28}
-              scale={0.55}
-              rotation={-12}
-              mode="empty"
-            />
-            <circle cx={24 - actionLift * 6} cy={-132 - actionLift * 28} r={6} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
-          </g>
-        ) : armAction === "offering_sweet" || armAction === "offering_money" ? (
-          <g>
-            <path
-              d={`M-14 -132 C-6 -108, 16 -100, ${44 + actionLift * 14} ${-104 - actionLift * 8}`}
-              stroke={sariMain}
-              strokeWidth="12"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d={`M-14 -132 C-6 -108, 16 -100, ${44 + actionLift * 14} ${-104 - actionLift * 8}`}
-              stroke="#211D1A"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <ellipse cx={47 + actionLift * 14} cy={-104 - actionLift * 8} rx={7} ry={4.6} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
-            {armAction === "offering_sweet" ? (
-              <ellipse cx={50 + actionLift * 14} cy={-109 - actionLift * 8} rx={5.5} ry={3.2} fill="#F2ECE0" stroke="#9B8E7A" strokeWidth="1.2" />
-            ) : (
-              <rect x={44 + actionLift * 14} y={-114 - actionLift * 8} width={16} height={9} rx={1.5} fill="#8FA67B" stroke="#364A2B" strokeWidth="1.2" />
-            )}
-          </g>
-        ) : armAction === "clinging_pillar" ? (
-          <g>
-            {/* Both frail arms reaching forward/around to grip verandah pillar */}
-            <path d="M-12 -134 C8 -126, 26 -124, 46 -126" stroke={sariMain} strokeWidth="11.5" strokeLinecap="round" fill="none" />
-            <path d="M-12 -134 C8 -126, 26 -124, 46 -126" stroke="#211D1A" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-            <ellipse cx={48} cy={-126} rx={7} ry={5} fill={skinBase} stroke="#211D1A" strokeWidth="1.4" />
-          </g>
-        ) : (
-          <g>
-            <path
-              d="M-15 -126 C-12 -102, 4 -86, 24 -84 C29 -84, 30 -77, 23 -75 C2 -75, -20 -88, -24 -118 Z"
-              fill={sariMain}
-              stroke="#211D1A"
-              strokeWidth="1.7"
-            />
-            {armAction === "holding_plate" && (
-              <DentedTinPlate x={32} y={-78} scale={0.72} />
-            )}
-            <path
-              d="M20 -83 C26 -83, 33 -80, 34 -76 C33 -72, 24 -73, 19 -76 Z"
-              fill={skinBase}
-              stroke="#211D1A"
-              strokeWidth="1.4"
-            />
-          </g>
-        )}
-        {holdingBundle && <ClothBundle x={24} y={-88} scale={0.62} fuller={bundleFuller} />}
-
-        {/* Head */}
-        <g transform={`translate(${isElderly ? 7 : 2}, ${-179 + effBreath}) rotate(${isElderly ? 5 : 0})`}>
-          <rect x={-6.5} y={13} width={13} height={14} rx={5} fill={skinShadow} />
-          <circle cx={-20} cy={3} r={12.5} fill={hairShadow} stroke="#211D1A" strokeWidth="1.7" />
-          <circle cx={-18} cy={1} r={9.5} fill={hairColor} />
-          {/* Subtle ear */}
-          <ellipse cx={-16} cy={2} rx={3.5} ry={5.5} fill={skinBase} stroke="#211D1A" strokeWidth="1.3" />
-          <path
-            d="M-17 -7 C-18 -26, 15 -27, 19 -5 C20 11, 11 23, 0 23 C-12 23, -17 11, -17 -7 Z"
-            fill={skinBase}
-            stroke="#211D1A"
-            strokeWidth="1.9"
-          />
-          <path d="M-16 4 C-14 15, -6 21, 3 21 C-5 17, -11 10, -12 1 Z" fill={skinShadow} fillOpacity="0.42" />
-          <path
-            d="M-18 -5 C-18 -27, 16 -28, 19 -8 C10 -16, -6 -16, -14 -5 Z"
-            fill={hairColor}
-            stroke="#211D1A"
-            strokeWidth="1.6"
-          />
-          {isElderly && (
-            /* Consistent soft white cotton ghomta draped gently over elderly Ma's bun & crown (matches PortraitCloseUp 100%) */
-            <path
-              d="M-24 18 C-28 -14, -14 -30, 12 -26 C-2 -22, -16 -12, -16 18 Z"
-              fill={sariMain}
+              d="M-18 -5 C-18 -27, 16 -28, 19 -8 C10 -16, -6 -16, -14 -5 Z"
+              fill={hairColor}
               stroke="#211D1A"
               strokeWidth="1.6"
             />
-          )}
-          <path d="M4.5 -2 L7.5 5.8 L2.8 7.5" stroke="#6E4E3B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-          {isElderly && (
-            <g stroke={skinShadow} strokeWidth="1" fill="none" strokeOpacity="0.65">
-              <path d="M-7 -11 Q2 -13 10 -11" />
-              <path d="M-5 8 Q-3 12 -1 14" />
+            {isElderly && (
+              <path
+                d="M-24 18 C-28 -14, -14 -30, 12 -26 C-2 -22, -16 -12, -16 18 Z"
+                fill={sariMain}
+                stroke="#211D1A"
+                strokeWidth="1.6"
+              />
+            )}
+            <path d="M4.5 -2 L7.5 5.8 L2.8 7.5" stroke="#6E4E3B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+            {isElderly && (
+              <g stroke={skinShadow} strokeWidth="1" fill="none" strokeOpacity="0.65">
+                <path d="M-7 -11 Q2 -13 10 -11" />
+                <path d="M-5 8 Q-3 12 -1 14" />
+              </g>
+            )}
+            <ExpressiveEyes
+              leftX={-3.5}
+              rightX={10.5}
+              y={-3}
+              expression={expression}
+              blink={effBlink}
+              cataract={isElderly}
+              browColor={isElderly ? "#6B6A64" : "#221D1A"}
+              scale={0.8}
+              idPrefix={`${eyePrefix}_sit`}
+            />
+            <PhoneticMouth x={3.5} y={13} shape={effMouth} expression={expression} lipColor={lipColor} scale={0.78} toothless={isElderly} coldBlue={coldTint} />
+          </g>
+
+          {/* Strictly owned organic front arm + hand (CLOSED FILLED SLEEVE POLYGONS — ZERO black center-wire!) */}
+          {armAction === "holding_mug" ? (
+            <g>
+              <path
+                d={`M-20 -134 C-18 -104, ${2 + actionLift * 4} ${-86 - actionLift * 20}, ${28 - actionLift * 8} ${-88 - actionLift * 62} L${32 - actionLift * 8} ${-98 - actionLift * 62} C${8 + actionLift * 4} ${-98 - actionLift * 20}, -6 -112, -8 -134 Z`}
+                fill={sariMain}
+                stroke="#211D1A"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              <AluminumMug
+                x={38 - actionLift * 14}
+                y={-94 - actionLift * 64}
+                scale={0.78}
+              />
+              <path
+                d={`M${25 - actionLift * 8} ${-96 - actionLift * 62} C${32 - actionLift * 8} ${-98 - actionLift * 62}, ${36 - actionLift * 8} ${-92 - actionLift * 62}, ${32 - actionLift * 8} ${-87 - actionLift * 62} C${27 - actionLift * 8} ${-86 - actionLift * 62}, ${23 - actionLift * 8} ${-91 - actionLift * 62}, ${25 - actionLift * 8} ${-96 - actionLift * 62} Z`}
+                fill={skinBase}
+                stroke="#211D1A"
+                strokeWidth="1.4"
+              />
+            </g>
+          ) : armAction === "holding_inhaler" ? (
+            <g>
+              {/* Tapered organic cotton sleeve bending smoothly at elbow up toward Ma's lips */}
+              <path
+                d={`M-21 -134 C-19 -108, -4 -98, 12 -108 C22 -116, ${inhX + 6} ${inhY + 26}, ${inhX + 5} ${inhY + 8} L${inhX - 4} ${inhY + 6} C${inhX - 4} ${inhY + 22}, 14 -122, 6 -120 C-4 -116, -8 -122, -9 -136 Z`}
+                fill={sariMain}
+                stroke="#211D1A"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              {/* Horizontally flipped AsthmaInhaler so mouthpiece points LEFT straight into Ma's parted lips! */}
+              <g transform={`translate(${inhX}, ${inhY}) scale(-0.54, 0.54)`}>
+                <AsthmaInhaler x={0} y={0} scale={1} rotation={0} mode="empty" />
+              </g>
+              {/* Shaded frail hand gripping upright inhaler actuator (thumb below + index finger pressing canister top!) */}
+              <path
+                d={`M${inhX - 2} ${inhY + 12} C${inhX + 6} ${inhY + 13}, ${inhX + 10} ${inhY + 4}, ${inhX + 7} ${inhY - 8} C${inhX + 5} ${inhY - 16}, ${inhX - 1} ${inhY - 21}, ${inhX - 3} ${inhY - 18} C${inhX - 1} ${inhY - 12}, ${inhX + 1} ${inhY - 2}, ${inhX - 2} ${inhY + 12} Z`}
+                fill={skinBase}
+                stroke="#211D1A"
+                strokeWidth="1.4"
+              />
+              <ellipse cx={inhX + 3} cy={inhY + 6} rx={5.2} ry={3.8} fill={skinBase} stroke="#211D1A" strokeWidth="1.3" />
+            </g>
+          ) : armAction === "offering_sweet" || armAction === "offering_money" ? (
+            <g>
+              <path
+                d={`M-20 -134 C-14 -106, 12 -96, ${44 + actionLift * 14} ${-99 - actionLift * 8} L${45 + actionLift * 14} ${-109 - actionLift * 8} C16 -108, -2 -114, -8 -134 Z`}
+                fill={sariMain}
+                stroke="#211D1A"
+                strokeWidth="1.8"
+              />
+              <path
+                d={`M${43 + actionLift * 14} ${-108 - actionLift * 8} C${50 + actionLift * 14} ${-109 - actionLift * 8}, ${55 + actionLift * 14} ${-104 - actionLift * 8}, ${51 + actionLift * 14} ${-99 - actionLift * 8} L${43 + actionLift * 14} ${-99 - actionLift * 8} Z`}
+                fill={skinBase}
+                stroke="#211D1A"
+                strokeWidth="1.4"
+              />
+              {armAction === "offering_sweet" ? (
+                <ellipse cx={50 + actionLift * 14} cy={-109 - actionLift * 8} rx={5.5} ry={3.2} fill="#F2ECE0" stroke="#9B8E7A" strokeWidth="1.2" />
+              ) : (
+                <rect x={44 + actionLift * 14} y={-114 - actionLift * 8} width={16} height={9} rx={1.5} fill="#8FA67B" stroke="#364A2B" strokeWidth="1.2" />
+              )}
+            </g>
+          ) : armAction === "clinging_pillar" ? (
+            <g>
+              <path
+                d="M-18 -136 C6 -126, 24 -122, 46 -122 L46 -132 C24 -132, 6 -136, -8 -144 Z"
+                fill={sariMain}
+                stroke="#211D1A"
+                strokeWidth="1.8"
+              />
+              <path
+                d="M44 -132 C52 -133, 56 -128, 54 -122 C50 -120, 46 -120, 44 -122 Z"
+                fill={skinBase}
+                stroke="#211D1A"
+                strokeWidth="1.4"
+              />
+            </g>
+          ) : (
+            <g>
+              <path
+                d="M-15 -126 C-12 -102, 4 -86, 24 -84 C29 -84, 30 -77, 23 -75 C2 -75, -20 -88, -24 -118 Z"
+                fill={sariMain}
+                stroke="#211D1A"
+                strokeWidth="1.7"
+              />
+              {armAction === "holding_plate" && (
+                <DentedTinPlate x={32} y={-78} scale={0.72} />
+              )}
+              <path
+                d="M20 -83 C26 -83, 33 -80, 34 -76 C33 -72, 24 -73, 19 -76 Z"
+                fill={skinBase}
+                stroke="#211D1A"
+                strokeWidth="1.4"
+              />
             </g>
           )}
-          <ExpressiveEyes
-            leftX={-3.5}
-            rightX={10.5}
-            y={-3}
-            expression={expression}
-            blink={effBlink}
-            cataract={isElderly}
-            browColor={isElderly ? "#6B6A64" : "#221D1A"}
-            scale={0.8}
-            idPrefix={`${eyePrefix}_sit`}
-          />
-          <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.78} toothless={isElderly} coldBlue={coldTint} />
+          {holdingBundle && <ClothBundle x={24} y={-88} scale={0.62} fuller={bundleFuller} />}
         </g>
       </g>
     );
@@ -557,21 +571,31 @@ export const MaRig: React.FC<MaRigProps> = ({
               );
             })()}
           </g>
-        ) : (
+        ) : armAction === "clinging_pillar" ? (
           <g>
+            {/* Both frail standing arms reaching forward to grip verandah wooden/concrete pillar */}
             <path
-              d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${20 + stoop * 0.8} ${-bodyH * 0.65}, ${27 + stoop - stride * 4} ${-bodyH * 0.58}, ${33 + stoop - stride * 5} ${-bodyH * 0.53}`}
-              stroke={sariMain}
-              strokeWidth="11.5"
-              strokeLinecap="round"
-              fill="none"
+              d={`M${6 + stoop * 0.6} ${-bodyH * 0.77} C${22 + stoop * 0.5} ${-bodyH * 0.74}, ${36 + stoop * 0.4} ${-bodyH * 0.71}, ${52 + stoop * 0.4} ${-bodyH * 0.70} L${50 + stoop * 0.4} ${-bodyH * 0.62} C${34 + stoop * 0.4} ${-bodyH * 0.63}, ${20 + stoop * 0.5} ${-bodyH * 0.66}, ${2 + stoop * 0.5} ${-bodyH * 0.69} Z`}
+              fill={sariMain}
+              stroke="#211D1A"
+              strokeWidth="1.8"
             />
             <path
-              d={`M${11 + stoop * 0.7} ${-bodyH * 0.74} C${20 + stoop * 0.8} ${-bodyH * 0.65}, ${27 + stoop - stride * 4} ${-bodyH * 0.58}, ${33 + stoop - stride * 5} ${-bodyH * 0.53}`}
+              d={`M${48 + stoop * 0.4} ${-bodyH * 0.70} C${56 + stoop * 0.4} ${-bodyH * 0.71}, ${61 + stoop * 0.4} ${-bodyH * 0.66}, ${58 + stoop * 0.4} ${-bodyH * 0.61} L${48 + stoop * 0.4} ${-bodyH * 0.61} Z`}
+              fill={skinBase}
               stroke="#211D1A"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              fill="none"
+              strokeWidth="1.5"
+            />
+          </g>
+        ) : (
+          <g>
+            {/* Filled tapered sleeve (ZERO black centerline wire!) */}
+            <path
+              d={`M${6 + stoop * 0.6} ${-bodyH * 0.77} C${18 + stoop * 0.7} ${-bodyH * 0.69}, ${26 + stoop - stride * 4} ${-bodyH * 0.61}, ${35 + stoop - stride * 5} ${-bodyH * 0.56} L${29 + stoop - stride * 5} ${-bodyH * 0.49} C${18 + stoop * 0.7} ${-bodyH * 0.55}, ${10 + stoop * 0.6} ${-bodyH * 0.63}, ${2 + stoop * 0.5} ${-bodyH * 0.70} Z`}
+              fill={sariMain}
+              stroke="#211D1A"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
             />
             <path
               d={`M${31 + stoop - stride * 5} ${-bodyH * 0.55} C${36 + stoop - stride * 5} ${-bodyH * 0.56}, ${40 + stoop - stride * 5} ${-bodyH * 0.52}, ${38 + stoop - stride * 5} ${-bodyH * 0.48} C${35 + stoop - stride * 5} ${-bodyH * 0.47}, ${30 + stoop - stride * 5} ${-bodyH * 0.49}, ${31 + stoop - stride * 5} ${-bodyH * 0.55} Z`}

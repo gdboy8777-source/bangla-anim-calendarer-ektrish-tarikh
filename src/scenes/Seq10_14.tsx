@@ -348,13 +348,13 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      const raselX = 1360 - (progress / 0.40) * 140;
-      const walkPhase = ((1360 - raselX) / 42) * Math.PI;
+      const raselX = 1355 - (progress / 0.40) * 145;
+      const walkPhase = ((1355 - raselX) / 42) * Math.PI;
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.04 + (progress / 0.40) * 0.24} focusX={950} focusY={710} frame={globalFrame} handheld={0.72}>
+            <CameraRig zoom={1.06 + (progress / 0.40) * 0.26} focusX={985} focusY={720} frame={globalFrame} handheld={0.68}>
               <DhekighorSet mood="winter_night" frame={globalFrame} showTorchBeam={false}>
                 <MaRig
                   x={890}
@@ -368,13 +368,17 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                   bundleFuller={true}
                   coldTint={true}
                 />
+                {/* V7 FIXED: Rasel leaning forward looking DOWN in horror with downward torch beam lighting curled Ma! */}
                 <RaselRig
                   x={raselX}
-                  y={860}
-                  scale={1.4}
+                  y={868}
+                  scale={1.42}
                   facing="left"
                   walkPhase={walkPhase}
-                  armPose="holding_torch"
+                  armPose="torch_down"
+                  torchAngleDeg={32}
+                  torchBeamLength={520}
+                  headTiltDeg={20}
                   expression="shocked"
                   frame={globalFrame}
                 />
@@ -748,10 +752,55 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S12_02": {
-      if (progress >= 0.42 && progress < 0.64) {
+      // V7 6-CUT EMOTIONAL CLIMAX MONTAGE (44.7s broken into 6 devastating ~7s visual beats matching L181–L187!):
+      // (1) Unfolded blue wool sweater -> (2) Flashback Ma freezing beside chula clutching wrapped sweater
+      // -> (3) Runa's cruel sneer echo -> (4) Weeping Ma portrait -> (5) Weeping Kamal CU -> (6) Frost-locked hand gripping wool + Rasel breakdown!
+      if (progress >= 0.18 && progress < 0.34) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.16 + ((progress - 0.18) / 0.16) * 0.18} focusX={895} focusY={785} frame={globalFrame} handheld={0.26}>
+                <DhekighorSet mood="winter_night" frame={globalFrame} showTorchBeam={false}>
+                  <MaRig x={890} y={848} scale={1.62} facing="right" age="elderly" posture="curled" expression="still_dead" holdingBundle={true} bundleFuller={true} coldTint={true} />
+                </DhekighorSet>
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.075} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.34 && progress < 0.46) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="runa" mood="day_muted" location="courtyard" frame={globalFrame} facing="left" expression="angry" cameraStyle="dutch_tense" handheld={0.38} />
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.46 && progress < 0.60) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="ma_elderly" mood="winter_night" location="verandah" frame={globalFrame} facing="right" expression="weeping" tears={true} coldBreath={true} coldBlueLips={true} propHint="bundle" cameraStyle="slow_push" handheld={0.34} />
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.60 && progress < 0.76) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp character="kamal" mood="winter_dawn" location="funeral_courtyard" frame={globalFrame} facing="right" expression="crying" tears={true} coldBreath={true} cameraStyle="slow_push" handheld={0.34} />
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.76 && progress < 0.90) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.04 + ((progress - 0.76) / 0.14) * 0.14} focusX={960} focusY={545} frame={globalFrame} handheld={0.2}>
+                <RigidFingersSweaterMacro frame={globalFrame} progress={0.92} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.07} />
+            </svg>
           </AbsoluteFill>
         );
       }
@@ -883,8 +932,8 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + (progress / 0.64) * 0.16} focusX={960} focusY={685} frame={globalFrame} handheld={0.28}>
               <DhekighorSet mood="winter_night" frame={globalFrame} showTorchBeam={false}>
-                <KamalRig x={775} y={860} scale={1.34} facing="right" age="present" posture="seated" expression="guilty" frame={globalFrame} />
-                <RaselRig x={1155} y={860} scale={1.34} facing="left" age="present" posture="seated" wearingBlueSweater={true} expression="sad" frame={globalFrame} />
+                <KamalRig x={775} y={865} scale={1.34} facing="right" age="present" posture="seated" expression="guilty" frame={globalFrame} />
+                <RaselRig x={1155} y={865} scale={1.34} facing="left" age="present" posture="seated" armPose="holding_inhaler" wearingBlueSweater={true} expression="sad" frame={globalFrame} />
               </DhekighorSet>
             </CameraRig>
             <PaperGrainOverlay opacity={0.075} />
