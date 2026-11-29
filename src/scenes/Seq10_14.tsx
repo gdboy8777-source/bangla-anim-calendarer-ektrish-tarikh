@@ -585,12 +585,13 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         );
       }
       if (beat === 6) {
+        const subP = (progress - 6 / 8) / (1 / 8);
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.04 + ((progress - 6 / 8) / (1 / 8)) * 0.1} focusX={960} focusY={545} frame={globalFrame} handheld={0.2}>
-                <LetterGiftMemoryInsert progress={(progress - 6 / 8) / (1 / 8)} />
+              <CameraRig zoom={1.04 + subP * 0.1} focusX={960} focusY={545} frame={globalFrame} handheld={0.2}>
+                <LetterGiftMemoryInsert mode={subP < 0.5 ? "tin_sheets" : "knit_caps"} frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.07} />
             </svg>
@@ -809,7 +810,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.04 + (progress / 0.48) * 0.14} focusX={960} focusY={555} frame={globalFrame} handheld={0.22}>
-              <TwoWholeFishHeadsTableInsert frame={globalFrame} />
+              <TwoWholeFishHeadsTableInsert frame={globalFrame} progress={Math.min(1, progress / 0.48)} />
             </CameraRig>
             <PaperGrainOverlay opacity={0.075} />
           </svg>
@@ -825,7 +826,7 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
               <CameraRig zoom={1.04 + ((progress - 0.46) / 0.54) * 0.14} focusX={960} focusY={545} frame={globalFrame} handheld={0.2}>
-                <AllThirtyOneCalendarInsert progress={(progress - 0.46) / 0.54} />
+                <AllThirtyOneCalendarInsert progress={(progress - 0.46) / 0.54} frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.075} />
             </svg>
