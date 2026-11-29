@@ -5,7 +5,7 @@ import { projectConfig } from "./config/project";
 import { Film } from "./compositions/Film";
 import { ModelSheet } from "./compositions/ModelSheet";
 import { ScenePreview } from "./compositions/ScenePreview";
-import { FilmProps, ModelSheetProps, ScenePreviewProps, TimelineData } from "./timeline/types";
+import { FilmProps, ScenePreviewProps, TimelineData } from "./timeline/types";
 
 async function loadTimeline(dataSource: "demo" | "private"): Promise<TimelineData> {
   if (dataSource === "private") {
@@ -50,7 +50,7 @@ const calculateSceneMetadata: CalculateMetadataFunction<ScenePreviewProps> = asy
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      <Composition<FilmProps>
+      <Composition
         id="Film"
         component={Film}
         durationInFrames={demoTimeline.durationFrames}
@@ -58,12 +58,12 @@ export const RemotionRoot: React.FC = () => {
         width={projectConfig.width}
         height={projectConfig.height}
         defaultProps={{
-          dataSource: "demo",
+          dataSource: "demo" as const,
           dialogueBubblesEnabled: projectConfig.dialogueBubbles.enabled,
         }}
         calculateMetadata={calculateFilmMetadata}
       />
-      <Composition<ScenePreviewProps>
+      <Composition
         id="Scene"
         component={ScenePreview}
         durationInFrames={48}
@@ -71,13 +71,13 @@ export const RemotionRoot: React.FC = () => {
         width={projectConfig.width}
         height={projectConfig.height}
         defaultProps={{
-          dataSource: "demo",
+          dataSource: "demo" as const,
           shotId: "DEMO-01",
           dialogueBubblesEnabled: projectConfig.dialogueBubbles.enabled,
         }}
         calculateMetadata={calculateSceneMetadata}
       />
-      <Composition<ModelSheetProps>
+      <Composition
         id="Sheet"
         component={ModelSheet}
         durationInFrames={24}
