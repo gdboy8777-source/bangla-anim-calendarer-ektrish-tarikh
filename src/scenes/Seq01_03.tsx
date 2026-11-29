@@ -753,7 +753,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
                 <rect x={785} y={691} width={16} height={145} fill="#46311F" />
                 <rect x={865} y={535} width={18} height={301} fill="#46311F" />
                 <g transform="translate(805, 792) scale(1.12, 0.94)">
-                  <RaselRig x={0} y={0} scale={1.0} facing="left" age="adult" armPose="holding" expression="neutral" blink={isBlinkingAtFrame(globalFrame, 19)} />
+                  <RaselRig x={0} y={0} scale={1.0} facing="left" age="adult" posture="seated" armPose="head_bowed" expression="neutral" blink={isBlinkingAtFrame(globalFrame, 19)} />
                 </g>
                 <ClothBundle x={1020} y={770} scale={0.76} />
               </SimpleRoomSet>
