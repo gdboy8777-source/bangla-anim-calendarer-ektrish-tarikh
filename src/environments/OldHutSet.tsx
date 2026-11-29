@@ -3,6 +3,9 @@ import { SCENE_PALETTES } from "../styles/palette";
 
 export type OldHutSetProps = {
   frame?: number;
+  variant?: "interior" | "exterior";
+  mood?: string;
+  showKupiLamp?: boolean;
   children?: React.ReactNode;
 };
 

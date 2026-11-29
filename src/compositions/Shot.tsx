@@ -2,7 +2,10 @@ import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { BENGALI_SANS, BENGALI_SERIF } from "../styles/fonts";
 import { LipsyncData, ShotRecord } from "../timeline/types";
-import { ShotS04_03, ShotS04_04, ShotS04_05 } from "../scenes/PilotScenes";
+import { renderSeq01To03 } from "../scenes/Seq01_03";
+import { renderSeq04To06 } from "../scenes/Seq04_06";
+import { renderSeq07To09 } from "../scenes/Seq07_09";
+import { renderSeq10To14 } from "../scenes/Seq10_14";
 
 export type ShotComponentProps = {
   shot: ShotRecord;
@@ -11,41 +14,34 @@ export type ShotComponentProps = {
 };
 
 /**
- * Master Shot router: dispatches bespoke hand-crafted animated scenes by shot_id,
- * with a clean Bengali fallback stage for demo smoke tests.
+ * Master Shot router: dispatches all 68 bespoke hand-crafted animated scenes across
+ * Sequences 01-14, with a clean Bengali fallback stage for demo smoke tests.
  */
 export const Shot: React.FC<ShotComponentProps> = ({
   shot,
   lipsync,
   dialogueBubblesEnabled,
 }) => {
-  // Bespoke Pilot Scenes (Stop 3)
-  if (shot.shot_id === "S04_03") {
-    return (
-      <ShotS04_03
-        shot={shot}
-        lipsync={lipsync}
-        dialogueBubblesEnabled={dialogueBubblesEnabled}
-      />
-    );
+  const sceneProps = { shot, lipsync, dialogueBubblesEnabled };
+  const sid = shot.shot_id || "";
+
+  if (sid.startsWith("S01_") || sid.startsWith("S02_") || sid.startsWith("S03_")) {
+    return <>{renderSeq01To03(sceneProps)}</>;
   }
-  if (shot.shot_id === "S04_04") {
-    return (
-      <ShotS04_04
-        shot={shot}
-        lipsync={lipsync}
-        dialogueBubblesEnabled={dialogueBubblesEnabled}
-      />
-    );
+  if (sid.startsWith("S04_") || sid.startsWith("S05_") || sid.startsWith("S06_")) {
+    return <>{renderSeq04To06(sceneProps)}</>;
   }
-  if (shot.shot_id === "S04_05") {
-    return (
-      <ShotS04_05
-        shot={shot}
-        lipsync={lipsync}
-        dialogueBubblesEnabled={dialogueBubblesEnabled}
-      />
-    );
+  if (sid.startsWith("S07_") || sid.startsWith("S08_") || sid.startsWith("S09_")) {
+    return <>{renderSeq07To09(sceneProps)}</>;
+  }
+  if (
+    sid.startsWith("S10_") ||
+    sid.startsWith("S11_") ||
+    sid.startsWith("S12_") ||
+    sid.startsWith("S13_") ||
+    sid.startsWith("S14_")
+  ) {
+    return <>{renderSeq10To14(sceneProps)}</>;
   }
 
   // Fallback for Demo / Smoke-test composition

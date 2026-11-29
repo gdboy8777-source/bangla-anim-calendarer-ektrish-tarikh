@@ -7,12 +7,24 @@ export type Expression =
   | "sad"
   | "weary"
   | "gentle_smile"
+  | "tender"
   | "stern"
   | "angry"
   | "pleading"
   | "guilty"
   | "weeping"
-  | "still_half_open";
+  | "crying"
+  | "shocked"
+  | "still_half_open"
+  | "still_dead";
+
+const normalizeExpression = (e: Expression): Expression => {
+  if (e === "tender") return "gentle_smile";
+  if (e === "crying") return "weeping";
+  if (e === "still_dead") return "still_half_open";
+  if (e === "shocked") return "pleading";
+  return e;
+};
 
 /**
  * Rhubarb-compatible phonetic mouth shapes anchored to (cx, cy).
@@ -25,7 +37,8 @@ export const PhoneticMouth: React.FC<{
   expression?: Expression;
   lipColor?: string;
   scale?: number;
-}> = ({ x, y, shape = "X", expression = "neutral", lipColor = "#6F4039", scale = 1 }) => {
+}> = ({ x, y, shape = "X", expression: rawExpression = "neutral", lipColor = "#6F4039", scale = 1 }) => {
+  const expression = normalizeExpression(rawExpression);
   const isClosed = shape === "X" || shape === "A";
 
   if (isClosed) {
@@ -113,7 +126,7 @@ export const ExpressiveEyes: React.FC<{
   leftX,
   rightX,
   y,
-  expression = "neutral",
+  expression: rawExpression = "neutral",
   blink = false,
   cataract = false,
   lookOffsetX = 0,
@@ -121,6 +134,7 @@ export const ExpressiveEyes: React.FC<{
   browColor = "#241E1B",
   scale = 1,
 }) => {
+  const expression = normalizeExpression(rawExpression);
   const halfClosed = expression === "still_half_open" || expression === "weary";
   const tearful = expression === "weeping" || expression === "pleading";
 

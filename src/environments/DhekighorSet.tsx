@@ -3,7 +3,9 @@ import { SCENE_PALETTES } from "../styles/palette";
 
 export type DhekighorSetProps = {
   frame?: number;
+  mood?: string;
   showTorchCone?: boolean;
+  showTorchBeam?: boolean;
   children?: React.ReactNode;
 };
 
@@ -13,9 +15,11 @@ export type DhekighorSetProps = {
  */
 export const DhekighorSet: React.FC<DhekighorSetProps> = ({
   frame = 0,
-  showTorchCone = false,
+  showTorchCone: rawTorchCone = false,
+  showTorchBeam = false,
   children,
 }) => {
+  const showTorchCone = rawTorchCone || showTorchBeam;
   const p = SCENE_PALETTES.winter_night;
   const mistShift = Math.sin(frame * 0.015) * 24;
 

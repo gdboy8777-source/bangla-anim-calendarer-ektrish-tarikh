@@ -22,6 +22,8 @@ type CommonRigProps = {
 export const RaselRig: React.FC<
   CommonRigProps & {
     variant?: "adult" | "present" | "child_7";
+    age?: "adult" | "present";
+    wearingBlueSweater?: boolean;
     posture?: "standing" | "seated";
     holdingBag?: boolean;
     headTiltDeg?: number;
@@ -31,7 +33,9 @@ export const RaselRig: React.FC<
   y,
   scale = 1,
   facing = "right",
-  variant = "adult",
+  variant,
+  age,
+  wearingBlueSweater,
   posture = "standing",
   expression = "guilty",
   mouthShape = "X",
@@ -41,9 +45,10 @@ export const RaselRig: React.FC<
   headTiltDeg = 0,
   showContactShadow = true,
 }) => {
+  const resolvedVariant = variant ?? (wearingBlueSweater || age === "present" ? "present" : "adult");
   const flipX = facing === "left" ? -1 : 1;
-  const isChild = variant === "child_7";
-  const isPresent = variant === "present";
+  const isChild = resolvedVariant === "child_7";
+  const isPresent = resolvedVariant === "present" || Boolean(wearingBlueSweater);
 
   const skinBase = isPresent ? "#BD8E6F" : "#C99674";
   const skinShadow = "#9D6E51";
@@ -225,13 +230,14 @@ export const RaselRig: React.FC<
  * Character Rig: কামাল (Kamal — Elder brother, heavier build, rural grocer)
  */
 export const KamalRig: React.FC<
-  CommonRigProps & { variant?: "adult" | "present" | "child_11"; posture?: "standing" | "seated" }
+  CommonRigProps & { variant?: "adult" | "present" | "child_11"; age?: "adult" | "present"; posture?: "standing" | "seated" }
 > = ({
   x,
   y,
   scale = 1,
   facing = "right",
-  variant = "adult",
+  variant,
+  age,
   posture = "standing",
   expression = "stern",
   mouthShape = "X",
@@ -239,11 +245,12 @@ export const KamalRig: React.FC<
   breathOffset = 0,
   showContactShadow = true,
 }) => {
+  const resolvedVariant = variant ?? age ?? "adult";
   const flipX = facing === "left" ? -1 : 1;
   const skinBase = "#BF8B68";
   const skinShadow = "#966749";
 
-  if (variant === "child_11") {
+  if (resolvedVariant === "child_11") {
     if (posture === "seated") {
       return (
         <g transform={`translate(${x}, ${y}) scale(${scale * flipX}, ${scale})`}>

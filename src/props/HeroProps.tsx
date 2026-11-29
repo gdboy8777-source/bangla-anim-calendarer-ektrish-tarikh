@@ -356,7 +356,7 @@ export const AsthmaInhaler: React.FC<{
   y: number;
   scale?: number;
   rotation?: number;
-  mode?: "working" | "empty";
+  mode?: "working" | "empty" | "full";
 }> = ({ x, y, scale = 1, rotation = 0, mode = "empty" }) => (
   <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
     {/* Metal top canister */}
@@ -455,3 +455,47 @@ export const TubeWellProp: React.FC<{ x: number; y: number; scale?: number; wate
     )}
   </g>
 );
+
+export const WallCalendarProp = WallCalendar;
+export const HorlicksJar = RustyHorlicksJar;
+
+/**
+ * Hero Accent Prop: Brand-New Blue Wool Sweater (#2B5C8F — sole warm accent in the film)
+ * Supports folded (shroud reveal / bazaar shelf) and hanging (cloth shop display).
+ */
+export const BlueWoolSweater: React.FC<{
+  x: number;
+  y: number;
+  scale?: number;
+  folded?: boolean;
+}> = ({ x, y, scale = 1, folded = true }) => (
+  <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+    {folded ? (
+      <g>
+        <rect x={-72} y={-48} width={144} height={96} rx={12} fill="#2B5C8F" stroke="#182C42" strokeWidth="2.8" />
+        <rect x={-72} y={-48} width={144} height={96} rx={12} fill="url(#cottonWeaveTex)" />
+        {/* Folded sleeves & knit rib lines */}
+        <path d="M-72 -12 L72 -12 M-72 16 L72 16" stroke="#1E436B" strokeWidth="2.4" strokeOpacity="0.6" />
+        <path d="M-36 -48 L-28 -22 Q0 -14 28 -22 L36 -48" fill="#1F456D" stroke="#182C42" strokeWidth="2.2" />
+        <path d="M-54 32 L54 32" stroke="#5E8EC0" strokeWidth="2.2" strokeDasharray="6 5" />
+      </g>
+    ) : (
+      <g>
+        {/* Hanging sweater on bazaar hook */}
+        <path
+          d="M-34 -74 L34 -74 L86 -26 L64 -4 L38 -24 L42 78 L-42 78 L-38 -24 L-64 -4 L-86 -26 Z"
+          fill="#2B5C8F"
+          stroke="#182C42"
+          strokeWidth="2.8"
+        />
+        <path
+          d="M-34 -74 L34 -74 L86 -26 L64 -4 L38 -24 L42 78 L-42 78 L-38 -24 L-64 -4 L-86 -26 Z"
+          fill="url(#cottonWeaveTex)"
+        />
+        <path d="M-20 -74 Q0 -56 20 -74" fill="#1B3C5E" stroke="#182C42" strokeWidth="2.2" />
+        <rect x={-42} y={62} width={84} height={16} fill="#214870" stroke="#182C42" strokeWidth="2" />
+      </g>
+    )}
+  </g>
+);
+
