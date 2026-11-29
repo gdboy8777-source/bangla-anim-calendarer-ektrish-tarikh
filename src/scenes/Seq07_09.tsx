@@ -11,26 +11,42 @@ import {
   VillageRoadNightSet,
   WallCalendarCloseUpSet,
 } from "../environments/AdditionalSets";
-import { MoneyFoldIntoJarInsert, OfficeDeskHollowSet } from "../environments/CinemaInserts";
+import {
+  FingerCountingCalendarInsert,
+  MoneyFoldIntoJarInsert,
+  OfficeDeskHollowSet,
+  SecretTakaSlipInsert,
+} from "../environments/CinemaInserts";
 import { MaRig } from "../characters/MaRig";
-import { BoroBhabiRig, RaselRig, RunaRig } from "../characters/FamilyRigs";
-import { ChildBoyRig, SupportingAdultRig } from "../characters/SupportingRigs";
-import { PortraitCloseUp, PortraitCharacter } from "../characters/PortraitCloseUp";
+import { BoroBhabiRig, NatiRig, RaselRig, RunaRig } from "../characters/FamilyRigs";
+import { SupportingAdultRig } from "../characters/SupportingRigs";
+import {
+  PortraitCameraStyle,
+  PortraitCharacter,
+  PortraitCloseUp,
+  PortraitCloseUpProps,
+  PortraitLocation,
+  PortraitMood,
+  TwoShotConversation,
+} from "../characters/PortraitCloseUp";
 import { DentedTinPlate } from "../props/HeroProps";
 import { DialogueBubble } from "../bubbles/DialogueBubble";
 import {
   easeInOutCubic,
-  getActiveDialogue,
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
+  getStickyDialogue,
   isBlinkingAtFrame,
   isSpeakerActive,
 } from "../timeline/lipsync";
 import type { FullSceneProps } from "./Seq01_03";
 
 /**
- * Sequences 07 - 09 (S07_01 through S09_07 — 14 shots, upgraded to ~50 multi-angle cuts + S09_05 window clip fix!)
+ * Sequences 07 - 09 (S07_01 through S09_07 — v5 Rebuilt:
+ * Anti-strobe sticky dialogue, 100% true location backdrops (cloth_shop, courtyard, verandah, dining),
+ * Two-Shot conversations for S07_02, S08_01, S08_02, S09_06, S09_07,
+ * Consistent NatiRig striped toddler jersey, FingerCountingCalendarInsert in S08_02!)
  */
 export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullSceneProps): React.ReactNode | null => {
   const localFrame = useCurrentFrame();
@@ -38,22 +54,29 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
   const dur = Math.max(1, shot.endFrame - shot.startFrame);
   const progress = localFrame / dur;
   const eased = easeInOutCubic(progress);
-  const activeDlg = getActiveDialogue(shot.dialogue, globalFrame);
+
+  // Anti-strobe sticky dialogue state (ZERO 1-frame wide-shot flashes!)
+  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  const activeDlg = sticky.activeDlg;
+  const framedDlg = sticky.framedDlg;
 
   const renderPortraitSpeakerCut = (
     character: PortraitCharacter,
     opts: {
-      mood: "day_muted" | "winter_night" | "winter_dawn" | "memory_warm" | "poush_fog_morning";
+      mood: PortraitMood;
+      location: PortraitLocation;
       facing: "left" | "right";
       expression: "neutral" | "sad" | "weary" | "pleading" | "tender" | "stern" | "angry" | "guilty" | "crying" | "shocked";
-      otsForeground?: "none" | "ma" | "runa" | "rasel" | "kamal";
+      otsForeground?: PortraitCloseUpProps["otsForeground"];
       coldBreath?: boolean;
       tears?: boolean;
-      propHint?: "none" | "bundle" | "pen" | "paper" | "inhaler" | "torch" | "sweater";
+      propHint?: PortraitCloseUpProps["propHint"];
+      cameraStyle?: PortraitCameraStyle;
     }
   ) => {
-    if (!activeDlg) return null;
-    const mouth = getMouthShapeAtFrame(lipsync, globalFrame, true);
+    if (!framedDlg) return null;
+    const isSpeakingNow = Boolean(activeDlg && activeDlg === framedDlg);
+    const mouth = getMouthShapeAtFrame(lipsync, globalFrame, isSpeakingNow);
     const bx = opts.facing === "right" ? 1180 : 740;
     const tail = opts.facing === "right" ? ("bottom-left" as const) : ("bottom-right" as const);
     return (
@@ -61,6 +84,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         <PortraitCloseUp
           character={character}
           mood={opts.mood}
+          location={opts.location}
           frame={globalFrame}
           facing={opts.facing}
           expression={opts.expression}
@@ -69,31 +93,33 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           coldBreath={opts.coldBreath}
           tears={opts.tears}
           propHint={opts.propHint}
+          cameraStyle={opts.cameraStyle ?? "intimate_drift"}
           handheld={0.35}
         />
-        <DialogueBubble
-          text={activeDlg.text}
-          x={bx}
-          y={185}
-          maxWidth={520}
-          tail={tail}
-          localFrame={globalFrame - activeDlg.startFrame}
-          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
-          avoidRects={[{ x: 640, y: 260, w: 540, h: 520 }]}
-          enabled={dialogueBubblesEnabled}
-        />
+        {activeDlg && (
+          <DialogueBubble
+            text={activeDlg.text}
+            x={bx}
+            y={185}
+            maxWidth={520}
+            tail={tail}
+            localFrame={globalFrame - activeDlg.startFrame}
+            durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+            avoidRects={[{ x: 640, y: 260, w: 540, h: 520 }]}
+            enabled={dialogueBubblesEnabled}
+          />
+        )}
       </AbsoluteFill>
     );
   };
 
   switch (shot.shot_id) {
     case "S07_01": {
-      // FIXED: NO premature goldsmith receipt spoiler!
-      // 2-CUT: NEW MoneyFoldIntoJarInsert (Ma folding 20/50 taka notes into rusty Horlicks jar!) -> Ma tender secret smile CU!
+      // Ma folding 20/50 taka notes into rusty Horlicks jar -> Ma tender secret smile CU!
       if (progress >= 0.68) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="verandah" frame={globalFrame} facing="left" expression="tender" handheld={0.22} />
+            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="verandah" frame={globalFrame} facing="left" expression="tender" cameraStyle="slow_push" handheld={0.22} />
           </AbsoluteFill>
         );
       }
@@ -101,7 +127,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.0 + progress * 0.14} focusX={960} focusY={580} frame={globalFrame} handheld={0.18}>
+            <CameraRig zoom={1.04 + progress * 0.12} focusX={960} focusY={580} frame={globalFrame} handheld={0.18}>
               <MoneyFoldIntoJarInsert progress={Math.min(1, progress / 0.68)} />
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
@@ -111,22 +137,46 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S07_02": {
-      // FULLY STOCKED RURAL CLOTH SHOP + ACTIVE OTS PORTRAIT CUTS!
-      if (isSpeakerActive(activeDlg, "ma")) {
-        return renderPortraitSpeakerCut("ma_elderly", {
-          mood: "memory_warm",
-          facing: "right",
-          expression: "tender",
-          propHint: "sweater",
-        });
-      }
-      if (isSpeakerActive(activeDlg, "shopkeeper")) {
-        return renderPortraitSpeakerCut("shopkeeper", {
-          mood: "memory_warm",
-          facing: "left",
-          expression: "neutral",
-          otsForeground: "ma",
-        });
+      // RURAL CLOTH SHOP — FIXED location="cloth_shop" (ZERO verandah teleport!) + Two-Shot bargaining with Shopkeeper!
+      const maFramed = isSpeakerActive(framedDlg, "ma");
+      const shopFramed = isSpeakerActive(framedDlg, "shopkeeper");
+      if ((maFramed || shopFramed) && framedDlg) {
+        const maMouth = getMouthShapeAtFrame(lipsync, globalFrame, isSpeakerActive(activeDlg, "ma"));
+        const shopMouth = getMouthShapeAtFrame(lipsync, globalFrame, isSpeakerActive(activeDlg, "shopkeeper"));
+        return (
+          <AbsoluteFill>
+            <TwoShotConversation
+              leftCharacter="ma_elderly"
+              rightCharacter="shopkeeper"
+              leftExpression="tender"
+              rightExpression="neutral"
+              leftMouthShape={maMouth}
+              rightMouthShape={shopMouth}
+              leftPropHint="sweater"
+              activeSide={maFramed ? "left" : "right"}
+              location="cloth_shop"
+              mood="memory_warm"
+              frame={globalFrame}
+              handheld={0.28}
+            />
+            {activeDlg && (
+              <DialogueBubble
+                text={activeDlg.text}
+                x={isSpeakerActive(activeDlg, "ma") ? 740 : 1180}
+                y={175}
+                maxWidth={510}
+                tail={isSpeakerActive(activeDlg, "ma") ? "bottom-left" : "bottom-right"}
+                localFrame={globalFrame - activeDlg.startFrame}
+                durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+                avoidRects={[
+                  { x: 320, y: 310, w: 380, h: 420 },
+                  { x: 1180, y: 310, w: 380, h: 420 },
+                ]}
+                enabled={dialogueBubblesEnabled}
+              />
+            )}
+          </AbsoluteFill>
+        );
       }
       const walkAwayStart = getLineLocalFrame(shot, 92, 0.35, 0.72);
       const maX = interpolate(localFrame, [0, walkAwayStart, dur], [760, 760, 320], {
@@ -138,7 +188,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.02 + eased * 0.14} focusX={960} focusY={555} frame={globalFrame} handheld={0.25}>
+            <CameraRig zoom={1.06 + eased * 0.12} focusX={960} focusY={555} frame={globalFrame} handheld={0.25}>
               <BazaarStallSet mode="cloth" mood="memory_warm" frame={globalFrame} showHangingSweater={true}>
                 <SupportingAdultRig x={1240} y={840} scale={1.18} facing="left" role="shopkeeper" expression="neutral" />
                 <MaRig
@@ -161,13 +211,20 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S07_03": {
-      if (isSpeakerActive(activeDlg, "runa")) {
-        return renderPortraitSpeakerCut("runa", { mood: "day_muted", facing: "right", expression: "stern", otsForeground: "ma" });
+      if (isSpeakerActive(framedDlg, "runa")) {
+        return renderPortraitSpeakerCut("runa", {
+          mood: "day_muted",
+          location: "verandah",
+          facing: "right",
+          expression: "stern",
+          otsForeground: "ma",
+          cameraStyle: "dutch_tense",
+        });
       }
       if (progress >= 0.65) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="ma_elderly" mood="day_muted" frame={globalFrame} facing="left" expression="tender" propHint="bundle" handheld={0.25} />
+            <PortraitCloseUp character="ma_elderly" mood="day_muted" location="verandah" frame={globalFrame} facing="left" expression="tender" propHint="bundle" cameraStyle="slow_push" handheld={0.25} />
           </AbsoluteFill>
         );
       }
@@ -175,8 +232,8 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.04 + eased * 0.16} focusX={1040} focusY={590} frame={globalFrame} handheld={0.25}>
-              <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={27} bundleFuller={true} showBundleOnFloor={false}>
+            <CameraRig zoom={1.06 + eased * 0.14} focusX={1040} focusY={590} frame={globalFrame} handheld={0.25}>
+              <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={27} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={false}>
                 <RunaRig x={835} y={855} scale={1.56} facing="right" expression="stern" armPose="neutral" />
                 <MaRig x={1335} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" holdingBundle={true} bundleFuller={true} expression="tender" showContactShadow={false} />
               </VerandahSet>
@@ -188,19 +245,54 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S08_01": {
-      if (isSpeakerActive(activeDlg, "nati")) {
-        return renderPortraitSpeakerCut("nati", { mood: "day_muted", facing: "right", expression: "neutral", otsForeground: "ma" });
-      }
-      if (isSpeakerActive(activeDlg, "ma")) {
-        return renderPortraitSpeakerCut("ma_elderly", { mood: "day_muted", facing: "left", expression: "tender" });
+      // TWO-SHOT for 4yo toddler Nati & Ma on verandah + consistent NatiRig pointing at wall calendar!
+      const natiFramed = isSpeakerActive(framedDlg, "nati");
+      const maFramed = isSpeakerActive(framedDlg, "ma");
+      if ((natiFramed || maFramed) && framedDlg) {
+        const natiMouth = getMouthShapeAtFrame(lipsync, globalFrame, isSpeakerActive(activeDlg, "nati"));
+        const maMouth = getMouthShapeAtFrame(lipsync, globalFrame, isSpeakerActive(activeDlg, "ma"));
+        return (
+          <AbsoluteFill>
+            <TwoShotConversation
+              leftCharacter="nati"
+              rightCharacter="ma_elderly"
+              leftExpression="neutral"
+              rightExpression="tender"
+              leftMouthShape={natiMouth}
+              rightMouthShape={maMouth}
+              activeSide={natiFramed ? "left" : "right"}
+              location="verandah"
+              mood="day_muted"
+              frame={globalFrame}
+              handheld={0.26}
+            />
+            {activeDlg && (
+              <DialogueBubble
+                text={activeDlg.text}
+                x={isSpeakerActive(activeDlg, "nati") ? 740 : 1180}
+                y={175}
+                maxWidth={510}
+                tail={isSpeakerActive(activeDlg, "nati") ? "bottom-left" : "bottom-right"}
+                localFrame={globalFrame - activeDlg.startFrame}
+                durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+                avoidRects={[
+                  { x: 320, y: 360, w: 360, h: 400 },
+                  { x: 1180, y: 310, w: 380, h: 420 },
+                ]}
+                enabled={dialogueBubblesEnabled}
+              />
+            )}
+          </AbsoluteFill>
+        );
       }
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.08 + eased * 0.12} focusX={960} focusY={560} frame={globalFrame} handheld={0.25}>
-              <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} bundleFuller={true} showBundleOnFloor={true}>
-                <ChildBoyRig x={885} y={855} scale={1.28} facing="left" posture="pointing" shirtColor="#6F8CA3" expression="neutral" />
+              <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={true}>
+                {/* FIXED (#13): Consistent 4yo NatiRig orange-striped jersey pointing up at calendar! */}
+                <NatiRig x={885} y={855} scale={1.24} facing="left" pointingUp={true} expression="neutral" blink={isBlinkingAtFrame(globalFrame, 19)} breathOffset={getBreathOffset(globalFrame, 5, 1.0)} />
                 <MaRig x={1335} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" expression="tender" showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
@@ -211,19 +303,67 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S08_02": {
-      if (isSpeakerActive(activeDlg, "nati")) {
-        return renderPortraitSpeakerCut("nati", { mood: "day_muted", facing: "right", expression: "sad", otsForeground: "ma" });
+      // NEW BESPOKE VISUAL (L100–L104): FingerCountingCalendarInsert when Ma counts 15 + 15 = 30 vs 31st day!
+      const natiFramed = isSpeakerActive(framedDlg, "nati");
+      const maFramed = isSpeakerActive(framedDlg, "ma");
+      if (progress >= 0.2 && progress < 0.42 && !natiFramed && !maFramed) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.04 + ((progress - 0.2) / 0.22) * 0.1} focusX={960} focusY={540} frame={globalFrame} handheld={0.18}>
+                <FingerCountingCalendarInsert progress={(progress - 0.2) / 0.22} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.065} />
+            </svg>
+          </AbsoluteFill>
+        );
       }
-      if (isSpeakerActive(activeDlg, "ma")) {
-        return renderPortraitSpeakerCut("ma_elderly", { mood: "day_muted", facing: "left", expression: "tender", tears: true });
+      if ((natiFramed || maFramed) && framedDlg) {
+        const natiMouth = getMouthShapeAtFrame(lipsync, globalFrame, isSpeakerActive(activeDlg, "nati"));
+        const maMouth = getMouthShapeAtFrame(lipsync, globalFrame, isSpeakerActive(activeDlg, "ma"));
+        return (
+          <AbsoluteFill>
+            <TwoShotConversation
+              leftCharacter="nati"
+              rightCharacter="ma_elderly"
+              leftExpression="sad"
+              rightExpression="tender"
+              leftMouthShape={natiMouth}
+              rightMouthShape={maMouth}
+              rightTears={true}
+              activeSide={natiFramed ? "left" : "right"}
+              location="verandah"
+              mood="day_muted"
+              frame={globalFrame}
+              handheld={0.28}
+            />
+            {activeDlg && (
+              <DialogueBubble
+                text={activeDlg.text}
+                x={isSpeakerActive(activeDlg, "nati") ? 740 : 1180}
+                y={175}
+                maxWidth={510}
+                tail={isSpeakerActive(activeDlg, "nati") ? "bottom-left" : "bottom-right"}
+                localFrame={globalFrame - activeDlg.startFrame}
+                durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+                avoidRects={[
+                  { x: 320, y: 360, w: 360, h: 400 },
+                  { x: 1180, y: 310, w: 380, h: 420 },
+                ]}
+                enabled={dialogueBubblesEnabled}
+              />
+            )}
+          </AbsoluteFill>
+        );
       }
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.18 + eased * 0.14} focusX={1120} focusY={610} frame={globalFrame} handheld={0.25}>
-              <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} bundleFuller={true} showBundleOnFloor={true}>
-                <ChildBoyRig x={1015} y={855} scale={1.3} facing="right" shirtColor="#6F8CA3" expression="sad" />
+            <CameraRig zoom={1.16 + eased * 0.14} focusX={1120} focusY={610} frame={globalFrame} handheld={0.25}>
+              <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={true}>
+                <NatiRig x={1015} y={855} scale={1.24} facing="right" expression="sad" blink={isBlinkingAtFrame(globalFrame, 21)} breathOffset={getBreathOffset(globalFrame, 4, 1.0)} />
                 <MaRig x={1335} y={810} scale={1.56} facing="left" age="elderly" posture="sitting" expression="tender" showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
@@ -234,8 +374,16 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S08_03": {
-      if (isSpeakerActive(activeDlg, "runa")) {
-        return renderPortraitSpeakerCut("runa", { mood: "day_muted", facing: "right", expression: "angry", otsForeground: "ma" });
+      if (isSpeakerActive(framedDlg, "runa")) {
+        return renderPortraitSpeakerCut("runa", {
+          mood: "day_muted",
+          location: "verandah",
+          facing: "right",
+          expression: "angry",
+          otsForeground: "ma",
+          propHint: "hand_gesture_angry",
+          cameraStyle: "dutch_tense",
+        });
       }
       const exitStart = getLineLocalFrame(shot, 108, 0.0, 0.55);
       const runaX = interpolate(localFrame, [0, exitStart, dur], [880, 880, 420], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -246,10 +394,10 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.06 + eased * 0.1} focusX={960} focusY={590} frame={globalFrame} handheld={0.28}>
-              <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} bundleFuller={true} showBundleOnFloor={true}>
+              <VerandahSet mood="day_muted" frame={globalFrame} calendarCrossedUntil={30} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={true}>
                 <RaselRig x={420} y={855} scale={1.48} facing="right" expression="guilty" />
                 <RunaRig x={runaX} y={855} scale={1.54} facing={moving ? "left" : "right"} expression="angry" walkPhase={moving ? ((880 - runaX) / 40) * Math.PI : 0} />
-                <ChildBoyRig x={boyX} y={855} scale={1.24} facing={moving ? "left" : "right"} shirtColor="#6F8CA3" walkPhase={moving ? ((1015 - boyX) / 36) * Math.PI : 0} expression="sad" />
+                <NatiRig x={boyX} y={855} scale={1.22} facing={moving ? "left" : "right"} expression="sad" />
                 <MaRig x={1345} y={810} scale={1.54} facing="left" age="elderly" posture="sitting" expression="sad" showContactShadow={false} />
               </VerandahSet>
             </CameraRig>
@@ -279,7 +427,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
-            <CameraRig zoom={1.06} focusX={910 + eased * 100} focusY={580} frame={globalFrame} handheld={0.4}>
+            <CameraRig zoom={1.08} focusX={890 + eased * 140} focusY={580} frame={globalFrame} handheld={0.42}>
               <VillageRoadNightSet mood="winter_dawn" frame={globalFrame}>
                 <SupportingAdultRig x={villagerX} y={855} scale={1.02} facing="right" role="villager" walkPhase={((villagerX - 480) / 48) * Math.PI} />
               </VillageRoadNightSet>
@@ -291,11 +439,26 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_02": {
-      if (isSpeakerActive(activeDlg, "runa")) {
-        return renderPortraitSpeakerCut("runa", { mood: "winter_night", facing: "right", expression: "stern", otsForeground: "ma", propHint: "pen" });
+      if (isSpeakerActive(framedDlg, "runa")) {
+        return renderPortraitSpeakerCut("runa", {
+          mood: "winter_night",
+          location: "verandah",
+          facing: "right",
+          expression: "stern",
+          otsForeground: "ma",
+          propHint: "pen",
+          cameraStyle: "dutch_tense",
+        });
       }
-      if (isSpeakerActive(activeDlg, "ma")) {
-        return renderPortraitSpeakerCut("ma_elderly", { mood: "winter_night", facing: "left", expression: "sad", coldBreath: true });
+      if (isSpeakerActive(framedDlg, "ma")) {
+        return renderPortraitSpeakerCut("ma_elderly", {
+          mood: "winter_night",
+          location: "verandah",
+          facing: "left",
+          expression: "sad",
+          coldBreath: true,
+          cameraStyle: "slow_push",
+        });
       }
       const isDrawing = localFrame < getLineLocalFrame(shot, 114, 0.0, 0.35);
       return (
@@ -303,7 +466,7 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.08 + eased * 0.14} focusX={1020} focusY={575} frame={globalFrame} handheld={0.28}>
-              <VerandahSet mood="winter_night" frame={globalFrame} calendarCrossedUntil={30} bundleFuller={true} showBundleOnFloor={true}>
+              <VerandahSet mood="winter_night" frame={globalFrame} calendarCrossedUntil={30} calendarMonth="ডিসেম্বর • পৌষ" bundleFuller={true} showBundleOnFloor={true}>
                 <RunaRig x={892} y={855} scale={1.6} facing={isDrawing ? "left" : "right"} expression="stern" armPose={isDrawing ? "holding_pen" : "neutral"} />
                 <MaRig x={1345} y={810} scale={1.56} facing="left" age="elderly" posture="sitting" expression="sad" coldTint={true} showContactShadow={false} />
               </VerandahSet>
@@ -315,10 +478,11 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_03": {
+      // FIXED location="dining" (dim interior bedroom, NOT verandah!)
       if (progress >= 0.56) {
         return (
           <AbsoluteFill>
-            <PortraitCloseUp character="rasel" mood="winter_dawn" frame={globalFrame} facing="right" expression="guilty" handheld={0.28} />
+            <PortraitCloseUp character="rasel" mood="winter_dawn" location="dining" frame={globalFrame} facing="right" expression="guilty" cameraStyle="slow_push" handheld={0.28} />
           </AbsoluteFill>
         );
       }
@@ -338,13 +502,31 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_04": {
-      if (isSpeakerActive(activeDlg, "runa")) {
-        return renderPortraitSpeakerCut("runa", { mood: "winter_dawn", facing: "left", expression: "angry", otsForeground: "ma", coldBreath: true });
+      // FIXED location="courtyard" on Runa & Ma CUs (ZERO verandah teleport!)
+      if (isSpeakerActive(framedDlg, "runa")) {
+        return renderPortraitSpeakerCut("runa", {
+          mood: "winter_dawn",
+          location: "courtyard",
+          facing: "left",
+          expression: "angry",
+          otsForeground: "ma",
+          coldBreath: true,
+          propHint: "hand_gesture_angry",
+          cameraStyle: "dutch_tense",
+        });
       }
-      if (isSpeakerActive(activeDlg, "ma")) {
-        return renderPortraitSpeakerCut("ma_elderly", { mood: "winter_dawn", facing: "right", expression: "pleading", coldBreath: true, propHint: "bundle" });
+      if (isSpeakerActive(framedDlg, "ma")) {
+        return renderPortraitSpeakerCut("ma_elderly", {
+          mood: "winter_dawn",
+          location: "courtyard",
+          facing: "right",
+          expression: "pleading",
+          coldBreath: true,
+          tears: true,
+          propHint: "bundle",
+          cameraStyle: "handheld_raw",
+        });
       }
-      // Animated Runa throwing Ma's tin plate & bundle out into cold dawn courtyard!
       const throwP = interpolate(progress, [0.12, 0.34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
       const plateX = interpolate(throwP, [0, 1], [1480, 1210]);
       const plateY = 740 + throwP * 118 - Math.sin(throwP * Math.PI) * 95;
@@ -381,25 +563,28 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_05": {
-      // PERMANENT FIXES:
-      // 1) FIXED DAY->NIGHT->DAY LIGHTING CONTINUITY: Uses consistent "winter_dawn" matching S09_04 & S09_06!
-      // 2) Active OTS Portrait Close-Ups for Ma & Boro Bhabi + camera slam jolt when shutter slams shut!
-      if (isSpeakerActive(activeDlg, "ma")) {
+      // FIXED location="courtyard" on Ma & Boro Bhabi CUs + Dutch tension + slam jolt!
+      if (isSpeakerActive(framedDlg, "ma")) {
         return renderPortraitSpeakerCut("ma_elderly", {
           mood: "winter_dawn",
+          location: "courtyard",
           facing: "right",
           expression: "pleading",
           coldBreath: true,
           tears: true,
           propHint: "bundle",
+          cameraStyle: "handheld_raw",
         });
       }
-      if (isSpeakerActive(activeDlg, "boro_bhabi")) {
+      if (isSpeakerActive(framedDlg, "boro_bhabi")) {
         return renderPortraitSpeakerCut("boro_bhabi", {
           mood: "winter_dawn",
+          location: "courtyard",
           facing: "left",
           expression: "angry",
           otsForeground: "ma",
+          propHint: "hand_gesture_angry",
+          cameraStyle: "dutch_tense",
         });
       }
       const slamFrame = getLineLocalFrame(shot, 124, 0.3, 0.82);
@@ -456,24 +641,61 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_06": {
-      if (isSpeakerActive(activeDlg, "ma")) {
-        return renderPortraitSpeakerCut("ma_elderly", {
-          mood: "winter_dawn",
-          facing: "right",
-          expression: "pleading",
-          coldBreath: true,
-          tears: true,
-          propHint: "bundle",
-        });
+      // TWO-SHOT CONVERSATION (Ma pleading in fog & guilty Rasel in courtyard!) — ZERO verandah teleport!
+      const maFramed = isSpeakerActive(framedDlg, "ma");
+      const raselFramed = isSpeakerActive(framedDlg, "rasel");
+      if ((maFramed || raselFramed) && framedDlg) {
+        const maMouth = getMouthShapeAtFrame(lipsync, globalFrame, isSpeakerActive(activeDlg, "ma"));
+        const raselMouth = getMouthShapeAtFrame(lipsync, globalFrame, isSpeakerActive(activeDlg, "rasel"));
+        return (
+          <AbsoluteFill>
+            <TwoShotConversation
+              leftCharacter="ma_elderly"
+              rightCharacter="rasel"
+              leftExpression="pleading"
+              rightExpression="guilty"
+              leftMouthShape={maMouth}
+              rightMouthShape={raselMouth}
+              leftTears={true}
+              leftPropHint="bundle"
+              coldBreath={true}
+              activeSide={maFramed ? "left" : "right"}
+              location="courtyard"
+              mood="winter_dawn"
+              frame={globalFrame}
+              handheld={0.36}
+            />
+            {activeDlg && (
+              <DialogueBubble
+                text={activeDlg.text}
+                x={isSpeakerActive(activeDlg, "ma") ? 740 : 1180}
+                y={175}
+                maxWidth={510}
+                tail={isSpeakerActive(activeDlg, "ma") ? "bottom-left" : "bottom-right"}
+                localFrame={globalFrame - activeDlg.startFrame}
+                durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+                avoidRects={[
+                  { x: 320, y: 310, w: 380, h: 420 },
+                  { x: 1180, y: 310, w: 380, h: 420 },
+                ]}
+                enabled={dialogueBubblesEnabled}
+              />
+            )}
+          </AbsoluteFill>
+        );
       }
-      if (isSpeakerActive(activeDlg, "rasel")) {
-        return renderPortraitSpeakerCut("rasel", {
-          mood: "winter_dawn",
-          facing: "left",
-          expression: "guilty",
-          otsForeground: "ma",
-          coldBreath: true,
-        });
+      if (progress >= 0.35 && progress < 0.54) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.04 + ((progress - 0.35) / 0.19) * 0.1} focusX={960} focusY={545} frame={globalFrame} handheld={0.26}>
+                <SecretTakaSlipInsert progress={(progress - 0.35) / 0.19} isWinterFog={true} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.07} />
+            </svg>
+          </AbsoluteFill>
+        );
       }
       return (
         <AbsoluteFill>
@@ -492,31 +714,48 @@ export const renderSeq07To09 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S09_07": {
-      if (isSpeakerActive(activeDlg, "runa")) {
-        return renderPortraitSpeakerCut("runa", { mood: "winter_dawn", facing: "left", expression: "angry", otsForeground: "rasel", coldBreath: true });
+      // FIXED location="courtyard" on Runa, Rasel, Ma CUs!
+      if (isSpeakerActive(framedDlg, "runa")) {
+        return renderPortraitSpeakerCut("runa", {
+          mood: "winter_dawn",
+          location: "courtyard",
+          facing: "left",
+          expression: "angry",
+          otsForeground: "rasel",
+          coldBreath: true,
+          propHint: "hand_gesture_angry",
+          cameraStyle: "dutch_tense",
+        });
       }
-      if (isSpeakerActive(activeDlg, "rasel")) {
-        return renderPortraitSpeakerCut("rasel", { mood: "winter_dawn", facing: "left", expression: "guilty", otsForeground: "ma", coldBreath: true });
+      if (isSpeakerActive(framedDlg, "rasel")) {
+        return renderPortraitSpeakerCut("rasel", {
+          mood: "winter_dawn",
+          location: "courtyard",
+          facing: "left",
+          expression: "guilty",
+          otsForeground: "ma",
+          coldBreath: true,
+        });
       }
-      if (isSpeakerActive(activeDlg, "ma")) {
+      if (isSpeakerActive(framedDlg, "ma")) {
         return renderPortraitSpeakerCut("ma_elderly", {
           mood: "winter_dawn",
+          location: "courtyard",
           facing: "right",
           expression: "pleading",
           coldBreath: true,
           tears: true,
           propHint: "bundle",
+          cameraStyle: "handheld_raw",
         });
       }
-      // NEW OFFICE DESK CUTAWAY (15:34-15:48): Rasel sitting hollowly at his Dec 31 office desk under spinning fan!
       if (progress >= 0.72) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.0 + ((progress - 0.72) / 0.28) * 0.14} focusX={960} focusY={540} frame={globalFrame} handheld={0.18}>
+              <CameraRig zoom={1.04 + ((progress - 0.72) / 0.28) * 0.14} focusX={960} focusY={540} frame={globalFrame} handheld={0.18}>
                 <OfficeDeskHollowSet frame={globalFrame}>
-                  {/* Wooden office chair backrest + properly scaled Rasel seated hollowly behind office desk! */}
                   <rect x={855} y={475} width={210} height={245} rx={18} fill="#4E3826" stroke="#1E140C" strokeWidth="3.5" />
                   <RaselRig x={960} y={960} scale={2.15} facing="left" posture="seated" armPose="head_bowed" expression="guilty" blink={isBlinkingAtFrame(globalFrame, 21)} />
                 </OfficeDeskHollowSet>

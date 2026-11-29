@@ -17,6 +17,7 @@ import {
   getBreathOffset,
   getLineLocalFrame,
   getMouthShapeAtFrame,
+  getStickyDialogue,
   isBlinkingAtFrame,
 } from "../timeline/lipsync";
 import type { LipsyncData, ShotRecord } from "../timeline/types";
@@ -79,7 +80,10 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const globalFrame = shot.startFrame + localFrame;
   const dur = Math.max(1, shot.endFrame - shot.startFrame);
 
-  const activeDlg = getActiveDialogue(shot.dialogue, globalFrame);
+  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  const activeDlg = sticky.activeDlg;
+  const framedDlg = sticky.framedDlg;
+  const runaFramed = framedDlg?.speaker === "runa";
   const runaSpeaking = activeDlg?.speaker === "runa";
   const runaMouth = getMouthShapeAtFrame(lipsync, globalFrame, runaSpeaking);
 
@@ -90,32 +94,36 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const reactionStart = dlgEnd + 6;
   const reactionEnd = Math.min(dur - 45, reactionStart + Math.round((dur - reactionStart) * 0.52));
 
-  // CUT 3: Intimate OTS Portrait Close-Up when Runa speaks harshly!
-  if (runaSpeaking && activeDlg) {
+  // CUT 3: Intimate OTS Portrait Close-Up when Runa speaks harshly (sticky anti-strobe!)
+  if (runaFramed && framedDlg) {
     return (
       <AbsoluteFill>
         <PortraitCloseUp
           character="runa"
           mood="day_muted"
+          location="verandah"
           frame={globalFrame}
           facing="right"
           expression="stern"
           mouthShape={runaMouth}
           otsForeground="ma"
           propHint="pen"
+          cameraStyle="dutch_tense"
           handheld={0.35}
         />
-        <DialogueBubble
-          text={activeDlg.text}
-          x={1160}
-          y={185}
-          maxWidth={520}
-          tail="bottom-left"
-          localFrame={globalFrame - activeDlg.startFrame}
-          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
-          avoidRects={[{ x: 640, y: 260, w: 480, h: 520 }]}
-          enabled={dialogueBubblesEnabled}
-        />
+        {activeDlg && (
+          <DialogueBubble
+            text={activeDlg.text}
+            x={1160}
+            y={185}
+            maxWidth={520}
+            tail="bottom-left"
+            localFrame={globalFrame - activeDlg.startFrame}
+            durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+            avoidRects={[{ x: 640, y: 260, w: 480, h: 520 }]}
+            enabled={dialogueBubblesEnabled}
+          />
+        )}
       </AbsoluteFill>
     );
   }
@@ -127,9 +135,11 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
         <PortraitCloseUp
           character="ma_elderly"
           mood="day_muted"
+          location="verandah"
           frame={globalFrame}
           facing="left"
           expression="sad"
+          cameraStyle="slow_push"
           handheld={0.25}
         />
       </AbsoluteFill>
@@ -190,6 +200,7 @@ export const ShotS04_03: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
             mood="day_muted"
             frame={globalFrame}
             calendarCrossedUntil={10}
+            calendarMonth="জুলাই • শ্রাবণ"
             bundleFuller={false}
             showBundleOnFloor={true}
           >
@@ -245,7 +256,10 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const globalFrame = shot.startFrame + localFrame;
   const dur = Math.max(1, shot.endFrame - shot.startFrame);
 
-  const activeDlg = getActiveDialogue(shot.dialogue, globalFrame);
+  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  const activeDlg = sticky.activeDlg;
+  const framedDlg = sticky.framedDlg;
+  const bhabiFramed = framedDlg?.speaker === "boro_bhabi";
   const bhabiSpeaking = activeDlg?.speaker === "boro_bhabi";
   const bhabiMouth = getMouthShapeAtFrame(lipsync, globalFrame, bhabiSpeaking);
 
@@ -256,47 +270,54 @@ export const ShotS04_04: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const l54End = dur - 4;
   const maWalkCuStart = l54Start + Math.round((l54End - l54Start) * 0.64);
 
-  // CUT 2: Intimate OTS Portrait Close-Up on Boro Bhabi during her harsh line!
-  if (bhabiSpeaking && activeDlg) {
+  // CUT 2: Intimate OTS Portrait Close-Up on Boro Bhabi in COURTYARD (ZERO verandah teleport + anti-strobe!)
+  if (bhabiFramed && framedDlg) {
     return (
       <AbsoluteFill>
         <PortraitCloseUp
           character="boro_bhabi"
           mood="day_muted"
+          location="courtyard"
           frame={globalFrame}
           facing="right"
           expression="stern"
           mouthShape={bhabiMouth}
           otsForeground="ma"
+          propHint="hand_gesture_angry"
+          cameraStyle="dutch_tense"
           handheld={0.35}
         />
-        <DialogueBubble
-          text={activeDlg.text}
-          x={1165}
-          y={185}
-          maxWidth={530}
-          tail="bottom-left"
-          localFrame={globalFrame - activeDlg.startFrame}
-          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
-          avoidRects={[{ x: 640, y: 260, w: 480, h: 520 }]}
-          enabled={dialogueBubblesEnabled}
-        />
+        {activeDlg && (
+          <DialogueBubble
+            text={activeDlg.text}
+            x={1165}
+            y={185}
+            maxWidth={530}
+            tail="bottom-left"
+            localFrame={globalFrame - activeDlg.startFrame}
+            durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+            avoidRects={[{ x: 640, y: 260, w: 480, h: 520 }]}
+            enabled={dialogueBubblesEnabled}
+          />
+        )}
       </AbsoluteFill>
     );
   }
 
-  // CUT 4: Intimate Handheld Moving Portrait CU of elderly Ma crossing the courtyard!
+  // CUT 4: Intimate Handheld Moving Portrait CU of elderly Ma crossing the COURTYARD!
   if (localFrame >= maWalkCuStart) {
     return (
       <AbsoluteFill>
         <PortraitCloseUp
           character="ma_elderly"
           mood="day_muted"
+          location="courtyard"
           frame={globalFrame}
           facing="right"
           expression="sad"
           propHint="bundle"
-          handheld={0.75}
+          cameraStyle="handheld_raw"
+          handheld={0.72}
         />
       </AbsoluteFill>
     );
@@ -444,7 +465,10 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const globalFrame = shot.startFrame + localFrame;
   const dur = Math.max(1, shot.endFrame - shot.startFrame);
 
-  const activeDlg = getActiveDialogue(shot.dialogue, globalFrame);
+  const sticky = getStickyDialogue(shot.dialogue, globalFrame, 48, 14);
+  const activeDlg = sticky.activeDlg;
+  const framedDlg = sticky.framedDlg;
+  const runaFramed = framedDlg?.speaker === "runa";
   const runaSpeaking = activeDlg?.speaker === "runa";
   const runaMouth = getMouthShapeAtFrame(lipsync, globalFrame, runaSpeaking);
 
@@ -452,36 +476,41 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
   const l56Start = getLineLocalFrame(shot, 56, 0.0, 0.44);
   const cutToTubeWell = getLineLocalFrame(shot, 56, 0.50, 0.72);
 
-  // CUT 2: Intimate OTS Portrait Close-Up on Runa during her refusal dialogue!
-  if (runaSpeaking && activeDlg) {
+  // CUT 2: Intimate OTS Portrait Close-Up on Runa during her refusal dialogue (anti-strobe + Dutch tension!)
+  if (runaFramed && framedDlg) {
     return (
       <AbsoluteFill>
         <PortraitCloseUp
           character="runa"
           mood="day_muted"
+          location="verandah"
           frame={globalFrame}
           facing="left"
           expression="angry"
           mouthShape={runaMouth}
           otsForeground="ma"
+          propHint="hand_gesture_angry"
+          cameraStyle="dutch_tense"
           handheld={0.4}
         />
-        <DialogueBubble
-          text={activeDlg.text}
-          x={740}
-          y={185}
-          maxWidth={520}
-          tail="bottom-right"
-          localFrame={globalFrame - activeDlg.startFrame}
-          durationFrames={activeDlg.endFrame - activeDlg.startFrame}
-          avoidRects={[{ x: 740, y: 260, w: 480, h: 520 }]}
-          enabled={dialogueBubblesEnabled}
-        />
+        {activeDlg && (
+          <DialogueBubble
+            text={activeDlg.text}
+            x={740}
+            y={185}
+            maxWidth={520}
+            tail="bottom-right"
+            localFrame={globalFrame - activeDlg.startFrame}
+            durationFrames={activeDlg.endFrame - activeDlg.startFrame}
+            avoidRects={[{ x: 740, y: 260, w: 480, h: 520 }]}
+            enabled={dialogueBubblesEnabled}
+          />
+        )}
       </AbsoluteFill>
     );
   }
 
-  // CUT 4: Dedicated Tube-Well Close-Up Set + closing intimate Portrait CU of weary Ma!
+  // CUT 4: Dedicated Tube-Well Close-Up Set + closing intimate Portrait CU of weary Ma in COURTYARD!
   if (localFrame >= cutToTubeWell) {
     const cuLocal = localFrame - cutToTubeWell;
     const cuDur = Math.max(1, dur - cutToTubeWell);
@@ -491,9 +520,11 @@ export const ShotS04_05: React.FC<SceneProps> = ({ shot, lipsync, dialogueBubble
           <PortraitCloseUp
             character="ma_elderly"
             mood="day_muted"
+            location="courtyard"
             frame={globalFrame}
             facing="right"
             expression="weary"
+            cameraStyle="slow_pull"
             handheld={0.3}
           />
         </AbsoluteFill>

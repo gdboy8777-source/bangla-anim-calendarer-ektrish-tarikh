@@ -27,9 +27,39 @@ const normalizeExpression = (e: Expression): Expression => {
 };
 
 /**
- * Rhubarb-compatible phonetic mouth shapes anchored to (cx, cy).
- * Sculpted Bengali literary-illustration lips with natural upper bow, warm inner cavity,
- * soft lower-lip fullness, and clean coarticulation across all 9 visemes (A-H, X).
+ * Returns natural lower-jaw drop (in close-up head units) synced to Rhubarb phonetic visemes
+ * so the chin & lower face articulate physically when speaking.
+ */
+export function getJawDropForMouth(shape: MouthShape = "X"): number {
+  switch (shape) {
+    case "D":
+      return 10.5;
+    case "C":
+      return 7.0;
+    case "E":
+      return 6.5;
+    case "H":
+      return 6.0;
+    case "G":
+      return 4.0;
+    case "B":
+      return 3.0;
+    case "F":
+      return 2.5;
+    case "A":
+    case "X":
+    default:
+      return 0;
+  }
+}
+
+let mouthClipCounter = 0;
+
+/**
+ * Anatomically sculpted Rhubarb-compatible Bengali 2D mouth (`PhoneticMouth` v5).
+ * - STRICT SVG `<clipPath>` on the mouth aperture so teeth and tongue can NEVER protrude onto the upper lip or cheeks.
+ * - Single clean sculpted upper & lower lip silhouettes — ZERO double-lips, ZERO detached floating strokes.
+ * - Respects `toothless` (elderly Ma's "ফোকলা দাঁত" smile) and `coldBlue` (Poush winter cyanosis).
  */
 export const PhoneticMouth: React.FC<{
   x: number;
@@ -38,108 +68,226 @@ export const PhoneticMouth: React.FC<{
   expression?: Expression;
   lipColor?: string;
   scale?: number;
-}> = ({ x, y, shape = "X", expression: rawExpression = "neutral", lipColor = "#6E3F39", scale = 1 }) => {
+  /** Elderly toothless interior ("ফোকলা দাঁত") — suppresses bright white teeth */
+  toothless?: boolean;
+  /** Cold winter cyanosis tint ("ঠোঁট নীল হইয়া গেছে") */
+  coldBlue?: boolean;
+  /** Optional deterministic clipPath prefix */
+  idPrefix?: string;
+}> = ({
+  x,
+  y,
+  shape = "X",
+  expression: rawExpression = "neutral",
+  lipColor: rawLipColor = "#6E3F39",
+  scale = 1,
+  toothless = false,
+  coldBlue = false,
+  idPrefix,
+}) => {
   const expression = normalizeExpression(rawExpression);
+  const lipColor = coldBlue ? "#4E4D6B" : rawLipColor;
+  const lipFill = coldBlue ? "#696787" : "#9E645A";
   const isClosed = shape === "X" || shape === "A";
 
+  // 1. CLOSED / RESTING VISEMES (X, A) — single clean anatomical lip form (ZERO double/triple overlapping curves!)
   if (isClosed) {
-    const d =
-      expression === "gentle_smile"
-        ? "M-6.6 -0.5 Q-2.2 3.2 0 3.4 Q2.2 3.2 6.6 -0.5"
-        : expression === "sad" || expression === "weeping" || expression === "pleading"
-          ? "M-6.2 2.4 Q-2.2 -1.2 0 -1.4 Q2.2 -1.2 6.2 2.4"
-          : expression === "stern" || expression === "angry"
-            ? "M-7.0 0.8 Q0 -0.8 7.0 0.8"
-            : expression === "still_half_open"
-              ? "M-5.2 0.7 Q0 2.6 5.2 0.7"
-              : "M-6.0 0.3 Q-2.0 1.4 0 1.4 Q2.0 1.4 6.0 0.3";
+    if (expression === "still_half_open") {
+      // Barely parted lifeless / exhausted lips — single narrow dark slit
+      return (
+        <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+          <path
+            d="M-5.4 0.2 Q-2.2 -1.2 0 -0.8 Q2.2 -1.2 5.4 0.2 Q2.4 2.3 0 2.4 Q-2.4 2.3 -5.4 0.2 Z"
+            fill="#2B1418"
+            stroke={lipColor}
+            strokeWidth="1.25"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M-3.2 2.9 Q0 3.7 3.2 2.9"
+            stroke={lipColor}
+            strokeOpacity="0.32"
+            strokeWidth="0.9"
+            fill="none"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    }
+
+    // Determine single expressive mouth center line + integrated subtle upper/lower fullness
+    let lineD = "M-6.0 0.2 Q-2.0 1.2 0 1.2 Q2.0 1.2 6.0 0.2";
+    let upperFillD = "M-5.6 0.2 Q-2.2 -1.3 0 -0.7 Q2.2 -1.3 5.6 0.2 Q2.0 1.1 0 1.1 Q-2.0 1.1 -5.6 0.2 Z";
+    let lowerFillD = "M-4.8 0.6 Q0 1.4 4.8 0.6 Q2.2 3.1 0 3.2 Q-2.2 3.1 -4.8 0.6 Z";
+
+    if (expression === "gentle_smile") {
+      lineD = "M-6.6 -0.6 Q-2.4 2.4 0 2.6 Q2.4 2.4 6.6 -0.6";
+      upperFillD = "M-6.2 -0.5 Q-2.4 -1.4 0 -0.6 Q2.4 -1.4 6.2 -0.5 Q2.2 2.2 0 2.4 Q-2.2 2.2 -6.2 -0.5 Z";
+      lowerFillD = "M-4.6 1.2 Q0 2.6 4.6 1.2 Q2.2 4.1 0 4.3 Q-2.2 4.1 -4.6 1.2 Z";
+    } else if (expression === "sad" || expression === "weeping" || expression === "pleading" || expression === "guilty") {
+      lineD = "M-5.8 1.8 Q-2.0 -0.5 0 -0.6 Q2.0 -0.5 5.8 1.8";
+      upperFillD = "M-5.4 1.6 Q-2.0 -1.6 0 -1.2 Q2.0 -1.6 5.4 1.6 Q2.0 -0.4 0 -0.5 Q-2.0 -0.4 -5.4 1.6 Z";
+      lowerFillD = "M-4.2 0.8 Q0 -0.3 4.2 0.8 Q2.0 2.6 0 2.7 Q-2.0 2.6 -4.2 0.8 Z";
+    } else if (expression === "stern" || expression === "angry") {
+      lineD = "M-6.6 0.8 Q0 -0.5 6.6 0.8";
+      upperFillD = "M-6.0 0.7 Q-2.2 -1.2 0 -0.9 Q2.2 -1.2 6.0 0.7 Q0 -0.4 -6.0 0.7 Z";
+      lowerFillD = "M-4.8 0.6 Q0 -0.2 4.8 0.6 Q2.0 2.3 0 2.4 Q-2.0 2.3 -4.8 0.6 Z";
+    }
+
     return (
       <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-        {/* Soft upper lip subtle bow */}
-        <path
-          d="M-5.2 -0.6 Q-2.2 -2.1 0 -1.3 Q2.2 -2.1 5.2 -0.6"
-          stroke={lipColor}
-          strokeOpacity="0.34"
-          strokeWidth="1.25"
-          fill="none"
-          strokeLinecap="round"
-        />
-        {/* Primary lip line */}
-        <path d={d} stroke={lipColor} strokeWidth="2.0" fill="none" strokeLinecap="round" />
-        {/* Warm lower lip shadow */}
-        <path
-          d="M-3.6 3.5 Q0 4.9 3.6 3.5"
-          stroke={lipColor}
-          strokeOpacity="0.36"
-          strokeWidth="1.25"
-          fill="none"
-          strokeLinecap="round"
-        />
+        {/* Soft translucent anatomical upper & lower lip tint (NO harsh detached black lines!) */}
+        <path d={upperFillD} fill={lipFill} fillOpacity={coldBlue ? "0.42" : "0.26"} />
+        <path d={lowerFillD} fill={lipFill} fillOpacity={coldBlue ? "0.38" : "0.22"} />
+        {/* Single crisp expressive mouth parting line */}
+        <path d={lineD} stroke={lipColor} strokeWidth="1.75" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </g>
     );
   }
 
-  let rx = 5.4;
-  let ry = 2.4;
-  let teeth = false;
-  let tongue = false;
+  // 2. OPEN PHONETIC VISEMES (B, C, D, E, F, G, H) — STRICT CLIPPATH ANATOMY!
+  const uid =
+    idPrefix ??
+    `mclip_${Math.round(x * 10)}_${Math.round(y * 10)}_${shape}_${++mouthClipCounter % 9999}`;
+
+  // Define sculpted natural mouth aperture (NOT a plain oval!) + teeth/tongue flags
+  let apertureD = "";
+  let upperLipCapD = "";
+  let lowerLipShadeD = "";
+  let upperTeethY = -1.8;
+  let showUpperTeeth = false;
+  let showLowerTeeth = false;
+  let tongueCx = 0;
+  let tongueCy = 2.6;
+  let tongueRx = 4.0;
+  let tongueRy = 1.9;
+  let showTongue = false;
+
   if (shape === "B") {
-    rx = 6.1;
-    ry = 2.0;
-    teeth = true;
+    // Slightly parted consonant (k, s, t, n, d) — narrow clean opening with subtle upper teeth edge
+    apertureD = "M-5.8 0.2 Q-2.4 -1.3 0 -1.0 Q2.4 -1.3 5.8 0.2 Q2.8 2.0 0 2.1 Q-2.8 2.0 -5.8 0.2 Z";
+    upperLipCapD = "M-6.0 0.2 Q-2.5 -2.2 0 -1.5 Q2.5 -2.2 6.0 0.2 Q2.4 -1.1 0 -0.9 Q-2.4 -1.1 -6.0 0.2 Z";
+    lowerLipShadeD = "M-4.6 1.8 Q0 3.3 4.6 1.8 Q2.2 2.4 0 2.4 Q-2.2 2.4 -4.6 1.8 Z";
+    showUpperTeeth = !toothless;
+    upperTeethY = -1.2;
   } else if (shape === "C") {
-    rx = 6.5;
-    ry = 3.9;
-    teeth = true;
-    tongue = true;
+    // Mid-open vowel ("eh", "ae", "e")
+    apertureD = "M-6.3 0.0 Q-2.6 -1.6 0 -1.2 Q2.6 -1.6 6.3 0.0 Q4.0 3.9 0 4.1 Q-4.0 3.9 -6.3 0.0 Z";
+    upperLipCapD = "M-6.5 0.0 Q-2.6 -2.5 0 -1.8 Q2.6 -2.5 6.5 0.0 Q2.5 -1.4 0 -1.1 Q-2.5 -1.4 -6.5 0.0 Z";
+    lowerLipShadeD = "M-4.8 3.7 Q0 5.5 4.8 3.7 Q2.4 4.3 0 4.4 Q-2.4 4.3 -4.8 3.7 Z";
+    showUpperTeeth = !toothless;
+    upperTeethY = -1.2;
+    showTongue = true;
+    tongueCy = 3.5;
+    tongueRx = 4.2;
+    tongueRy = 1.9;
   } else if (shape === "D") {
-    rx = 6.9;
-    ry = 5.2;
-    teeth = true;
-    tongue = true;
+    // Wide-open vowel ("aa", "ha")
+    apertureD = "M-6.6 -0.2 Q-2.8 -1.8 0 -1.4 Q2.8 -1.8 6.6 -0.2 Q4.8 5.6 0 5.9 Q-4.8 5.6 -6.6 -0.2 Z";
+    upperLipCapD = "M-6.8 -0.2 Q-2.8 -2.8 0 -2.0 Q2.8 -2.8 6.8 -0.2 Q2.7 -1.6 0 -1.3 Q-2.7 -1.6 -6.8 -0.2 Z";
+    lowerLipShadeD = "M-5.0 5.4 Q0 7.4 5.0 5.4 Q2.5 6.1 0 6.2 Q-2.5 6.1 -5.0 5.4 Z";
+    showUpperTeeth = !toothless;
+    showLowerTeeth = !toothless;
+    upperTeethY = -1.4;
+    showTongue = true;
+    tongueCy = 4.6;
+    tongueRx = 4.6;
+    tongueRy = 2.4;
   } else if (shape === "E") {
-    rx = 5.0;
-    ry = 4.3;
-    tongue = true;
+    // Rounded mid vowel ("o", "aw")
+    apertureD = "M-4.6 0.3 Q-2.2 -1.9 0 -1.9 Q2.2 -1.9 4.6 0.3 Q3.4 4.6 0 4.8 Q-3.4 4.6 -4.6 0.3 Z";
+    upperLipCapD = "M-5.0 0.3 Q-2.2 -2.9 0 -2.4 Q2.2 -2.9 5.0 0.3 Q2.0 -1.7 0 -1.7 Q-2.0 -1.7 -5.0 0.3 Z";
+    lowerLipShadeD = "M-3.6 4.4 Q0 6.1 3.6 4.4 Q1.8 5.0 0 5.1 Q-1.8 5.0 -3.6 4.4 Z";
+    showUpperTeeth = !toothless;
+    upperTeethY = -2.0;
+    showTongue = true;
+    tongueCy = 4.0;
+    tongueRx = 3.2;
+    tongueRy = 1.8;
   } else if (shape === "F") {
-    rx = 3.3;
-    ry = 3.2;
+    // Labiodental / tight rounded ("oo", "f", "v", "w")
+    apertureD = "M-3.4 0.5 Q-1.6 -1.5 0 -1.5 Q1.6 -1.5 3.4 0.5 Q2.2 3.3 0 3.4 Q-2.2 3.3 -3.4 0.5 Z";
+    upperLipCapD = "M-3.8 0.5 Q-1.6 -2.4 0 -2.0 Q1.6 -2.4 3.8 0.5 Q1.4 -1.3 0 -1.3 Q-1.4 -1.3 -3.8 0.5 Z";
+    lowerLipShadeD = "M-2.8 3.2 Q0 4.6 2.8 3.2 Q1.4 3.6 0 3.7 Q-1.4 3.6 -2.8 3.2 Z";
+    showUpperTeeth = false;
+    showTongue = false;
   } else if (shape === "G") {
-    rx = 6.0;
-    ry = 2.3;
-    teeth = true;
-  } else if (shape === "H") {
-    rx = 6.1;
-    ry = 4.0;
-    tongue = true;
+    // Upper teeth gently touching lower lip ("f", "v", soft "th")
+    apertureD = "M-5.6 0.1 Q-2.4 -1.4 0 -1.1 Q2.4 -1.4 5.6 0.1 Q3.2 2.4 0 2.5 Q-3.2 2.4 -5.6 0.1 Z";
+    upperLipCapD = "M-5.8 0.1 Q-2.4 -2.3 0 -1.6 Q2.4 -2.3 5.8 0.1 Q2.3 -1.2 0 -1.0 Q-2.3 -1.2 -5.8 0.1 Z";
+    lowerLipShadeD = "M-4.6 2.2 Q0 3.8 4.6 2.2 Q2.2 2.7 0 2.8 Q-2.2 2.7 -4.6 2.2 Z";
+    showUpperTeeth = !toothless;
+    upperTeethY = -1.2;
+  } else {
+    // "H" — soft L / open-narrow consonant-vowel transition
+    apertureD = "M-5.8 0.1 Q-2.4 -1.6 0 -1.2 Q2.4 -1.6 5.8 0.1 Q3.6 4.0 0 4.2 Q-3.6 4.0 -5.8 0.1 Z";
+    upperLipCapD = "M-6.0 0.1 Q-2.4 -2.5 0 -1.8 Q2.4 -2.5 6.0 0.1 Q2.3 -1.4 0 -1.1 Q-2.3 -1.4 -6.0 0.1 Z";
+    lowerLipShadeD = "M-4.5 3.8 Q0 5.5 4.5 3.8 Q2.2 4.3 0 4.4 Q-2.2 4.3 -4.5 3.8 Z";
+    showUpperTeeth = !toothless;
+    upperTeethY = -1.3;
+    showTongue = true;
+    tongueCy = 3.2;
+    tongueRx = 3.8;
+    tongueRy = 2.0;
   }
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-      {/* Dark warm mouth interior */}
-      <ellipse cx={0} cy={0.9} rx={rx} ry={ry} fill="#36181A" stroke={lipColor} strokeWidth="1.55" />
-      {/* Subtle tongue tint inside open vowels */}
-      {tongue && (
-        <ellipse cx={0} cy={ry * 0.65} rx={rx * 0.62} ry={ry * 0.36} fill="#8C4948" fillOpacity="0.82" />
-      )}
-      {/* Upper teeth hint */}
-      {teeth && (
-        <path
-          d={`M${-rx + 1.6} ${-ry + 1.4} Q0 ${-ry + 2.2} ${rx - 1.6} ${-ry + 1.4}`}
-          stroke="#F2ECE2"
-          strokeWidth="1.65"
-          fill="none"
-          strokeLinecap="round"
-        />
-      )}
-      {/* Lower lip highlight */}
+      <defs>
+        <clipPath id={uid}>
+          <path d={apertureD} />
+        </clipPath>
+      </defs>
+
+      {/* Soft natural outer upper & lower lip cushions (seamlessly joined to aperture) */}
+      <path d={upperLipCapD} fill={lipFill} fillOpacity={coldBlue ? "0.46" : "0.34"} />
+      <path d={lowerLipShadeD} fill={lipFill} fillOpacity={coldBlue ? "0.42" : "0.30"} />
+
+      {/* Warm dark oral cavity */}
+      <path d={apertureD} fill="#2B1114" />
+
+      {/* STRICTLY CLIPPED TEETH & TONGUE — PHYSICALLY IMPOSSIBLE TO ESCAPE THE LIPS! */}
+      <g clipPath={`url(#${uid})`}>
+        {showTongue && (
+          <ellipse
+            cx={tongueCx}
+            cy={tongueCy}
+            rx={tongueRx}
+            ry={tongueRy}
+            fill="#8A4446"
+            fillOpacity="0.90"
+          />
+        )}
+        {showUpperTeeth && (
+          <rect
+            x={-6.4}
+            y={upperTeethY - 0.6}
+            width={12.8}
+            height={1.85}
+            rx={0.6}
+            fill="#F1EBE0"
+          />
+        )}
+        {showLowerTeeth && (
+          <rect
+            x={-4.6}
+            y={4.8}
+            width={9.2}
+            height={1.3}
+            rx={0.5}
+            fill="#E7DFD2"
+            fillOpacity="0.82"
+          />
+        )}
+      </g>
+
+      {/* Single crisp lip aperture border */}
       <path
-        d={`M${-rx * 0.62} ${ry + 1.7} Q0 ${ry + 2.7} ${rx * 0.62} ${ry + 1.7}`}
-        stroke={lipColor}
-        strokeOpacity="0.34"
-        strokeWidth="1.15"
+        d={apertureD}
         fill="none"
-        strokeLinecap="round"
+        stroke={lipColor}
+        strokeWidth="1.35"
+        strokeLinejoin="round"
       />
     </g>
   );
@@ -167,6 +315,8 @@ export const ExpressiveEyes: React.FC<{
   scale?: number;
   /** Optional unique id suffix to prevent SVG clipPath ID collisions across simultaneous rigs */
   idPrefix?: string;
+  /** Optional eye shape style for distinct character model sheets */
+  eyeStyle?: "default" | "child_big" | "sharp" | "droopy_elderly" | "heavy_lid";
 }> = ({
   leftX,
   rightX,
@@ -179,50 +329,74 @@ export const ExpressiveEyes: React.FC<{
   browColor = "#221C19",
   scale = 1,
   idPrefix,
+  eyeStyle = "default",
 }) => {
   const expression = normalizeExpression(rawExpression);
   const halfClosed = expression === "still_half_open" || expression === "weary";
   const tearful = expression === "weeping" || expression === "pleading";
   const isAngry = expression === "angry" || expression === "stern";
-  const isSad = expression === "sad" || expression === "pleading" || expression === "weeping" || expression === "guilty";
+  const isSad =
+    expression === "sad" || expression === "pleading" || expression === "weeping" || expression === "guilty";
 
   // Clamp look offsets so pupil NEVER drifts awkwardly into the ear/corner
   const gx = Math.max(-1.85, Math.min(1.85, lookOffsetX));
   const gy = Math.max(-1.1, Math.min(1.3, lookOffsetY));
 
-  const uid = idPrefix ?? `eye_${Math.round(leftX * 10)}_${Math.round(rightX * 10)}_${Math.round(y * 10)}_${++eyeClipCounter % 9999}`;
+  const uid =
+    idPrefix ??
+    `eye_${Math.round(leftX * 10)}_${Math.round(rightX * 10)}_${Math.round(y * 10)}_${++eyeClipCounter % 9999}`;
 
-  const browLift = isSad ? -14 : isAngry ? 12 : expression === "gentle_smile" ? -4 : 0;
+  const browLift = isSad ? -14 : isAngry ? 13 : expression === "gentle_smile" ? -4 : 0;
 
   const scleraPath = halfClosed
     ? "M-6.3 0.2 Q-1.5 -2.6 0 -2.6 Q1.5 -2.6 6.3 0.2 Q0 2.5 -6.3 0.2 Z"
-    : isAngry
-      ? "M-6.4 0.1 Q0 -3.4 6.4 0.1 Q0 3.3 -6.4 0.1 Z"
-      : "M-6.5 0.1 Q-2.2 -4.7 0 -4.7 Q2.2 -4.7 6.5 0.1 Q0 3.9 -6.5 0.1 Z";
+    : eyeStyle === "child_big"
+      ? "M-6.4 0.3 Q-2.2 -5.8 0 -5.8 Q2.2 -5.8 6.4 0.3 Q0 5.2 -6.4 0.3 Z"
+      : eyeStyle === "sharp"
+        ? "M-6.9 0.4 Q-1.8 -3.8 0.4 -3.8 Q2.8 -3.8 6.9 -0.4 Q0.4 3.2 -6.9 0.4 Z"
+        : eyeStyle === "droopy_elderly"
+          ? "M-6.3 0.5 Q-1.8 -3.5 0 -3.6 Q2.2 -3.5 6.3 0.8 Q0 3.4 -6.3 0.5 Z"
+          : eyeStyle === "heavy_lid"
+            ? "M-6.6 0.2 Q-2.0 -3.2 0 -3.2 Q2.0 -3.2 6.6 0.2 Q0 3.5 -6.6 0.2 Z"
+            : isAngry
+              ? "M-6.4 0.1 Q0 -3.4 6.4 0.1 Q0 3.3 -6.4 0.1 Z"
+              : "M-6.5 0.1 Q-2.2 -4.7 0 -4.7 Q2.2 -4.7 6.5 0.1 Q0 3.9 -6.5 0.1 Z";
 
   const upperLashPath = halfClosed
     ? "M-6.6 0.1 Q0 -2.9 6.6 0.1"
-    : isAngry
-      ? "M-6.7 0.0 Q0 -3.7 6.7 0.0"
-      : "M-6.8 0.0 Q-2.2 -5.0 0 -5.0 Q2.2 -5.0 6.8 0.0";
+    : eyeStyle === "child_big"
+      ? "M-6.7 0.2 Q-2.2 -6.1 0 -6.1 Q2.2 -6.1 6.7 0.2"
+      : eyeStyle === "sharp"
+        ? "M-7.2 0.3 Q-1.8 -4.1 0.4 -4.1 Q3.0 -4.1 7.4 -0.6"
+        : eyeStyle === "droopy_elderly"
+          ? "M-6.5 0.4 Q-1.8 -3.8 0 -3.9 Q2.2 -3.8 6.5 0.7"
+          : eyeStyle === "heavy_lid"
+            ? "M-6.8 0.1 Q0 -3.5 6.8 0.1"
+            : isAngry
+              ? "M-6.7 0.0 Q0 -3.7 6.7 0.0"
+              : "M-6.8 0.0 Q-2.2 -5.0 0 -5.0 Q2.2 -5.0 6.8 0.0";
 
   const renderEye = (ex: number, isLeft: boolean) => {
     const tilt = isLeft ? browLift : -browLift;
     const clipId = `${uid}_${isLeft ? "L" : "R"}`;
-    const irisR = halfClosed ? 2.85 : 3.35;
-    const pupilR = halfClosed ? 1.45 : 1.72;
+    const irisR = halfClosed ? 2.85 : eyeStyle === "child_big" ? 4.05 : 3.35;
+    const pupilR = halfClosed ? 1.45 : eyeStyle === "child_big" ? 2.15 : 1.72;
 
     return (
       <g key={isLeft ? "L" : "R"} transform={`translate(${ex}, ${y}) scale(${scale})`}>
         {/* Sculpted tapered eyebrow */}
         <path
           d={
-            isLeft
-              ? "M-7.2 -8.6 Q-1.0 -11.9 6.6 -9.0"
-              : "M-6.6 -9.0 Q1.0 -11.9 7.2 -8.6"
+            eyeStyle === "child_big"
+              ? isLeft
+                ? "M-5.8 -8.8 Q-0.8 -10.8 5.2 -9.0"
+                : "M-5.2 -9.0 Q0.8 -10.8 5.8 -8.8"
+              : isLeft
+                ? "M-7.2 -8.6 Q-1.0 -11.9 6.6 -9.0"
+                : "M-6.6 -9.0 Q1.0 -11.9 7.2 -8.6"
           }
           stroke={browColor}
-          strokeWidth={isAngry ? "2.2" : "1.85"}
+          strokeWidth={eyeStyle === "child_big" ? "1.35" : isAngry ? "2.35" : "1.85"}
           fill="none"
           strokeLinecap="round"
           transform={`rotate(${tilt}, 0, -9.8)`}
@@ -230,7 +404,6 @@ export const ExpressiveEyes: React.FC<{
 
         {blink ? (
           <g>
-            {/* Soft closed upper lid fold */}
             <path d="M-5.8 -2.2 Q0 -3.6 5.8 -2.2" stroke="#6C4C3A" strokeOpacity="0.4" strokeWidth="1.0" fill="none" />
             <path d="M-6.4 0.3 Q0 3.0 6.4 0.3" stroke="#1E1815" strokeWidth="1.95" fill="none" strokeLinecap="round" />
           </g>
@@ -244,9 +417,15 @@ export const ExpressiveEyes: React.FC<{
 
             {/* Soft upper eyelid skin crease */}
             <path
-              d={halfClosed ? "M-5.8 -3.8 Q0 -5.4 5.8 -3.8" : "M-6.0 -5.2 Q0 -7.2 6.0 -5.2"}
+              d={
+                halfClosed
+                  ? "M-5.8 -3.8 Q0 -5.4 5.8 -3.8"
+                  : eyeStyle === "child_big"
+                    ? "M-5.4 -6.6 Q0 -8.0 5.4 -6.6"
+                    : "M-6.0 -5.2 Q0 -7.2 6.0 -5.2"
+              }
               stroke="#684836"
-              strokeOpacity="0.46"
+              strokeOpacity="0.44"
               strokeWidth="1.0"
               fill="none"
               strokeLinecap="round"
@@ -257,11 +436,8 @@ export const ExpressiveEyes: React.FC<{
 
             {/* CLIPPED IRIS + PUPIL (`chokher moni`) + UPPER LID SHADOW */}
             <g clipPath={`url(#${clipId})`}>
-              {/* Outer dark limbal ring */}
               <circle cx={gx} cy={gy - 0.15} r={irisR} fill="#1B120E" />
-              {/* Warm deep espresso-brown Bengali iris */}
               <circle cx={gx} cy={gy - 0.15} r={irisR * 0.84} fill={cataract ? "#3D322D" : "#44281B"} />
-              {/* Subtle warm lower iris bounce crescent */}
               <path
                 d={`M${gx - irisR * 0.52} ${gy + irisR * 0.25} Q${gx} ${gy + irisR * 0.72} ${gx + irisR * 0.52} ${gy + irisR * 0.25}`}
                 stroke={cataract ? "#7E7872" : "#7D4D32"}
@@ -269,9 +445,7 @@ export const ExpressiveEyes: React.FC<{
                 strokeWidth="1.1"
                 fill="none"
               />
-              {/* Crisp jet-black pupil — ALWAYS dark, soulful & legible */}
               <circle cx={gx} cy={gy - 0.15} r={pupilR} fill="#090706" />
-              {/* Ultra-subtle cataract rim sheen ONLY at outer iris edge (never hides pupil!) */}
               {cataract && (
                 <circle
                   cx={gx}
@@ -279,21 +453,25 @@ export const ExpressiveEyes: React.FC<{
                   r={irisR * 0.76}
                   fill="none"
                   stroke="#B8C3CA"
-                  strokeOpacity="0.26"
+                  strokeOpacity="0.28"
                   strokeWidth="0.95"
                 />
               )}
-              {/* Soft shadow cast by upper eyelid across top of sclera & iris */}
               <path
-                d="M-7.5 -5.5 L7.5 -5.5 L7.5 -1.8 Q0 -2.6 -7.5 -1.8 Z"
+                d="M-7.5 -6.5 L7.5 -6.5 L7.5 -1.8 Q0 -2.6 -7.5 -1.8 Z"
                 fill="#1D1512"
-                fillOpacity="0.22"
+                fillOpacity="0.20"
               />
-              {/* Primary crisp specular catchlight */}
               {!halfClosed && (
                 <>
-                  <circle cx={gx - 1.1} cy={gy - 1.25} r={0.92} fill="#FFFFFF" fillOpacity="0.92" />
-                  <circle cx={gx + 1.05} cy={gy + 0.95} r={0.42} fill="#FFF7EB" fillOpacity="0.58" />
+                  <circle
+                    cx={gx - 1.1}
+                    cy={gy - 1.25}
+                    r={eyeStyle === "child_big" ? 1.22 : 0.92}
+                    fill="#FFFFFF"
+                    fillOpacity="0.94"
+                  />
+                  <circle cx={gx + 1.05} cy={gy + 0.95} r={0.44} fill="#FFF7EB" fillOpacity="0.60" />
                 </>
               )}
               {halfClosed && (
@@ -302,13 +480,19 @@ export const ExpressiveEyes: React.FC<{
             </g>
 
             {/* Tapered expressive upper lash line */}
-            <path d={upperLashPath} stroke="#171210" strokeWidth="2.1" fill="none" strokeLinecap="round" />
+            <path
+              d={upperLashPath}
+              stroke="#171210"
+              strokeWidth={eyeStyle === "sharp" ? "2.35" : "2.05"}
+              fill="none"
+              strokeLinecap="round"
+            />
 
             {/* Subtle lower eyelid margin */}
             <path
               d="M-5.2 2.4 Q0 4.0 5.2 2.4"
               stroke="#5A3F32"
-              strokeOpacity="0.38"
+              strokeOpacity="0.36"
               strokeWidth="0.9"
               fill="none"
               strokeLinecap="round"

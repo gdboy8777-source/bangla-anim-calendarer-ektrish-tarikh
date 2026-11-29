@@ -7,6 +7,8 @@ export type VerandahSetProps = {
   mood?: MoodPreset;
   frame?: number;
   calendarCrossedUntil?: number;
+  calendarMonth?: string;
+  allThirtyOne?: boolean;
   bundleFuller?: boolean;
   showBundleOnFloor?: boolean;
   children?: React.ReactNode;
@@ -21,6 +23,8 @@ export const VerandahSet: React.FC<VerandahSetProps> = ({
   mood = "day_muted",
   frame = 0,
   calendarCrossedUntil = 10,
+  calendarMonth = "ডিসেম্বর • পৌষ",
+  allThirtyOne = false,
   bundleFuller = false,
   showBundleOnFloor = true,
   children,
@@ -91,8 +95,15 @@ export const VerandahSet: React.FC<VerandahSetProps> = ({
         <rect x={-18} y={308} width={436} height={18} rx={3} fill="#9D9B93" stroke="#26292D" strokeWidth="2.4" />
       </g>
 
-      {/* HERO WALL CALENDAR (December / পৌষ, days 1-30 red-crossed, day 31 blank!) */}
-      <WallCalendar x={760} y={360} scale={1.45} crossedUntil={calendarCrossedUntil} />
+      {/* HERO WALL CALENDAR (Month synced to story chronology!) */}
+      <WallCalendar
+        x={760}
+        y={360}
+        scale={1.45}
+        crossedUntil={calendarCrossedUntil}
+        monthLabel={calendarMonth}
+        allThirtyOne={allThirtyOne}
+      />
 
       {/* Smooth cement verandah floor */}
       <polygon points="0,855 350,830 1920,830 1920,1080 0,1080" fill="#8C8F90" stroke="#25292C" strokeWidth="2.8" />

@@ -20,6 +20,8 @@ export const WallCalendar: React.FC<{
   crossedUntil?: number;
   monthLabel?: string;
   highlight31?: boolean;
+  /** Poetic closing beat ("ক্যালেন্ডারের সব তারিখই একত্রিশ তারিখ হইয়া যায়") */
+  allThirtyOne?: boolean;
   flutterDeg?: number;
 }> = ({
   x,
@@ -28,6 +30,7 @@ export const WallCalendar: React.FC<{
   crossedUntil = 30,
   monthLabel = "ডিসেম্বর • পৌষ",
   highlight31 = true,
+  allThirtyOne = false,
   flutterDeg = 0,
 }) => {
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -90,8 +93,8 @@ export const WallCalendar: React.FC<{
         const row = Math.floor(idx / 7);
         const cx = -63 + col * 21;
         const cy = -10 + row * 24;
-        const isCrossed = d <= crossedUntil;
-        const is31 = d === 31;
+        const isCrossed = !allThirtyOne && d <= crossedUntil;
+        const is31 = allThirtyOne || d === 31;
         return (
           <g key={d}>
             <rect
@@ -112,7 +115,7 @@ export const WallCalendar: React.FC<{
               fontWeight={is31 ? "800" : "600"}
               fontFamily={FONT_BENGALI_SANS}
             >
-              {toBnNum(d)}
+              {toBnNum(allThirtyOne ? 31 : d)}
             </text>
             {isCrossed && (
               <path

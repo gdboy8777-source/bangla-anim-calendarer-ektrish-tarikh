@@ -162,7 +162,7 @@ export const MaRig: React.FC<MaRigProps> = ({
             browColor="#5D5C58"
             scale={0.76}
           />
-          <PhoneticMouth x={-4} y={11.5} shape="X" expression="still_half_open" lipColor={lipColor} scale={0.76} />
+          <PhoneticMouth x={-4} y={11.5} shape="X" expression="still_half_open" lipColor={lipColor} scale={0.76} toothless={isElderly} coldBlue={coldTint} />
         </g>
       </g>
     );
@@ -321,6 +321,15 @@ export const MaRig: React.FC<MaRigProps> = ({
             stroke="#211D1A"
             strokeWidth="1.6"
           />
+          {isElderly && (
+            /* Consistent soft white cotton ghomta draped gently over elderly Ma's bun & crown (matches PortraitCloseUp 100%) */
+            <path
+              d="M-24 18 C-28 -14, -14 -30, 12 -26 C-2 -22, -16 -12, -16 18 Z"
+              fill={sariMain}
+              stroke="#211D1A"
+              strokeWidth="1.6"
+            />
+          )}
           <path d="M4.5 -2 L7.5 5.8 L2.8 7.5" stroke="#6E4E3B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
           {isElderly && (
             <g stroke={skinShadow} strokeWidth="1" fill="none" strokeOpacity="0.65">
@@ -338,7 +347,7 @@ export const MaRig: React.FC<MaRigProps> = ({
             browColor={isElderly ? "#6B6A64" : "#221D1A"}
             scale={0.8}
           />
-          <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.78} />
+          <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.78} toothless={isElderly} coldBlue={coldTint} />
         </g>
       </g>
     );
@@ -516,12 +525,12 @@ export const MaRig: React.FC<MaRigProps> = ({
             stroke="#211D1A"
             strokeWidth="1.6"
           />
-          {coldTint && (
+          {(isElderly || coldTint) && (
             <path
-              d="M-21 14 C-25 -15, -11 -30, 15 -25 C2 -23, -13 -13, -15 14 Z"
+              d="M-23 16 C-27 -15, -13 -30, 14 -26 C0 -23, -15 -13, -16 16 Z"
               fill={sariMain}
               stroke="#211D1A"
-              strokeWidth="1.7"
+              strokeWidth="1.6"
             />
           )}
           {age === "mid_age" && <circle cx={7.5} cy={5.5} r={1.8} fill="#E4B84A" />}
@@ -542,7 +551,7 @@ export const MaRig: React.FC<MaRigProps> = ({
             browColor={isElderly ? "#6B6A64" : "#221D1A"}
             scale={0.8}
           />
-          <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.78} />
+          <PhoneticMouth x={3.5} y={13} shape={mouthShape} expression={expression} lipColor={lipColor} scale={0.78} toothless={isElderly} coldBlue={coldTint} />
         </g>
       </g>
     </g>

@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Generate Rhubarb phonetic mouth cues in parallel chunks (4 CPUs)
+# Generate Rhubarb phonetic mouth cues in parallel 120s chunks with strict validation
 # Usage: lipsync.sh <audio_wav> <out_lipsync_json> [fps]
 
 AUDIO="$1"
 OUT_JSON="$2"
 FPS="${3:-24}"
 WORK_DIR="/tmp/rhubarb_work"
+rm -rf "$WORK_DIR"
 mkdir -p "$WORK_DIR"
 
 RHUBARB_BIN="${RHUBARB_BIN:-/tmp/rhubarb/rhubarb}"
@@ -22,15 +23,17 @@ if [ ! -x "$RHUBARB_BIN" ]; then
 fi
 
 DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$AUDIO")
-CHUNKS=4
+CHUNK_SEC=120
 
-python3 - "$AUDIO" "$WORK_DIR" "$DURATION" "$CHUNKS" << 'PY'
+CHUNKS=$(python3 - "$AUDIO" "$WORK_DIR" "$DURATION" "$CHUNK_SEC" << 'PY'
 import math, subprocess, sys
-audio, work_dir, dur, chunks = sys.argv[1], sys.argv[2], float(sys.argv[3]), int(sys.argv[4])
-step = dur / chunks
+audio, work_dir, dur, chunk_sec = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
+chunks = max(1, math.ceil(dur / chunk_sec))
 for i in range(chunks):
-    s = i * step
-    d = min(step, dur - s)
+    s = i * chunk_sec
+    d = min(chunk_sec, dur - s)
+    if d <= 0.05:
+        continue
     out_wav = f"{work_dir}/part_{i}.wav"
     subprocess.run([
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
@@ -39,25 +42,39 @@ for i in range(chunks):
     ], check=True)
     with open(f"{work_dir}/part_{i}.offset", "w") as f:
         f.write(f"{s:.6f}\n")
-print(f"lipsync: split into {chunks} chunks (duration={dur:.2f}s)")
+print(chunks)
 PY
+)
 
-seq 0 $((CHUNKS - 1)) | xargs -P "$CHUNKS" -I {} bash -c '
+PARALLEL=$(nproc 2>/dev/null || echo 4)
+seq 0 $((CHUNKS - 1)) | xargs -P "$PARALLEL" -I {} bash -c '
+  set -euo pipefail
   i="{}"
-  "'"$RHUBARB_BIN"'" -r phonetic -f json --quiet -o "'"$WORK_DIR"'/part_${i}.json" "'"$WORK_DIR"'/part_${i}.wav"
-  echo "lipsync: finished chunk ${i}"
+  if [ -f "'"$WORK_DIR"'/part_${i}.wav" ]; then
+    "'"$RHUBARB_BIN"'" -r phonetic -f json --quiet -o "'"$WORK_DIR"'/part_${i}.json" "'"$WORK_DIR"'/part_${i}.wav"
+    echo "lipsync: finished chunk ${i}"
+  fi
 '
 
 python3 - "$WORK_DIR" "$OUT_JSON" "$CHUNKS" "$FPS" "$DURATION" << 'PY'
-import json, math, sys
+import json, math, os, sys
 work_dir, out_json, chunks, fps, dur = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5])
 all_cues = []
 for i in range(chunks):
-    with open(f"{work_dir}/part_{i}.offset") as f:
+    off_path = f"{work_dir}/part_{i}.offset"
+    json_path = f"{work_dir}/part_{i}.json"
+    if not os.path.exists(off_path):
+        continue
+    if not os.path.exists(json_path):
+        raise RuntimeError(f"lipsync: missing output for chunk {i}")
+    with open(off_path) as f:
         offset = float(f.read().strip())
-    with open(f"{work_dir}/part_{i}.json") as f:
+    with open(json_path) as f:
         data = json.load(f)
-    for cue in data.get("mouthCues", []):
+    cues = data.get("mouthCues", [])
+    if len(cues) < 5:
+        raise RuntimeError(f"lipsync: chunk {i} produced too few cues ({len(cues)})")
+    for cue in cues:
         st = round(cue["start"] + offset, 4)
         en = round(min(dur, cue["end"] + offset), 4)
         if en <= st:
@@ -75,18 +92,21 @@ for i in range(chunks):
                 "value": val,
             })
 
+if not all_cues or all_cues[-1]["end"] < dur - 5.0:
+    raise RuntimeError(f"lipsync: truncated cues (last end={all_cues[-1]['end'] if all_cues else 0} vs dur={dur})")
+
 out = {
     "schema": "bangla-anim.lipsync.v1",
     "fps": fps,
     "source": "rhubarb-phonetic",
     "audioDurationSeconds": round(dur, 6),
-    "totalFrames": math.ceil(dur * fps),
+    "totalFrames": math.ceil(dur * FPS) if "FPS" in locals() else math.ceil(dur * fps),
     "cueCount": len(all_cues),
     "mouthCues": all_cues,
 }
 with open(out_json, "w", encoding="utf-8") as f:
     json.dump(out, f, indent=2)
-print(f"lipsync: merged {len(all_cues)} cues")
+print(f"lipsync: merged {len(all_cues)} cues covering 0..{all_cues[-1]['end']:.2f}s")
 PY
 
 rm -rf "$WORK_DIR"

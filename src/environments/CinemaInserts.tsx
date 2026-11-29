@@ -1254,7 +1254,7 @@ export const ArticulatedSweaterReveal: React.FC<{
         )}
       </g>
 
-      {/* Sculpted trembling hand of Rasel hesitating gently above the untouched blue wool + falling teardrops */}
+      {/* Glistening teardrop falling onto the crisp blue wool */}
       {showRaselHand && (
         <g>
           <g transform={`translate(${1420 - reachP * 145 + handTremble}, ${740 - reachP * 80}) rotate(-18)`}>
@@ -1279,3 +1279,530 @@ export const ArticulatedSweaterReveal: React.FC<{
     </g>
   );
 };
+
+/**
+ * 18. CRACKED HEELS + WARM MUSTARD OIL & SALT BY KUPI LAMP (`S02_05`, L016)
+ * "রাইতে পায়ের ফাটায় সরিষার তেল আর লবণ ডইল্যা চুপ কইরা চাপা গোঙানি দিত..."
+ */
+export const CrackedHeelsOilInsert: React.FC<{ frame: number }> = ({ frame }) => {
+  const flicker = 0.88 + Math.sin(frame * 0.34) * 0.12;
+  const rubX = Math.sin(frame * 0.12) * 18;
+  return (
+    <g>
+      <rect x={0} y={0} width={1920} height={1080} fill="#2A1D13" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#earthCourtyardTex)" opacity={0.55} />
+      {/* Flickering earthen kupi oil lamp glow top-left */}
+      <g transform="translate(360, 320)">
+        <ellipse cx={0} cy={125} rx={72} ry={22} fill="#1A110B" fillOpacity="0.55" />
+        <path d="M-46 115 L-28 24 L28 24 L46 115 Z" fill="#8C593A" stroke="#22140B" strokeWidth="3.5" />
+        <rect x={-16} y={4} width={32} height={24} rx={4} fill="#5C4430" />
+        <path
+          d={`M0 2 C-16 -24, -14 -58, 0 ${-82 * flicker} C14 -58, 16 -24, 0 2 Z`}
+          fill="#FFC858"
+        />
+        <path d={`M0 0 C-8 -16, -7 -36, 0 ${-50 * flicker} C7 -36, 8 -16, 0 0 Z`} fill="#FFF4C4" />
+        <circle cx={0} cy={-35} r={420 * flicker} fill="#FFAE3C" fillOpacity="0.24" filter="url(#lampGlowBlur)" />
+      </g>
+
+      {/* Small earthen bowl of golden mustard oil (সরিষার তেল) + coarse salt pinch on floor */}
+      <g transform="translate(1410, 690)">
+        <ellipse cx={0} cy={52} rx={118} ry={34} fill="#140C07" fillOpacity="0.5" />
+        <path d="M-112 0 C-102 68, 102 68, 112 0 Z" fill="#8A4D2F" stroke="#24130B" strokeWidth="4" />
+        <ellipse cx={0} cy={0} rx={112} ry={34} fill="#C98D26" stroke="#24130B" strokeWidth="3.5" />
+        <ellipse cx={-26} cy={-6} rx={36} ry={10} fill="#F5D376" fillOpacity="0.45" />
+        {/* Pinch of coarse white sea-salt beside bowl */}
+        <path d="M-190 58 Q-155 24 -120 58 Z" fill="#ECE6DA" stroke="#7A7060" strokeWidth="2.5" />
+      </g>
+
+      {/* Young widow Ma's tired bare foot & deep cracked heel resting on woven floor mat */}
+      <g transform="translate(860, 620)">
+        {/* Cotton sari hem draping down ankle */}
+        <path d="M-560 -240 L-120 -180 L-85 45 L-560 95 Z" fill="#DFDACF" stroke="#2A221B" strokeWidth="4" />
+        {/* Ankle & weathered bare foot with visibly cracked dry heel */}
+        <path
+          d="M-135 -125 C-65 -95, 18 -65, 95 -28 C165 6, 255 32, 315 62 C348 80, 338 134, 282 146 C185 168, 52 178, -68 175 C-152 172, -195 128, -195 56 C-195 -18, -172 -85, -135 -125 Z"
+          fill="#B68562"
+          stroke="#241912"
+          strokeWidth="4.2"
+        />
+        {/* Deep painful heel fissures */}
+        <g stroke="#5A2F1F" strokeWidth="3.4" strokeLinecap="round" fill="none">
+          <path d="M-168 78 Q-132 94 -102 82" />
+          <path d="M-156 114 Q-118 128 -86 112" />
+          <path d="M-138 144 Q-102 152 -74 138" />
+          <path d="M-118 96 L-108 136" />
+        </g>
+        {/* Glistening mustard oil sheen on heel */}
+        <ellipse cx={-122} cy={106} rx={58} ry={44} fill="#E5AE40" fillOpacity="0.28" />
+      </g>
+
+      {/* Ma's gentle hand rubbing oil & salt onto her own cracked heel */}
+      <g transform={`translate(${755 + rubX}, ${715 + Math.abs(rubX) * 0.25})`}>
+        <path
+          d="M360 365 L125 95 C72 35, 12 12, -38 22 C-74 30, -76 68, -42 88 L22 120 C-24 114, -68 134, -56 164 C-42 188, 12 186, 68 188 L215 365 Z"
+          fill="#C2906C"
+          stroke="#241912"
+          strokeWidth="4"
+        />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 19. STEAMING CLAY SORA WITH RICE-STARCH (মাটির সরায় ভাতের মাড় আর লবণ) (`S02_06`, L017–L020)
+ */
+export const ClaySoraRiceStarchInsert: React.FC<{ frame: number; progress: number }> = ({ frame, progress }) => {
+  const saltDrop = interpolate(progress, [0.25, 0.72], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const steam = (frame * 1.8) % 140;
+  return (
+    <g>
+      <rect x={0} y={0} width={1920} height={1080} fill="#362518" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#bambooWeaveTex)" opacity={0.48} />
+      <circle cx={960} cy={520} r={540} fill="#FFB954" fillOpacity="0.24" filter="url(#lampGlowBlur)" />
+
+      {/* Rustic terracotta clay sora (মাটির সরা) centered */}
+      <g transform="translate(960, 645)">
+        <ellipse cx={0} cy={135} rx={360} ry={95} fill="#180E08" fillOpacity="0.48" />
+        <path d="M-345 -18 C-315 155, 315 155, 345 -18 Z" fill="#9A5434" stroke="#28150C" strokeWidth="5.5" />
+        <ellipse cx={0} cy={-18} rx={345} ry={112} fill="#7B4026" stroke="#28150C" strokeWidth="5" />
+        {/* Warm milky white rice-starch broth (ভাতের মাড়) inside sora */}
+        <ellipse cx={0} cy={-6} rx={296} ry={88} fill="#EAE3D3" stroke="#9A8C76" strokeWidth="3" />
+        <ellipse cx={-45} cy={-14} rx={125} ry={34} fill="#F7F3EA" fillOpacity="0.62" />
+        {/* Gentle floating white rice grains */}
+        {[-120, -45, 30, 115, 65, -80].map((gx, i) => (
+          <ellipse key={i} cx={gx} cy={(i % 3) * 18 - 18} rx={10} ry={4.5} fill="#FFFDF7" transform={`rotate(${i * 35}, ${gx}, ${(i % 3) * 18 - 18})`} />
+        ))}
+        {/* Rising translucent steam curls */}
+        <g stroke="#FAF4E8" strokeOpacity="0.42" strokeWidth="14" fill="none" strokeLinecap="round" filter="url(#softMistBlur)">
+          <path d={`M-110 ${-70 - steam} Q-145 ${-150 - steam} -95 ${-235 - steam}`} />
+          <path d={`M15 ${-85 - ((steam + 48) % 140)} Q55 ${-170 - ((steam + 48) % 140)} 5 ${-260 - ((steam + 48) % 140)}`} />
+          <path d={`M125 ${-65 - ((steam + 92) % 140)} Q90 ${-145 - ((steam + 92) % 140)} 140 ${-225 - ((steam + 92) % 140)}`} />
+        </g>
+      </g>
+
+      {/* Ma's pinched fingers sprinkling a pinch of coarse white salt (এক চিমটি লবণ) into the rice-starch */}
+      <g transform="translate(1060, 290)">
+        <path
+          d="M380 -195 L95 -20 C35 12, -25 22, -62 45 C-82 58, -68 88, -36 86 L45 78 C5 102, -32 118, -14 138 C8 154, 72 132, 138 102 L420 12 Z"
+          fill="#C2906C"
+          stroke="#261A12"
+          strokeWidth="4"
+        />
+        {/* Falling white salt crystals */}
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <circle
+            key={i}
+            cx={-58 + (i % 3) * 14 - 14}
+            cy={95 + saltDrop * 245 + i * 16}
+            r={4.2}
+            fill="#FAF8F2"
+            opacity={saltDrop > 0.05 && saltDrop < 0.92 ? 0.9 : 0}
+          />
+        ))}
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 20. TODDLER FINGER COUNTING 28, 29, 30 ON WALL CALENDAR (`S08_01`, L099)
+ */
+export const FingerCountingCalendarInsert: React.FC<{ progress: number }> = ({ progress }) => {
+  // Toddler's tiny index finger taps across 28 -> 29 -> 30 (and hesitates before blank 31!)
+  const tapX = interpolate(progress, [0, 0.35, 0.7, 1], [635, 845, 1055, 1265], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const tapY = interpolate(progress, [0, 0.35, 0.7, 1], [595, 595, 595, 608], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const cells = [
+    { x: 635, label: "২৮", crossed: true },
+    { x: 845, label: "২৯", crossed: true },
+    { x: 1055, label: "৩০", crossed: true },
+    { x: 1265, label: "৩১", crossed: false },
+  ];
+  return (
+    <g>
+      <rect x={0} y={0} width={1920} height={1080} fill="#B2ABA0" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#plasterTex)" opacity={0.6} />
+
+      {/* Close-up of December / Poush wall calendar bottom row */}
+      <g transform="translate(960, 495)">
+        <rect x={-560} y={-390} width={1120} height={740} rx={8} fill="#F2ECE0" stroke="#2D2620" strokeWidth="5" />
+        <rect x={-560} y={-390} width={1120} height={135} fill="#8F342C" />
+        <text x={0} y={-304} textAnchor="middle" fill="#FAF4E8" fontSize={56} fontWeight={700} fontFamily="Noto Serif Bengali, serif">
+          ডিসেম্বর • পৌষ
+        </text>
+        {/* Previous week hint row */}
+        {["২১", "২২", "২৩", "২৪", "২৫", "২৬", "২৭"].map((d, i) => (
+          <g key={d} transform={`translate(${-450 + i * 150}, -145)`} opacity={0.55}>
+            <text x={0} y={14} textAnchor="middle" fill="#3C352E" fontSize={40} fontWeight={600} fontFamily="Noto Sans Bengali, sans-serif">
+              {d}
+            </text>
+            <path d="M-34 -24 L34 26 M34 -24 L-34 26" stroke="#B62D24" strokeWidth="6" strokeLinecap="round" />
+          </g>
+        ))}
+      </g>
+
+      {/* Hero bottom row cells: ২৮, ২৯, ৩০ (red crossed) & ৩১ (stark empty white box!) */}
+      {cells.map((c) => (
+        <g key={c.label} transform={`translate(${c.x}, 540)`}>
+          <rect
+            x={-90}
+            y={-88}
+            width={180}
+            height={176}
+            rx={6}
+            fill={c.crossed ? "#EFE9DC" : "#FFFDF8"}
+            stroke={c.crossed ? "#BFB6A5" : "#A62822"}
+            strokeWidth={c.crossed ? "3.5" : "7"}
+          />
+          <text
+            x={0}
+            y={22}
+            textAnchor="middle"
+            fill={c.crossed ? "#2E2822" : "#9E221C"}
+            fontSize={74}
+            fontWeight={800}
+            fontFamily="Noto Sans Bengali, sans-serif"
+          >
+            {c.label}
+          </text>
+          {c.crossed && (
+            <path d="M-56 -52 L56 54 M56 -52 L-56 54" stroke="#B82C23" strokeWidth="11" strokeLinecap="round" strokeOpacity="0.88" />
+          )}
+        </g>
+      ))}
+
+      {/* 4-year-old grandson's tiny chubby hand & pointing index finger tapping across the dates */}
+      <g transform={`translate(${tapX}, ${tapY})`}>
+        <path
+          d="M-24 490 L-46 165 C-54 115, -32 72, -16 32 C-12 -18, 22 -18, 24 32 L32 82 C68 62, 114 96, 102 152 L96 490 Z"
+          fill="#D1A280"
+          stroke="#261C15"
+          strokeWidth="4.2"
+        />
+        {/* Matching orange-striped jersey cuff peeking at bottom */}
+        <rect x={-52} y={395} width={166} height={115} rx={12} fill="#C98A54" stroke="#261C15" strokeWidth="4" />
+        <line x1={-48} y1={445} x2={110} y2={445} stroke="#EFE6D5" strokeWidth="16" />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 21. SECRET 20/50 TAKA NOTE SLIPPED INTO MA'S TREMBLING PALM (`S06_04` / `S09_07`, L078 / L131)
+ */
+export const SecretTakaSlipInsert: React.FC<{ progress: number; isWinterFog?: boolean }> = ({
+  progress,
+  isWinterFog = false,
+}) => {
+  const slipP = interpolate(progress, [0.15, 0.78], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <g>
+      <rect x={0} y={0} width={1920} height={1080} fill={isWinterFog ? "#2C3844" : "#6A6358"} />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#plasterTex)" opacity={0.45} />
+      {isWinterFog && <ellipse cx={960} cy={540} rx={980} ry={460} fill="#B8CAD6" opacity={0.22} filter="url(#softMistBlur)" />}
+
+      {/* Ma's upturned frail wrinkled left palm waiting below */}
+      <g transform="translate(860, 685)">
+        <path d="M-860 110 L-220 40 L-195 225 L-860 320 Z" fill={HERO_COLORS.maSariBase} stroke="#24201C" strokeWidth="4.5" />
+        <path
+          d="M-220 48 C-110 22, 18 14, 150 28 C235 38, 295 72, 275 112 C255 148, 165 158, 75 162 C-45 166, -155 182, -210 205 Z"
+          fill="#BA9177"
+          stroke="#241C17"
+          strokeWidth="4.2"
+        />
+        <path d="M-40 78 Q45 96 140 82 M10 116 Q88 124 172 108" stroke="#7E5B45" strokeWidth="2.8" fill="none" />
+      </g>
+
+      {/* Folded Bangladeshi 20-taka / 50-taka green-peach note pressed gently into Ma's palm */}
+      <g transform={`translate(${1080 - slipP * 145}, ${480 + slipP * 165}) rotate(${-14 + slipP * 10})`}>
+        <rect x={-135} y={-68} width={270} height={136} rx={8} fill="#7CA382" stroke="#243C29" strokeWidth="4" />
+        <rect x={-112} y={-48} width={224} height={96} rx={4} fill="none" stroke="#4D7053" strokeWidth="2.5" />
+        <text x={0} y={18} textAnchor="middle" fill="#1C3120" fontSize={48} fontWeight={800} fontFamily="Noto Sans Bengali, sans-serif">
+          ২০ টাকা
+        </text>
+      </g>
+
+      {/* Rasel's adult hand sliding from right to discreetly press the note into Ma's hand */}
+      <g transform={`translate(${1210 - slipP * 145}, ${380 + slipP * 145})`}>
+        <path d="M240 -60 L780 -210 L820 20 L265 120 Z" fill="#DDDAD1" stroke="#24201C" strokeWidth="4.5" />
+        <path
+          d="M250 -48 C145 -32, 42 -22, -48 16 C-92 34, -82 88, -32 94 L62 86 C25 112, 12 142, 62 148 C135 154, 210 132, 265 110 Z"
+          fill="#C29475"
+          stroke="#241C17"
+          strokeWidth="4.2"
+        />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 22. HALF-OPEN CLOUDY EYE REFLECTING THE TWO SHUT DOORS (`S10_05`, L151–L154)
+ * "অর্ধেক খোলা চোখে তাকাইয়া আছে আমাদের বন্ধ দরজার দিকে..."
+ */
+export const HalfOpenEyeReflectionInsert: React.FC<{ frame: number }> = ({ frame }) => {
+  const glint = 0.72 + Math.sin(frame * 0.05) * 0.14;
+  return (
+    <g>
+      {/* Extreme Close-Up of Elderly Ma's weathered aged skin & drooping brow in cold dawn blue */}
+      <rect x={0} y={0} width={1920} height={1080} fill="#9A7864" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#plasterTex)" opacity={0.28} />
+      {/* Deep elderly skin creases around eye */}
+      <g stroke="#5F4334" strokeOpacity="0.55" strokeWidth="5" fill="none" strokeLinecap="round">
+        <path d="M220 265 Q960 155 1700 285" />
+        <path d="M280 825 Q960 925 1660 805" />
+        <path d="M1480 480 Q1640 430 1760 445" />
+        <path d="M1500 570 Q1660 585 1780 630" />
+      </g>
+      {/* Thin grey elderly eyebrow across top */}
+      <path d="M240 215 Q940 85 1680 220" stroke="#7A7670" strokeWidth="38" strokeLinecap="round" fill="none" opacity={0.82} />
+
+      <defs>
+        <clipPath id="maDeadEyeAperture">
+          <path d="M360 560 Q960 325 1560 560 Q960 735 360 560 Z" />
+        </clipPath>
+      </defs>
+
+      {/* Half-open pale sclera */}
+      <path d="M360 560 Q960 325 1560 560 Q960 735 360 560 Z" fill="#DFE3E4" stroke="#2A201C" strokeWidth="10" />
+
+      {/* CLIPPED CLOUDY IRIS WITH REFLECTION OF THE TWO SHUT DOORS! */}
+      <g clipPath="url(#maDeadEyeAperture)">
+        <circle cx={960} cy={555} r={215} fill="#1E1815" />
+        <circle cx={960} cy={555} r={185} fill="#463C38" />
+        {/* Soft milky cataract ring */}
+        <circle cx={960} cy={555} r={168} fill="none" stroke="#B6C6D2" strokeOpacity="0.48" strokeWidth="26" />
+        {/* Deep still black pupil */}
+        <circle cx={960} cy={555} r={96} fill="#0A0B0D" />
+
+        {/* HAUNTING REFLECTION INSIDE THE EYE: THE TWO SHUT BRICK HOUSES & BOLTED DOORS! */}
+        <g transform="translate(960, 535)" opacity={glint}>
+          {/* Dawn sky crescent reflected */}
+          <path d="M-135 -85 Q0 -135 135 -85 L135 15 L-135 15 Z" fill="#9BB6C9" fillOpacity="0.48" />
+          {/* Left house & closed door */}
+          <rect x={-120} y={-42} width={88} height={95} fill="#52362C" stroke="#D2E4F0" strokeWidth="2" />
+          <rect x={-92} y={-4} width={34} height={57} fill="#1E1410" stroke="#A6B9C8" strokeWidth="1.8" />
+          {/* Right house & closed door */}
+          <rect x={32} y={-42} width={88} height={95} fill="#6C6A64" stroke="#D2E4F0" strokeWidth="2" />
+          <rect x={58} y={-4} width={34} height={57} fill="#1E1410" stroke="#A6B9C8" strokeWidth="1.8" />
+        </g>
+
+        {/* Heavy upper eyelid cast shadow */}
+        <path d="M320 300 L1600 300 L1600 475 Q960 405 320 475 Z" fill="#181210" fillOpacity="0.34" />
+      </g>
+
+      {/* Upper & lower lid lines + single frozen tear pooled at inner corner */}
+      <path d="M348 560 Q960 315 1572 560" stroke="#1D1614" strokeWidth="16" fill="none" strokeLinecap="round" />
+      <path d="M370 562 Q960 738 1550 562" stroke="#4D372E" strokeWidth="8" fill="none" strokeLinecap="round" />
+      <ellipse cx={455} cy={590} rx={36} ry={18} fill="#E2F1FA" fillOpacity="0.78" />
+
+      {/* Cold Poush blue dawn atmospheric wash */}
+      <rect x={0} y={0} width={1920} height={1080} fill="#1A2C40" fillOpacity="0.30" />
+    </g>
+  );
+};
+
+/**
+ * 23. TWO STEAMING RICE PLATES, TWO WHOLE FISH HEADS & EMPTY INHALER IN RASEL'S FIST (`S13_03`, L197–L200)
+ * "টেবিলে ধোঁয়া ওঠা ভাত আর দুইটা আস্ত মাছের মাথা... আমার হাতে তখন মায়ের সেই খালি ইনহেলারটা..."
+ */
+export const TwoWholeFishHeadsTableInsert: React.FC<{ frame: number; progress: number }> = ({ frame, progress }) => {
+  const s1 = (frame * 1.5) % 130;
+  const fistTremble = Math.sin(frame * 0.42) * 3;
+  const gripReveal = interpolate(progress, [0.35, 0.7], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <g>
+      {/* Warm wooden dining table surface */}
+      <rect x={0} y={0} width={1920} height={1080} fill="#5C3E26" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#woodGrainTex)" />
+      <circle cx={960} cy={460} r={680} fill="#FFD384" fillOpacity="0.22" filter="url(#lampGlowBlur)" />
+
+      {/* TWO UNTOUCHED STEEL PLATES OF STEAMING WHITE RICE (Left & Right) */}
+      {[560, 1360].map((px, idx) => (
+        <g key={px} transform={`translate(${px}, 465)`}>
+          <ellipse cx={0} cy={22} rx={275} ry={165} fill="#1A1008" fillOpacity="0.36" />
+          <ellipse cx={0} cy={0} rx={275} ry={165} fill="#C4CCD2" stroke="#2D3338" strokeWidth="5.5" />
+          <ellipse cx={0} cy={0} rx={218} ry={126} fill="#D5DCE0" stroke="#7A8288" strokeWidth="2.5" />
+          {/* Fluffy mound of steaming white rice */}
+          <path d="M-165 25 C-145 -85, 65 -92, 138 20 C65 78, -95 82, -165 25 Z" fill="#F4EFE4" stroke="#9A9282" strokeWidth="2.8" />
+          {/* ONE WHOLE COOKED ROHU FISH HEAD (আস্ত মাছের মাথা) resting prominently on each plate! */}
+          <g transform={`translate(${idx === 0 ? 78 : -78}, 16) scale(${idx === 0 ? 1 : -1}, 1)`}>
+            {/* Rich golden-red gravy pool */}
+            <ellipse cx={0} cy={14} rx={118} ry={66} fill="#A94722" fillOpacity="0.88" />
+            {/* Sculpted whole Rohu fish head */}
+            <path
+              d="M-92 6 C-72 -44, 15 -56, 78 -28 C104 -14, 108 16, 84 36 C28 58, -56 54, -92 6 Z"
+              fill="#8C512D"
+              stroke="#2C160A"
+              strokeWidth="4"
+            />
+            <path d="M18 -40 C38 -10, 38 18, 12 46" stroke="#361A0C" strokeWidth="3.5" fill="none" />
+            <ellipse cx={-34} cy={-8} rx={17} ry={15} fill="#EFE8D8" stroke="#2E1A0E" strokeWidth="3" />
+            <circle cx={-37} cy={-8} r={7.5} fill="#1C1410" />
+            <path d="M-92 6 Q-64 20 -40 12" stroke="#2C160A" strokeWidth="3.5" fill="none" />
+          </g>
+          {/* Rising steam ribbons */}
+          <g stroke="#FFF8EC" strokeOpacity="0.42" strokeWidth="14" fill="none" strokeLinecap="round" filter="url(#softMistBlur)">
+            <path d={`M-45 ${-65 - s1} Q-85 ${-155 - s1} -35 ${-240 - s1}`} />
+            <path d={`M55 ${-55 - ((s1 + 58) % 130)} Q95 ${-145 - ((s1 + 58) % 130)} 45 ${-225 - ((s1 + 58) % 130)}`} />
+          </g>
+        </g>
+      ))}
+
+      {/* FOREGROUND CENTER: RASEL'S TREMBLING FIST CLUTCHING MA'S EMPTY BLUE INHALER! */}
+      <g transform={`translate(960, ${845 + (1 - gripReveal) * 140})`}>
+        {/* Blue wool sweater cuff (Ma's sweater!) */}
+        <path d="M-125 250 L-95 75 L95 75 L125 250 Z" fill="#2B5C8F" stroke="#142942" strokeWidth="5" />
+        <path d="M-125 250 L-95 75 L95 75 L125 250 Z" fill="url(#woolKnitTex)" opacity={0.85} />
+        {/* Empty blue inhaler gripped tightly in Rasel's fist */}
+        <g transform={`translate(${fistTremble}, -42) rotate(-14)`}>
+          <AsthmaInhaler x={0} y={0} scale={2.5} mode="empty" />
+        </g>
+        {/* Clenched curled fingers wrapped over inhaler body */}
+        <g transform={`translate(${fistTremble}, 0)`}>
+          <path
+            d="M-96 86 C-118 20, -104 -54, -56 -66 C-16 -74, 18 -46, 26 -18 C52 -46, 98 -32, 104 22 C110 74, 72 112, 0 112 C-58 112, -88 104, -96 86 Z"
+            fill="#BE9173"
+            stroke="#241C17"
+            strokeWidth="4.5"
+          />
+          <path d="M-46 -32 L-40 48 M-4 -38 L0 52 M42 -26 L44 50" stroke="#7A543E" strokeWidth="3.5" strokeLinecap="round" />
+        </g>
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 24. POETIC FINAL CALENDAR WHERE EVERY DATE BECOMES "৩১" (`S14_03`, L208–L210)
+ * "মায়ের মৃত্যুর পর সন্তানের কাছে ক্যালেন্ডারের সব তারিখই একত্রিশ তারিখ হইয়া যায়..."
+ */
+export const AllThirtyOneCalendarInsert: React.FC<{ progress: number; frame: number }> = ({ progress, frame }) => {
+  const morphP = interpolate(progress, [0.22, 0.72], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const sway = Math.sin(frame * 0.045) * 1.4;
+  const days = Array.from({ length: 31 }, (_, i) => i + 1);
+  const BN = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+  const bn = (n: number) =>
+    String(n)
+      .split("")
+      .map((c) => BN[Number(c)] ?? c)
+      .join("");
+
+  return (
+    <g>
+      <rect x={0} y={0} width={1920} height={1080} fill="#9C9A93" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#plasterTex)" opacity={0.65} />
+      {/* Soft Poush dawn light falling across empty verandah wall */}
+      <polygon points="0,0 820,0 1420,1080 0,1080" fill="#DDE6EE" fillOpacity="0.18" />
+
+      <g transform={`translate(960, 545) rotate(${sway}, 0, -420)`}>
+        <circle cx={0} cy={-440} r={12} fill="#36322E" />
+        <path d="M-110 -360 L0 -440 L110 -360" stroke="#4A423A" strokeWidth="5" fill="none" />
+        <rect x={-360} y={-350} width={736} height={810} rx={10} fill="#14181D" fillOpacity="0.26" />
+        <rect x={-370} y={-365} width={740} height={810} rx={8} fill="#F3EDE0" stroke="#2A241F" strokeWidth="6" />
+        <rect x={-370} y={-365} width={740} height={125} fill="#8C2C2A" />
+        <text x={0} y={-284} textAnchor="middle" fill="#FAF4E8" fontSize={54} fontWeight={700} fontFamily="Noto Serif Bengali, serif">
+          ডিসেম্বর • পৌষ
+        </text>
+
+        {days.map((d) => {
+          const idx = d - 1;
+          const col = idx % 7;
+          const row = Math.floor(idx / 7);
+          const cx = -288 + col * 96;
+          const cy = -165 + row * 116;
+          // Wave dissolve across cells from 1 -> 30 turning every date into bold crimson ৩১!
+          const cellThreshold = idx / 30;
+          const turned31 = d === 31 || morphP > cellThreshold;
+          const isCrossed = !turned31 && d <= 30;
+
+          return (
+            <g key={d} transform={`translate(${cx}, ${cy})`}>
+              <rect
+                x={-44}
+                y={-48}
+                width={88}
+                height={96}
+                rx={4}
+                fill={turned31 ? "#FFFDF7" : "none"}
+                stroke={turned31 ? "#A12B24" : "#CFC6B4"}
+                strokeWidth={turned31 ? "3.2" : "1.8"}
+              />
+              <text
+                x={0}
+                y={16}
+                textAnchor="middle"
+                fill={turned31 ? "#9C231D" : "#2D2723"}
+                fontSize={turned31 ? 42 : 36}
+                fontWeight={turned31 ? 800 : 600}
+                fontFamily="Noto Sans Bengali, sans-serif"
+              >
+                {bn(turned31 ? 31 : d)}
+              </text>
+              {isCrossed && (
+                <path d="M-28 -28 L28 30 M28 -28 L-28 30" stroke="#B62D24" strokeWidth="5.5" strokeLinecap="round" strokeOpacity="0.82" />
+              )}
+            </g>
+          );
+        })}
+      </g>
+    </g>
+  );
+};
+
+/**
+ * 25. TIN SHEETS & TWO TINY KNIT CAPS MEMORY INSERT (`S11_07`, L172–L175)
+ * Visualizes Imam reading Ma's letter: "কামালের ঘরের টিন কিনার টাকা, নাতিদের দুইটা টুপি, আর রাসেলের নীল সোয়েটার"
+ */
+export const LetterGiftMemoryInsert: React.FC<{ mode: "tin_sheets" | "knit_caps"; frame: number }> = ({
+  mode,
+  frame,
+}) => {
+  const glow = 0.85 + Math.sin(frame * 0.08) * 0.12;
+  if (mode === "tin_sheets") {
+    return (
+      <g>
+        <rect x={0} y={0} width={1920} height={1080} fill="#46382B" />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#plasterTex)" opacity={0.35} />
+        <circle cx={960} cy={520} r={620} fill="#FFE2A4" fillOpacity={0.22 * glow} filter="url(#lampGlowBlur)" />
+        {/* Two shiny new stacked bundles of corrugated tin roof sheets (দুই বান্ডিল নতুন ঢেউটিন) */}
+        <g transform="translate(960, 610)">
+          <polygon points="-580,145 -320,-135 580,-135 420,145" fill="#9AA8B2" stroke="#242C32" strokeWidth="5" />
+          <polygon points="-580,145 -320,-135 580,-135 420,145" fill="url(#tinRoofTex)" />
+          <polygon points="-580,145 420,145 420,235 -580,235" fill="#6F7C86" stroke="#242C32" strokeWidth="5" />
+          {/* Steel strapping bands tying the 2 bundles */}
+          <path d="M-240 -135 L-380 145 L-380 235 M220 -135 L110 145 L110 235" stroke="#2A2622" strokeWidth="14" fill="none" />
+        </g>
+        <text x={960} y={240} textAnchor="middle" fill="#F2E8D5" fontSize={44} fontWeight={700} fontFamily="Noto Serif Bengali, serif" opacity={0.85}>
+          কামালের চালের জন্য দুই বান্ডিল নতুন টিন
+        </text>
+      </g>
+    );
+  }
+  return (
+    <g>
+      <rect x={0} y={0} width={1920} height={1080} fill="#5E4632" />
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#bambooWeaveTex)" opacity={0.42} />
+      <circle cx={960} cy={540} r={540} fill="#FFD98E" fillOpacity={0.28 * glow} filter="url(#lampGlowBlur)" />
+      {/* Crisp white shroud cloth cradling two warm toddler winter knit caps */}
+      <ellipse cx={960} cy={580} rx={580} ry={290} fill="#EFECE2" stroke="#5A5246" strokeWidth="5" />
+      <g transform="translate(720, 560) rotate(-10)">
+        <path d="M-135 65 C-125 -95, 125 -95, 135 65 Z" fill="#A67E44" stroke="#2A1E0E" strokeWidth="5" />
+        <rect x={-148} y={35} width={296} height={54} rx={14} fill="#8C6734" stroke="#2A1E0E" strokeWidth="4.5" />
+        <circle cx={0} cy={-82} r={28} fill="#D4AE6E" stroke="#2A1E0E" strokeWidth="4" />
+      </g>
+      <g transform="translate(1200, 565) rotate(10)">
+        <path d="M-135 65 C-125 -95, 125 -95, 135 65 Z" fill="#8E4246" stroke="#2A1214" strokeWidth="5" />
+        <rect x={-148} y={35} width={296} height={54} rx={14} fill="#723236" stroke="#2A1214" strokeWidth="4.5" />
+        <circle cx={0} cy={-82} r={28} fill="#C26A6E" stroke="#2A1214" strokeWidth="4" />
+      </g>
+    </g>
+  );
+};
+

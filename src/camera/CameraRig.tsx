@@ -7,9 +7,9 @@ export type CameraRigProps = {
   focusX?: number;
   /** Camera look-at center Y in 1920x1080 stage coordinates (auto-clamped to safe bounds) */
   focusY?: number;
-  /** Optional subtle rotation in degrees (auto-adds slight zoom compensation if non-zero) */
+  /** Optional subtle rotation / Dutch tilt in degrees (auto-adds zoom compensation) */
   rotateDeg?: number;
-  /** Subtle organic cinema handheld/breathing amplitude (0 = locked tripod, 0.35 = intimate emotional handheld) */
+  /** Subtle organic cinema handheld/breathing amplitude (0 = locked tripod, 0.35 = intimate handheld, 0.7 = tense drama) */
   handheld?: number;
   /** Frame counter driving deterministic organic handheld sway */
   frame?: number;
@@ -20,9 +20,12 @@ export type CameraRigProps = {
 };
 
 /**
- * Deterministic Feature-Film 2D Camera Rig with STRICT VIEWPORT CLAMPING.
- * Supports smooth tracking, push-ins, pans, tilts, and subtle organic handheld breathing
- * while mathematically guaranteeing ZERO black edge bars at any zoom/rotation.
+ * Deterministic Feature-Film 2D Camera Rig (v5 Upgraded).
+ * FIXES the v4 `zoom = 1.0` pan/handheld clamp-freeze bug:
+ * - Automatically guarantees enough zoom overscan margin whenever panning (`focusX != 960 || focusY != 540`)
+ *   or handheld sway (`handheld > 0`) or Dutch tilt (`rotateDeg != 0`) is active, so smooth camera pans,
+ *   tilts, and organic handheld breathing ACTUALLY MOVE instead of clamping to 0px, while STILL mathematically
+ *   guaranteeing ZERO black edge bars!
  */
 export const CameraRig: React.FC<CameraRigProps> = ({
   zoom = 1,
@@ -37,14 +40,24 @@ export const CameraRig: React.FC<CameraRigProps> = ({
 }) => {
   // Subtle organic handheld sway (pure trig, 100% deterministic)
   const hh = Math.max(0, Math.min(1, handheld));
-  const hhDx = hh > 0 ? (Math.sin(frame * 0.047) * 8 + Math.cos(frame * 0.023) * 5) * hh : 0;
-  const hhDy = hh > 0 ? (Math.cos(frame * 0.039) * 5 + Math.sin(frame * 0.019) * 3.5) * hh : 0;
-  const hhRot = hh > 0 ? Math.sin(frame * 0.031) * 0.28 * hh : 0;
+  const hhDx = hh > 0 ? (Math.sin(frame * 0.053) * 11 + Math.cos(frame * 0.027) * 6.5) * hh : 0;
+  const hhDy = hh > 0 ? (Math.cos(frame * 0.043) * 7 + Math.sin(frame * 0.021) * 4.5) * hh : 0;
+  const hhRot = hh > 0 ? Math.sin(frame * 0.033) * 0.36 * hh : 0;
 
   const totalRot = rotateDeg + hhRot;
-  const rotCompensation = totalRot !== 0 ? 1 + Math.abs(totalRot) * 0.028 : 1;
-  const hhZoomCompensation = hh > 0 ? 1 + hh * 0.022 : 1;
-  const safeZoom = Math.max(1.0 * rotCompensation * hhZoomCompensation, zoom);
+  const rotCompensation = totalRot !== 0 ? 1 + Math.abs(totalRot) * 0.032 : 1;
+  const hhZoomCompensation = hh > 0 ? 1 + hh * 0.035 : 1;
+
+  // Ensure panning/tilting away from center ALWAYS has real travel room instead of clamping to 0!
+  const panOffX = Math.abs(focusX - stageWidth / 2);
+  const panOffY = Math.abs(focusY - stageHeight / 2);
+  const panRoomZoom =
+    panOffX > 2 || panOffY > 2
+      ? 1 + Math.min(0.14, Math.max(panOffX / (stageWidth * 0.5), panOffY / (stageHeight * 0.5)) * 0.16)
+      : 1;
+
+  const minSafeZoom = Math.max(rotCompensation * hhZoomCompensation, panRoomZoom);
+  const safeZoom = Math.max(minSafeZoom, zoom);
 
   const effFocusX = focusX + hhDx;
   const effFocusY = focusY + hhDy;
@@ -71,4 +84,23 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       {children}
     </g>
   );
+};
+
+/**
+ * Multi-Layer Parallax Depth Wrapper (v5):
+ * Shifts background (`depth < 0`), midground (`depth = 0`), and foreground (`depth > 0`) layers
+ * proportionally to camera progress `p` (0..1) and horizontal/vertical pan direction for real 2.5D film depth.
+ */
+export const ParallaxLayer: React.FC<{
+  /** Parallax depth factor: -0.45 = far sky/trees, 0 = hero plane, +0.55 = near pillar/foliage foreground */
+  depth: number;
+  /** Horizontal pan travel in px (e.g. -60..+60 across shot) */
+  panX?: number;
+  /** Vertical tilt travel in px */
+  panY?: number;
+  children: React.ReactNode;
+}> = ({ depth, panX = 0, panY = 0, children }) => {
+  const dx = panX * depth;
+  const dy = panY * depth;
+  return <g transform={`translate(${dx.toFixed(2)}, ${dy.toFixed(2)})`}>{children}</g>;
 };

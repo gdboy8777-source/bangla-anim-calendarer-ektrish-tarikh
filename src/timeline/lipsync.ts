@@ -46,6 +46,68 @@ export function getActiveDialogue(
   return null;
 }
 
+export type StickySpeakerState = {
+  /** Currently speaking dialogue span (if actively talking on this frame) */
+  activeDlg: DialogueSpan | null;
+  /** The dialogue span whose camera framing should be HELD to prevent strobe jump-cuts */
+  framedDlg: DialogueSpan | null;
+  /** True when the framed speaker is actively uttering audio right now (drives lip-sync!) */
+  isSpeakingNow: boolean;
+  /** True when holding the speaker's shot across a short inter-sentence breath gap */
+  isHolding: boolean;
+};
+
+/**
+ * Anti-Strobe Cinema Editing Helper (v5):
+ * Prevents jarring 1-frame (0.04s) to 1.75s flash-cuts back to the wide shot between consecutive
+ * sentences or back-and-forth replies inside the same scene!
+ * - Inside an active dialogue span: returns that span with isSpeakingNow=true.
+ * - During a brief breath gap (<= holdGapFrames, default 48 frames / 2.0s) between two dialogue spans
+ *   (or right after a line finishes up to 14 frames tail): HOLDS the camera smoothly on the speaker
+ *   with mouth closed ("X") and natural breathing/blinking until the next cut!
+ */
+export function getStickyDialogue(
+  spans: DialogueSpan[] | undefined,
+  globalFrame: number,
+  holdGapFrames = 48,
+  tailHoldFrames = 14
+): StickySpeakerState {
+  if (!spans || spans.length === 0) {
+    return { activeDlg: null, framedDlg: null, isSpeakingNow: false, isHolding: false };
+  }
+  const onScreen = spans.filter((s) => s.onScreen).sort((a, b) => a.startFrame - b.startFrame);
+  if (onScreen.length === 0) {
+    return { activeDlg: null, framedDlg: null, isSpeakingNow: false, isHolding: false };
+  }
+
+  for (let i = 0; i < onScreen.length; i++) {
+    const sp = onScreen[i];
+    if (globalFrame >= sp.startFrame && globalFrame < sp.endFrame) {
+      return { activeDlg: sp, framedDlg: sp, isSpeakingNow: true, isHolding: false };
+    }
+    // Check gap between sp and next span
+    const next = onScreen[i + 1];
+    if (next && globalFrame >= sp.endFrame && globalFrame < next.startFrame) {
+      const gap = next.startFrame - sp.endFrame;
+      if (gap <= holdGapFrames) {
+        // Hold previous speaker through the breath pause (or lead-in 4 frames before next speaker)
+        const framed = next.startFrame - globalFrame <= 4 ? next : sp;
+        return { activeDlg: null, framedDlg: framed, isSpeakingNow: false, isHolding: true };
+      }
+      // Longer gap: give a calm 14-frame beat after finishing before cutting back to wide
+      if (globalFrame - sp.endFrame < tailHoldFrames) {
+        return { activeDlg: null, framedDlg: sp, isSpeakingNow: false, isHolding: true };
+      }
+    }
+    // Last span tail hold
+    if (!next && globalFrame >= sp.endFrame && globalFrame - sp.endFrame < tailHoldFrames) {
+      return { activeDlg: null, framedDlg: sp, isSpeakingNow: false, isHolding: true };
+    }
+  }
+
+  return { activeDlg: null, framedDlg: null, isSpeakingNow: false, isHolding: false };
+}
+
 /**
  * Deterministic natural eye blink generator (no Math.random()).
  * Blinks ~every 3.5-5.5 seconds for 3 frames (~125ms).
@@ -72,9 +134,7 @@ export function easeInOutCubic(t: number): number {
 }
 
 /**
- * Canonical single-source-of-truth character speaker family matcher (v3 Upgrade 12 & Section 2).
- * Maps age/variant speaker IDs (e.g. "ma_elderly", "rasel_adult", "nati_4yo", "imam_saheb")
- * to canonical role keys ("ma", "rasel", "kamal", "runa", "boro_bhabi", "nati", "imam", "shopkeeper", "clerk").
+ * Canonical single-source-of-truth character speaker family matcher.
  */
 export function canonicalSpeakerRole(speaker?: string | null): string {
   if (!speaker) return "";
@@ -100,7 +160,6 @@ export function isSpeakerActive(
 
 /**
  * Look up the exact local frame (relative to shot.startFrame) of a spoken line's start, end, or fractional point.
- * Ensures every visual beat syncs 1:1 with the real forced-aligned narration timestamps.
  */
 export function getLineLocalFrame(
   shot: { startFrame: number; endFrame: number; lineAnchors?: Array<{ line_no: number; startFrame: number; endFrame: number }> },
@@ -116,4 +175,3 @@ export function getLineLocalFrame(
   const absF = anchor.startFrame + (anchor.endFrame - anchor.startFrame) * fraction;
   return Math.max(0, Math.min(dur, Math.round(absF - shot.startFrame)));
 }
-
