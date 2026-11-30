@@ -410,8 +410,8 @@ export const StampingThumbHand: React.FC<{
         <ellipse cx={-162} cy={62} rx={22} ry={10} transform="rotate(-6, -162, 62)" fill="#24306B" fillOpacity={0.82} />
       )}
 
-      {/* White cotton widow's sari sleeve cuff */}
-      <path d="M188 -62 L390 -82 L398 54 L196 62 Z" fill="#EAE4D6" stroke={p.outline} strokeWidth="2.8" />
+      {/* White cotton widow's sari sleeve cuff extending cleanly off right edge */}
+      <path d="M188 -62 L760 -116 L770 42 L196 62 Z" fill="#EAE4D6" stroke={p.outline} strokeWidth="2.8" />
       <line x1={202} y1={-60} x2={209} y2={60} stroke="#ABA396" strokeWidth="5.5" />
     </g>
   );
@@ -790,8 +790,8 @@ export const WristGrabbingFemaleHand: React.FC<{
         />
       ))}
 
-      {/* Maroon blouse sleeve */}
-      <path d="M188 -64 L390 -84 L398 58 L194 64 Z" fill="#822938" stroke={p.outline} strokeWidth="2.8" />
+      {/* Maroon blouse sleeve extending cleanly off bottom-right frame edge */}
+      <path d="M188 -64 L780 -124 L792 48 L194 64 Z" fill="#822938" stroke={p.outline} strokeWidth="2.8" />
     </g>
   );
 };
@@ -823,19 +823,10 @@ export const AnatomicalBareFoot: React.FC<{
       {/* Soft cast shadow on mud hut floor */}
       <ellipse cx={60} cy={132} rx={235} ry={34} fill="#100A06" fillOpacity={0.44} />
 
-      {/* Draped white widow's sari hem covering lower calf above ankle */}
-      <path
-        d="M-385 -195 L-118 -175 C-94 -120, -108 -58, -148 -18 L-385 10 Z"
-        fill="#E6DFD2"
-        stroke={p.outline}
-        strokeWidth="3"
-      />
-      <path d="M-136 -174 C-114 -122, -124 -64, -158 -22" stroke="#ACA392" strokeWidth="6" fill="none" />
-
       {/* SINGLE CONTINUOUS UNIFIED ANATOMICAL FOOT: slender ankle -> Achilles tendon -> rounded heel -> concave arch -> ball of foot -> big toe & tucked smaller toes! */}
       <path
-        d="M-142 -152
-           C-134 -94, -140 -36, -152 4
+        d="M-142 -180
+           C-134 -104, -140 -36, -152 4
            C-164 42, -162 84, -132 108
            C-104 130, -56 130, -12 118
            C32 106, 78 102, 128 112
@@ -844,12 +835,21 @@ export const AnatomicalBareFoot: React.FC<{
            C290 54, 270 42, 238 40
            C222 39, 206 38, 190 34
            C146 22, 102 -8, 56 -44
-           C18 -74, -14 -112, -32 -162 Z"
+           C18 -74, -14 -112, -32 -185 Z"
         fill="url(#bareFootGrad)"
         stroke={p.outline}
         strokeWidth="3"
         strokeLinejoin="round"
       />
+
+      {/* Draped white widow's sari hem falling naturally DOWN from upper calf over the ankle! */}
+      <path
+        d="M-194 -460 L-2 -460 L-16 -142 C-66 -124, -124 -124, -162 -142 Z"
+        fill="#E6DFD2"
+        stroke={p.outline}
+        strokeWidth="3"
+      />
+      <path d="M-160 -154 C-122 -136, -66 -136, -18 -154" stroke="#ACA392" strokeWidth="6" fill="none" />
 
       {/* Subtle ankle bone (malleolus), Achilles tendon shadow & instep contour */}
       <ellipse cx={-82} cy={-26} rx={24} ry={18} fill={p.highlight} fillOpacity={0.42} stroke={p.crease} strokeOpacity={0.35} strokeWidth="1.6" />

@@ -1535,8 +1535,8 @@ export const CrackedHeelsOilInsert: React.FC<{ frame: number }> = ({ frame }) =>
     <g>
       <rect x={0} y={0} width={1920} height={1080} fill="#2A1D13" />
       <rect x={0} y={0} width={1920} height={1080} fill="url(#earthCourtyardTex)" opacity={0.55} />
-      {/* Flickering earthen kupi oil lamp glow top-left */}
-      <g transform="translate(320, 320)">
+      {/* Flickering earthen kupi oil lamp glow clearly positioned left of the foot */}
+      <g transform="translate(275, 430)">
         <ellipse cx={0} cy={125} rx={72} ry={22} fill="#1A110B" fillOpacity="0.55" />
         <path d="M-46 115 L-28 24 L28 24 L46 115 Z" fill="#8C593A" stroke="#22140B" strokeWidth="3.5" />
         <rect x={-16} y={4} width={32} height={24} rx={4} fill="#5C4430" />
@@ -1545,13 +1545,18 @@ export const CrackedHeelsOilInsert: React.FC<{ frame: number }> = ({ frame }) =>
         <circle cx={0} cy={-35} r={420 * flicker} fill="#FFAE3C" fillOpacity="0.24" filter="url(#lampGlowBlur)" />
       </g>
 
-      {/* Small earthen bowl of golden mustard oil (সরিষার তেল) + coarse salt pinch on floor */}
-      <g transform="translate(1455, 705)">
+      {/* Small earthen bowl of golden mustard oil (সরিষার তেল) + coarse salt dish neatly to right of toes */}
+      <g transform="translate(1485, 705)">
         <ellipse cx={0} cy={52} rx={118} ry={34} fill="#140C07" fillOpacity="0.5" />
         <path d="M-112 0 C-102 68, 102 68, 112 0 Z" fill="#8A4D2F" stroke="#24130B" strokeWidth="4" />
         <ellipse cx={0} cy={0} rx={112} ry={34} fill="#C98D26" stroke="#24130B" strokeWidth="3.5" />
         <ellipse cx={-26} cy={-6} rx={36} ry={10} fill="#F5D376" fillOpacity="0.45" />
-        <path d="M-190 58 Q-155 24 -120 58 Z" fill="#ECE6DA" stroke="#7A7060" strokeWidth="2.5" />
+        {/* Tiny clay saucer holding coarse salt (লবণ) to the right */}
+        <g transform="translate(198, 36)">
+          <ellipse cx={0} cy={18} rx={64} ry={18} fill="#140C07" fillOpacity="0.45" />
+          <ellipse cx={0} cy={6} rx={60} ry={17} fill="#7B4B30" stroke="#24130B" strokeWidth="3" />
+          <path d="M-40 6 Q0 -26 40 6 Z" fill="#EFEAE0" stroke="#9B907E" strokeWidth="2" />
+        </g>
       </g>
 
       {/* V8 FIXED: Real anatomical side-profile human bare foot & cracked winter heel! */}
