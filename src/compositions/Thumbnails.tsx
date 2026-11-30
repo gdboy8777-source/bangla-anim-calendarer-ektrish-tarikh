@@ -1,5 +1,5 @@
-import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import React, { useEffect, useState } from "react";
+import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from "remotion";
 import { SharedTextureDefs, PaperGrainOverlay } from "../styles/textures";
 import { MaRig } from "../characters/MaRig";
 import { RunaRig, KamalRig, RaselRig } from "../characters/FamilyRigs";
@@ -519,6 +519,36 @@ const Thumbnail3EktrishBhat: React.FC = () => {
  */
 export const Thumbnails: React.FC = () => {
   const frame = useCurrentFrame();
+  const [fontHandle] = useState(() => delayRender("Waiting for Noto Sans Bengali font"));
+
+  useEffect(() => {
+    let done = false;
+    const finish = () => {
+      if (!done) {
+        done = true;
+        continueRender(fontHandle);
+      }
+    };
+    const timer = setTimeout(finish, 6000);
+    const loadFonts = async () => {
+      try {
+        await Promise.all([
+          document.fonts.load("900 110px 'Noto Sans Bengali'"),
+          document.fonts.load("800 54px 'Noto Sans Bengali'"),
+          document.fonts.load("700 42px 'Noto Sans Bengali'"),
+        ]);
+        await document.fonts.ready;
+      } catch {
+        // Fallback to system Bangla font if network font fails
+      } finally {
+        clearTimeout(timer);
+        finish();
+      }
+    };
+    loadFonts();
+    return () => clearTimeout(timer);
+  }, [fontHandle]);
+
   return (
     <>
       <style>{`
