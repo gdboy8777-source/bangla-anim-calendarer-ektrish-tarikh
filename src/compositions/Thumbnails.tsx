@@ -5,7 +5,9 @@ import { MaRig } from "../characters/MaRig";
 import { RunaRig, KamalRig, RaselRig } from "../characters/FamilyRigs";
 import { CourtyardTwoHouses } from "../environments/CourtyardTwoHouses";
 import { VerandahSet } from "../environments/VerandahSet";
+import { DhekighorSet } from "../environments/DhekighorSet";
 import { BlueWoolSweater, ClothBundle, HorlicksJar, AsthmaInhaler } from "../props/HeroProps";
+import { StampingThumbHand, WristGrabbingFemaleHand, ReachingMaleHand } from "../characters/AnatomicalHands";
 
 /**
  * Shared viral Bengali storytelling YouTube thumbnail typography overlay
@@ -692,12 +694,371 @@ const Thumbnail5GondhoConflict: React.FC = () => {
 };
 
 /**
- * Master 5-frame YouTube Thumbnail Composition (`id="Thumbnails"`):
+ * =========================================================================
+ * THUMBNAIL 6: "দুই ছেলের পাকা ঘর, মা মরলো ঢেঁকিঘরে!" (Winter Night Dhekighor + Torchlight!)
+ * =========================================================================
+ */
+const Thumbnail6Dhekighor: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+        <SharedTextureDefs />
+        <defs>
+          <radialGradient id="t6TorchHalo" cx="68%" cy="68%" r="42%">
+            <stop offset="0%" stopColor="#FFF0B8" stopOpacity="0.4" />
+            <stop offset="55%" stopColor="#6AA6E8" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#070B12" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {/* Actual DhekighorSet shifted right so Ma curled by cold hearth fills right hero zone! */}
+        <g transform="translate(360, -20) scale(1.1)">
+          <DhekighorSet mood="winter_night" frame={24} showTorchBeam={true}>
+            {/* Curled elderly Ma by dead cold hearth clutching her white bundle with blue wool glimpse */}
+            <MaRig
+              x={945}
+              y={805}
+              scale={1.85}
+              facing="left"
+              age="elderly"
+              posture="curled"
+              expression="sad"
+              holdingBundle={true}
+              frame={24}
+            />
+            <ClothBundle x={845} y={848} scale={1.4} fuller={true} glimpseBlueWool={true} />
+            <AsthmaInhaler x={772} y={880} scale={1.2} rotation={-38} mode="empty" />
+          </DhekighorSet>
+        </g>
+
+        {/* Warm flashlight + icy rim contrast */}
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t6TorchHalo)" />
+
+        {/* Shocked Rasel shining flashlight from right edge! */}
+        <RaselRig
+          x={1725}
+          y={1045}
+          scale={2.05}
+          facing="left"
+          expression="shocked"
+          armPose="torch_down"
+          torchAngleDeg={26}
+          torchBeamLength={520}
+          frame={24}
+        />
+
+        {/* Top-right red ৩১ ডিসেম্বর calendar tag */}
+        <g transform="translate(1748, 134) rotate(4)">
+          <rect x={-110} y={-74} width={220} height={148} rx={14} fill="#F7F2E6" stroke="#261A14" strokeWidth="5" />
+          <path d="M-110 -60 Q-110 -74 -96 -74 L96 -74 Q110 -74 110 -60 L110 -22 L-110 -22 Z" fill="#B91C1C" />
+          <text x={0} y={-38} textAnchor="middle" fill="#FFFFFF" fontSize={25} fontWeight={800} fontFamily="'Noto Sans Bengali', sans-serif">
+            ডিসেম্বর
+          </text>
+          <text x={0} y={48} textAnchor="middle" fill="#D41313" fontSize={74} fontWeight={900} fontFamily="'Noto Sans Bengali', sans-serif">
+            ৩১
+          </text>
+        </g>
+
+        <ViralTextOverlay
+          headlineLines={["দুই ছেলের পাকা ঘর,", "মা মরলো ঢেঁকিঘরে!"]}
+          subLines={["বুড়ি মার গায়ে নাকি মরা মাইনষের গন্ধ", "৩১ তারিখে দরজা খুললো না কেউ!"]}
+          badgeText="পুরা গল্প"
+          badgeWidth={248}
+          headlineSize={94}
+          subSize={48}
+          darkWidthPct={56}
+        />
+        <PaperGrainOverlay opacity={0.045} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * =========================================================================
+ * THUMBNAIL 7: "ভিটা লিখাইয়া নিয়া মাকে ভাগ করলো!" (Property Deed + Indigo Thumbprint!)
+ * =========================================================================
+ */
+const Thumbnail7TipsaiDeed: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+        <SharedTextureDefs />
+        <defs>
+          <linearGradient id="t7WoodBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#1B120C" />
+            <stop offset="55%" stopColor="#463020" />
+            <stop offset="100%" stopColor="#261910" />
+          </linearGradient>
+          <radialGradient id="t7WarmGlow" cx="72%" cy="48%" r="48%">
+            <stop offset="0%" stopColor="#FFE1A6" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#120B07" stopOpacity="0" />
+          </radialGradient>
+          <filter id="t7Shadow" x="-20%" y="-20%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="14" stdDeviation="16" floodColor="#000000" floodOpacity="0.72" />
+          </filter>
+        </defs>
+
+        {/* Rich warm wood registry desk background */}
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t7WoodBg)" />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#woodGrainTex)" opacity={0.45} />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t7WarmGlow)" />
+
+        {/* OFFICIAL BANGLADESHI GREEN STAMP PAPER ("বসতভিটা বণ্টন দলিল") tilted dramatically */}
+        <g transform="translate(1415, 535) rotate(-3)" filter="url(#t7Shadow)">
+          <rect x={-315} y={-410} width={630} height={820} rx={6} fill="#F2EBD9" stroke="#2D2318" strokeWidth="5" />
+          {/* Official dark green government stamp banner */}
+          <rect x={-292} y={-385} width={584} height={138} rx={4} fill="#1E5C42" stroke="#113828" strokeWidth="3" />
+          <rect x={-282} y={-375} width={564} height={118} fill="none" stroke="#DCE8DE" strokeDasharray="8 6" strokeWidth="2.2" opacity={0.75} />
+          <text x={0} y={-334} textAnchor="middle" fill="#E8F4EC" fontSize={23} fontWeight={700} fontFamily="'Noto Sans Bengali', sans-serif">
+            গণপ্রজাতন্ত্রী বাংলাদেশ সরকার • ১০০৳ স্ট্যাম্প
+          </text>
+          <text x={0} y={-278} textAnchor="middle" fill="#FFFFFF" fontSize={44} fontWeight={900} fontFamily="'Noto Sans Bengali', sans-serif">
+            বসতভিটা বণ্টন দলিল
+          </text>
+
+          {/* Crisp Bangla deed clauses */}
+          {[
+            "দাতা: মোছাঃ আয়েশা বেগম (মা)",
+            "গ্রহীতা: ১। কামাল উদ্দিন ২। রাসেল মিয়া",
+            "তফসিল: পৈতৃক বসতভিটা সম্পূর্ণ দুই ভাগে",
+            "স্বেচ্ছায় অত্র বণ্টননামা দলিল সম্পাদন করিলাম।",
+          ].map((line, idx) => (
+            <g key={idx}>
+              <text x={-262} y={-190 + idx * 58} fill="#2A2218" fontSize={24} fontWeight={700} fontFamily="'Noto Sans Bengali', sans-serif">
+                {line}
+              </text>
+              <line x1={-262} y1={-174 + idx * 58} x2={262} y2={-174 + idx * 58} stroke="#B8AA92" strokeWidth="1.6" />
+            </g>
+          ))}
+
+          {/* Dotted signature box + RICH INDIGO THUMBPRINT! */}
+          <rect x={-135} y={108} width={270} height={195} rx={6} fill="#EAE1CC" stroke="#4D4234" strokeDasharray="9 7" strokeWidth="3" />
+          {/* Authentic indigo ink thumbprint whorl inside box */}
+          <g transform="translate(-26, 205) rotate(-14)">
+            <ellipse cx={0} cy={0} rx={44} ry={58} fill="#253478" fillOpacity={0.86} />
+            {[-26, -14, 0, 14, 26].map((dy, i) => (
+              <path key={i} d={`M-26 ${dy} Q0 ${dy - 12} 26 ${dy}`} stroke="#5468B8" strokeWidth="2.5" fill="none" opacity={0.65} />
+            ))}
+          </g>
+          <text x={0} y={346} textAnchor="middle" fill="#2A2218" fontSize={26} fontWeight={800} fontFamily="'Noto Sans Bengali', sans-serif">
+            দাতার বৃদ্ধাঙ্গুলির টিপসই
+          </text>
+
+          {/* Seamless v8 StampingThumbHand pressing right onto the deed! */}
+          <StampingThumbHand x={245} y={232} scale={1.58} rotation={-8} inkOnThumb={true} />
+        </g>
+
+        {/* Open blue inkpad top-left of deed */}
+        <g transform="translate(1055, 198) rotate(-14)" filter="url(#t7Shadow)">
+          <rect x={-95} y={-62} width={190} height={124} rx={14} fill="#2B3444" stroke="#12161E" strokeWidth="4" />
+          <rect x={-78} y={-46} width={156} height={92} rx={8} fill="#243578" />
+          <ellipse cx={0} cy={0} rx={50} ry={28} fill="#364C9E" fillOpacity={0.6} />
+        </g>
+
+        {/* Left-aligned viral typography */}
+        <ViralTextOverlay
+          headlineLines={["ভিটা লিখাইয়া নিয়া", "মাকে ভাগ করলো!"]}
+          subLines={["টিপসই দিয়া সব দিলো দুই ছেলেরে", "শেষে ৩১ তারিখে ভাত দিলো না কেউ!"]}
+          badgeText="পুরা গল্প"
+          badgeWidth={248}
+          headlineSize={100}
+          subSize={49}
+          darkWidthPct={54}
+        />
+        <PaperGrainOverlay opacity={0.045} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * =========================================================================
+ * THUMBNAIL 8: "মার পাতে মাছের মাথার কাঁটা!" (Dining Table Wrist Grab + Insult!)
+ * =========================================================================
+ */
+const Thumbnail8FishBones: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+        <SharedTextureDefs />
+        <defs>
+          <radialGradient id="t8TableGlow" cx="72%" cy="50%" r="48%">
+            <stop offset="0%" stopColor="#FFE1A4" stopOpacity="0.34" />
+            <stop offset="55%" stopColor="#8C5D34" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#140C07" stopOpacity="0" />
+          </radialGradient>
+          <filter id="t8Drop" x="-20%" y="-20%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="14" stdDeviation="16" floodColor="#000000" floodOpacity="0.65" />
+          </filter>
+        </defs>
+
+        {/* Warm wooden dining table top */}
+        <rect x={0} y={0} width={1920} height={1080} fill="#5C3F26" />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#woodGrainTex)" opacity={0.55} />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t8TableGlow)" />
+
+        {/* UPPER-RIGHT: RICH PORCELAIN PLATE WITH BIG GOLDEN FISH HEAD + WRIST GRAB! */}
+        <g transform="translate(1415, 315)" filter="url(#t8Drop)">
+          <ellipse cx={0} cy={0} rx={290} ry={185} fill="#F3EFE4" stroke="#2D231A" strokeWidth="5" />
+          <ellipse cx={0} cy={0} rx={228} ry={138} fill="#B84A26" />
+          {/* Steamed white rice mound */}
+          <ellipse cx={-92} cy={14} rx={94} ry={82} fill="#FAF7F0" stroke="#D2C8B8" strokeWidth="2.5" />
+          {/* Big rich Rohu fish head piece */}
+          <g transform="translate(76, 8) scale(1.12)">
+            <path d="M-92 -10 C-74 -64, 58 -68, 108 -10 C116 14, 58 66, -74 52 C-98 34, -104 12, -92 -10 Z" fill="#C47028" stroke="#2E1608" strokeWidth="4" />
+            <circle cx={56} cy={-10} r={16} fill="#F7F4EC" stroke="#2A1C10" strokeWidth="2.5" />
+            <circle cx={59} cy={-10} r={8} fill="#1E1814" />
+            <path d="M-24 -52 C-12 -18, -12 22, -24 50 M-54 -44 C-42 -16, -42 18, -54 44" stroke="#5A2A0C" strokeWidth="4" fill="none" />
+          </g>
+        </g>
+
+        {/* Rasel's reaching hand + Runa's maroon-bangled hand grabbing his wrist! */}
+        <ReachingMaleHand x={1220} y={535} scale={1.15} rotation={-24} sleeveColor="#C4CCD2" />
+        <WristGrabbingFemaleHand x={1510} y={495} scale={1.18} rotation={-12} />
+
+        {/* LOWER-RIGHT: MA'S BATTERED TIN PLATE WITH ONLY WATERY BROTH & FISH BONES! */}
+        <g transform="translate(1435, 835)" filter="url(#t8Drop)">
+          <ellipse cx={0} cy={0} rx={255} ry={155} fill="#A7B0B6" stroke="#2A3036" strokeWidth="5" />
+          <ellipse cx={0} cy={0} rx={212} ry={124} fill="#8D969D" stroke="#4D565E" strokeWidth="2.5" />
+          {/* Thin watery broth puddle */}
+          <ellipse cx={16} cy={10} rx={155} ry={84} fill="#9C6A36" fillOpacity={0.68} />
+          {/* Small portion of plain rice */}
+          <ellipse cx={-90} cy={14} rx={68} ry={52} fill="#EFECE4" stroke="#B8B0A2" strokeWidth="2" />
+          {/* Stark bare fish head skeleton / bones */}
+          <g transform="translate(65, 8)" stroke="#EDE6D8" strokeWidth="5" strokeLinecap="round" fill="none">
+            <path d="M-56 0 L58 0" />
+            <path d="M-32 -28 L-18 28 M-6 -32 L6 32 M20 -26 L30 26 M42 -18 L52 18" />
+            <ellipse cx={-62} cy={0} rx={22} ry={16} fill="#D8CEBE" stroke="#5A4E3C" strokeWidth="2.5" />
+          </g>
+        </g>
+
+        {/* Bold crimson VS / contrast arrow pointing down to Ma's bone plate */}
+        <path d="M1115 495 Q1065 660 1142 795" fill="none" stroke="#FF3B30" strokeWidth="11" strokeLinecap="round" />
+        <polygon points="1160,822 1116,796 1158,772" fill="#FF3B30" />
+
+        <ViralTextOverlay
+          headlineLines={["মার পাতে মাছের", "মাথার কাঁটা!"]}
+          subLines={["গায়ে নাকি মরা মাইনষের গন্ধ লাগে!", "বুড়ি মা খাইলো শুধু ঝোল আর কাঁটা"]}
+          badgeText="পুরা গল্প"
+          badgeWidth={248}
+          headlineSize={106}
+          subSize={48}
+          darkWidthPct={54}
+        />
+        <PaperGrainOverlay opacity={0.045} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * =========================================================================
+ * THUMBNAIL 9: "হরলিকসের কৌটায় কী জমাইতো মা?" (Horlicks Jar Full of Taka + 2400/- Receipt!)
+ * =========================================================================
+ */
+const Thumbnail9HorlicksJar: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+        <SharedTextureDefs />
+        <defs>
+          <linearGradient id="t9Bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#120C08" />
+            <stop offset="52%" stopColor="#352416" />
+            <stop offset="100%" stopColor="#1B120B" />
+          </linearGradient>
+          <radialGradient id="t9GoldGlow" cx="71%" cy="56%" r="44%">
+            <stop offset="0%" stopColor="#FFD27A" stopOpacity="0.44" />
+            <stop offset="52%" stopColor="#C87E28" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#120C08" stopOpacity="0" />
+          </radialGradient>
+          <filter id="t9Drop" x="-20%" y="-20%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="14" stdDeviation="16" floodColor="#000000" floodOpacity="0.78" />
+          </filter>
+          <clipPath id="t9MaClip">
+            <rect x={950} y={0} width={970} height={820} />
+          </clipPath>
+        </defs>
+
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t9Bg)" />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#bambooWeaveTex)" opacity={0.32} />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t9GoldGlow)" />
+
+        {/* Subtle warm background weeping Ma looking tenderly at her savings jar */}
+        <g clipPath="url(#t9MaClip)" opacity={0.94}>
+          <MaRig x={1625} y={1020} scale={2.85} facing="left" age="elderly" posture="standing" expression="crying" frame={24} />
+        </g>
+
+        {/* HUGE HERO RUSTY HORLICKS JAR PACKED WITH FOLDED 20 & 50 TAKA NOTES! */}
+        <g transform="translate(1255, 585)" filter="url(#t9Drop)">
+          {/* Soft floor shadow */}
+          <ellipse cx={0} cy={225} rx={175} ry={40} fill="#0A0604" fillOpacity={0.58} />
+          {/* Jar glass body */}
+          <rect x={-135} y={-140} width={270} height={355} rx={36} fill="#E6DEC8" fillOpacity={0.84} stroke="#2B1F16" strokeWidth="6" />
+          {/* Crumpled Bangladeshi 20 & 50 Taka notes visible INSIDE glass jar! */}
+          <rect x={-112} y={-20} width={118} height={64} rx={4} transform="rotate(-12, -52, 12)" fill="#58A882" stroke="#1E4A35" strokeWidth="3" />
+          <text x={-64} y={24} transform="rotate(-12, -52, 12)" fill="#F0FFF6" fontSize={28} fontWeight={900} fontFamily="'Noto Sans Bengali', sans-serif">২০৳</text>
+          <rect x={-18} y={16} width={124} height={66} rx={4} transform="rotate(9, 44, 48)" fill="#D98A7C" stroke="#5E2920" strokeWidth="3" />
+          <text x={24} y={62} transform="rotate(9, 44, 48)" fill="#FFF5F2" fontSize={28} fontWeight={900} fontFamily="'Noto Sans Bengali', sans-serif">৫০৳</text>
+          <rect x={-98} y={88} width={132} height={68} rx={4} transform="rotate(6, -32, 122)" fill="#4D9C74" stroke="#1A422E" strokeWidth="3" />
+          <text x={-52} y={134} transform="rotate(6, -32, 122)" fill="#F0FFF6" fontSize={28} fontWeight={900} fontFamily="'Noto Sans Bengali', sans-serif">১০০৳</text>
+          {/* Faded vintage HORLICKS label across front */}
+          <rect x={-118} y={-94} width={236} height={96} rx={8} fill="#DFC388" stroke="#6E5228" strokeWidth="3.5" />
+          <text x={0} y={-34} textAnchor="middle" fill="#2A447A" fontSize={40} fontWeight={900} fontFamily="sans-serif" letterSpacing="1px">
+            HORLICKS
+          </text>
+          {/* Rusty brown plastic lid slightly tilted open */}
+          <rect x={-118} y={-196} width={236} height={58} rx={12} fill="#8C5430" stroke="#24140A" strokeWidth="5" />
+          <line x1={-100} y1={-167} x2={100} y2={-167} stroke="#B87A4E" strokeWidth="4" opacity={0.55} />
+          {/* Glass specular reflection */}
+          <rect x={-114} y={-122} width={24} height={310} rx={12} fill="#FFFFFF" fillOpacity={0.28} />
+        </g>
+
+        {/* GOLD EARRING RECEIPT ("মোট জমা: ২৪০০/- টাকা") + EMPTY ASTHMA INHALER BESIDE JAR! */}
+        <g transform="translate(1575, 790) rotate(5)" filter="url(#t9Drop)">
+          <rect x={-155} y={-108} width={310} height={216} rx={8} fill="#F4ECDA" stroke="#2C2014" strokeWidth="4.5" />
+          <rect x={-155} y={-108} width={310} height={50} rx={6} fill="#A62B2B" />
+          <text x={0} y={-74} textAnchor="middle" fill="#FFFFFF" fontSize={24} fontWeight={800} fontFamily="'Noto Sans Bengali', sans-serif">
+            স্বর্ণকারের রশিদ
+          </text>
+          <text x={0} y={-14} textAnchor="middle" fill="#2C2014" fontSize={24} fontWeight={700} fontFamily="'Noto Sans Bengali', sans-serif">
+            পুরাতন নাকফুল ও বালা
+          </text>
+          <text x={0} y={48} textAnchor="middle" fill="#C91515" fontSize={44} fontWeight={900} fontFamily="'Noto Sans Bengali', sans-serif">
+            ২৪০০/- টাকা
+          </text>
+        </g>
+
+        {/* Empty inhaler lying beside the jar */}
+        <AsthmaInhaler x={1068} y={765} scale={1.75} rotation={-34} mode="empty" />
+
+        <ViralTextOverlay
+          headlineLines={["হরলিকসের কৌটায়", "কী জমাইতো মা?"]}
+          subLines={["ওষুধ না কিন্না ২৪০০ টাকা জমাইলো", "মরার পর চিঠি পইড়া দুই ছেলের কান্না!"]}
+          badgeText="পুরা গল্প • হৃদয়স্পর্শী"
+          badgeWidth={415}
+          headlineSize={100}
+          subSize={47}
+          darkWidthPct={55}
+        />
+        <PaperGrainOverlay opacity={0.045} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * Master 9-frame YouTube Thumbnail Composition (`id="Thumbnails"`):
  *  - Frame 0: Thumbnail 1 ("১৫ দিন কইরা মা ভাগ!")
  *  - Frame 1: Thumbnail 2 ("মরার আগে পুটলিতে কী?")
  *  - Frame 2: Thumbnail 3 ("মাসে তো ৩০ দিন!")
  *  - Frame 3: Thumbnail 4 ("বুড়ি মার গায়ে মরা মাইনষের গন্ধ!" — Sweater Climax)
  *  - Frame 4: Thumbnail 5 ("মার গায়ে মরা মাইনষের গন্ধ!" — Verandah Conflict + 31)
+ *  - Frame 5: Thumbnail 6 ("দুই ছেলের পাকা ঘর, মা মরলো ঢেঁকিঘরে!")
+ *  - Frame 6: Thumbnail 7 ("ভিটা লিখাইয়া নিয়া মাকে ভাগ করলো!")
+ *  - Frame 7: Thumbnail 8 ("মার পাতে মাছের মাথার কাঁটা!")
+ *  - Frame 8: Thumbnail 9 ("হরলিকসের কৌটায় কী জমাইতো মা?")
  */
 export const Thumbnails: React.FC = () => {
   const frame = useCurrentFrame();
@@ -715,7 +1076,7 @@ export const Thumbnails: React.FC = () => {
     const loadFonts = async () => {
       try {
         // Must pass actual Bengali glyphs so Chrome fetches the Bengali unicode-range woff2 subset!
-        const bnSample = "বুড়ি মার গায়ে মরা মাইনষের গন্ধ ৩১ পুরা গল্প";
+        const bnSample = "বুড়ি মার গায়ে মরা মাইনষের গন্ধ ৩১ পুরা গল্প ঢেঁকিঘর হরলিকস ২৪০০";
         await Promise.all([
           document.fonts.load("900 110px 'Noto Sans Bengali'", bnSample),
           document.fonts.load("800 54px 'Noto Sans Bengali'", bnSample),
@@ -746,8 +1107,16 @@ export const Thumbnails: React.FC = () => {
         <Thumbnail3EktrishBhat />
       ) : frame === 3 ? (
         <Thumbnail4GondhoSweater />
-      ) : (
+      ) : frame === 4 ? (
         <Thumbnail5GondhoConflict />
+      ) : frame === 5 ? (
+        <Thumbnail6Dhekighor />
+      ) : frame === 6 ? (
+        <Thumbnail7TipsaiDeed />
+      ) : frame === 7 ? (
+        <Thumbnail8FishBones />
+      ) : (
+        <Thumbnail9HorlicksJar />
       )}
     </>
   );
