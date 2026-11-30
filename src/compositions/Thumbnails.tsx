@@ -7,7 +7,7 @@ import { CourtyardTwoHouses } from "../environments/CourtyardTwoHouses";
 import { VerandahSet } from "../environments/VerandahSet";
 import { DhekighorSet } from "../environments/DhekighorSet";
 import { BlueWoolSweater, ClothBundle, HorlicksJar, AsthmaInhaler } from "../props/HeroProps";
-import { StampingThumbHand, WristGrabbingFemaleHand, ReachingMaleHand } from "../characters/AnatomicalHands";
+import { StampingThumbHand, WristGrabbingFemaleHand, ReachingMaleHand, ColdElderlyHand } from "../characters/AnatomicalHands";
 
 /**
  * Shared viral Bengali storytelling YouTube thumbnail typography overlay
@@ -695,7 +695,12 @@ const Thumbnail5GondhoConflict: React.FC = () => {
 
 /**
  * =========================================================================
- * THUMBNAIL 6: "দুই ছেলের পাকা ঘর, মা মরলো ঢেঁকিঘরে!" (Winter Night Dhekighor + Torchlight!)
+ * THUMBNAIL 6 (REDESIGNED): "দুই ছেলের পাকা ঘর, মা মরলো ঢেঁকিঘরে!"
+ * Crystal-clear 0.3s mobile readability:
+ *  - Large foreground lifeless pale Ma lying beside dead grey ash hearth with CLEARLY CLOSED EYES
+ *  - Seamless cold lifeless hand resting in ash + fallen empty inhaler + white bundle (blue sweater peek)
+ *  - Weeping shocked Rasel kneeling on right shining torch cleanly onto Ma's face (ZERO overlap!)
+ *  - Distant warm glowing red-brick "পাকা ঘর" visible through freezing tin dhekighor window!
  * =========================================================================
  */
 const Thumbnail6Dhekighor: React.FC = () => {
@@ -704,50 +709,208 @@ const Thumbnail6Dhekighor: React.FC = () => {
       <svg width={1920} height={1080} viewBox="0 0 1920 1080">
         <SharedTextureDefs />
         <defs>
-          <radialGradient id="t6TorchHalo" cx="68%" cy="68%" r="42%">
-            <stop offset="0%" stopColor="#FFF0B8" stopOpacity="0.4" />
-            <stop offset="55%" stopColor="#6AA6E8" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="#070B12" stopOpacity="0" />
+          <linearGradient id="t6TinWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#141E2B" />
+            <stop offset="65%" stopColor="#1D2A3A" />
+            <stop offset="100%" stopColor="#111821" />
+          </linearGradient>
+          <linearGradient id="t6MudFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#262528" />
+            <stop offset="100%" stopColor="#121216" />
+          </linearGradient>
+          <linearGradient id="t6TorchCone" x1="100%" y1="30%" x2="0%" y2="85%">
+            <stop offset="0%" stopColor="#FFF6CC" stopOpacity="0.62" />
+            <stop offset="55%" stopColor="#FFE89E" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#FFE89E" stopOpacity="0.0" />
+          </linearGradient>
+          <radialGradient id="t6FaceSpot" cx="67%" cy="66%" r="34%">
+            <stop offset="0%" stopColor="#FFF1C2" stopOpacity="0.34" />
+            <stop offset="55%" stopColor="#94B4D4" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#090E16" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="t6BrickWindowGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFD27A" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#FF9E3D" stopOpacity="0" />
+          </radialGradient>
+          <filter id="t6SoftShadow" x="-20%" y="-20%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="10" stdDeviation="12" floodColor="#000000" floodOpacity="0.72" />
+          </filter>
         </defs>
 
-        {/* Actual DhekighorSet shifted right so Ma curled by cold hearth fills right hero zone! */}
-        <g transform="translate(360, -20) scale(1.1)">
-          <DhekighorSet mood="winter_night" frame={24} showTorchBeam={true}>
-            {/* Curled elderly Ma by dead cold hearth clutching her white bundle with blue wool glimpse */}
-            <MaRig
-              x={945}
-              y={805}
-              scale={1.85}
-              facing="left"
-              age="elderly"
-              posture="curled"
-              expression="sad"
-              holdingBundle={true}
-              frame={24}
-            />
-            <AsthmaInhaler x={825} y={880} scale={1.25} rotation={-38} mode="empty" />
-          </DhekighorSet>
+        {/* CORRUGATED RUSTY TIN DHEKIGHOR WALL & COLD MUD FLOOR */}
+        <rect x={0} y={0} width={1920} height={635} fill="url(#t6TinWall)" />
+        {Array.from({ length: 24 }).map((_, i) => (
+          <g key={i}>
+            <line x1={820 + i * 48} y1={0} x2={820 + i * 48} y2={635} stroke="#2C3E52" strokeOpacity={0.34} strokeWidth="4" />
+            <line x1={844 + i * 48} y1={0} x2={844 + i * 48} y2={635} stroke="#0B1119" strokeOpacity={0.45} strokeWidth="3" />
+          </g>
+        ))}
+        {/* Horizontal rusted timber wall purlin */}
+        <rect x={800} y={485} width={1120} height={24} fill="#2B211A" stroke="#0F0B08" strokeWidth="3" />
+        {/* Cold dark mud dhekighor floor */}
+        <rect x={0} y={620} width={1920} height={460} fill="url(#t6MudFloor)" />
+        <rect x={0} y={620} width={1920} height={460} fill="url(#earthCourtyardTex)" opacity={0.35} />
+
+        {/* OPEN WOODEN DHEKIGHOR WINDOW SHOWING WARM LIT RED-BRICK "পাকা ঘর" OUTSIDE IN WINTER FOG! */}
+        <g transform="translate(1155, 118)">
+          <rect x={0} y={0} width={355} height={255} rx={4} fill="#121C2C" stroke="#241911" strokeWidth="10" />
+          {/* Foggy night sky & coconut palm silhouette */}
+          <rect x={6} y={6} width={343} height={243} fill="#18273B" />
+          {/* Distant warm brick house ("পাকা ঘর") glowing cozily inside! */}
+          <rect x={44} y={88} width={262} height={155} fill="#6E3B2B" stroke="#26130E" strokeWidth="3" />
+          <rect x={34} y={72} width={282} height={22} fill="#4A271C" stroke="#1E100C" strokeWidth="2.5" />
+          {/* Two warm glowing yellow windows inside the sons' cozy brick house! */}
+          <circle cx={115} cy={156} r={75} fill="url(#t6BrickWindowGlow)" />
+          <circle cx={238} cy={156} r={75} fill="url(#t6BrickWindowGlow)" />
+          <rect x={85} y={124} width={62} height={66} fill="#FFD678" stroke="#361E12" strokeWidth="3.5" />
+          <line x1={116} y1={124} x2={116} y2={190} stroke="#361E12" strokeWidth="3" />
+          <line x1={85} y1={157} x2={147} y2={157} stroke="#361E12" strokeWidth="3" />
+          <rect x={208} y={124} width={62} height={66} fill="#FFD678" stroke="#361E12" strokeWidth="3.5" />
+          <line x1={239} y1={124} x2={239} y2={190} stroke="#361E12" strokeWidth="3" />
+          <line x1={208} y1={157} x2={270} y2={157} stroke="#361E12" strokeWidth="3" />
+          {/* Dhekighor wooden window grille bars */}
+          {[90, 178, 266].map((gx) => (
+            <line key={gx} x1={gx} y1={0} x2={gx} y2={255} stroke="#1D1510" strokeWidth="7" />
+          ))}
+          <line x1={0} y1={128} x2={355} y2={128} stroke="#1D1510" strokeWidth="7" />
         </g>
 
-        {/* Warm flashlight + icy rim contrast */}
-        <rect x={0} y={0} width={1920} height={1080} fill="url(#t6TorchHalo)" />
+        {/* TRADITIONAL WOODEN DHEKI (ঢেঁকি) BEAM IN MIDGROUND LEFT-RIGHT FOR INSTANT LOCATION RECOGNITION */}
+        <g transform="translate(960, 560)" opacity={0.78}>
+          <rect x={140} y={-28} width={480} height={38} rx={6} transform="rotate(-6, 380, -10)" fill="#4A3626" stroke="#18100A" strokeWidth="4" />
+          <rect x={465} y={-12} width={34} height={95} rx={4} fill="#3A291C" stroke="#160E09" strokeWidth="3.5" />
+          <rect x={165} y={24} width={26} height={72} fill="#36261A" stroke="#160E09" strokeWidth="3.5" />
+        </g>
 
-        {/* Shocked Rasel shining flashlight from right edge! */}
-        <RaselRig
-          x={1725}
-          y={1045}
-          scale={2.05}
-          facing="left"
-          expression="shocked"
-          armPose="torch_down"
-          torchAngleDeg={26}
-          torchBeamLength={520}
-          frame={24}
-        />
+        {/* ===================================================================== */}
+        {/* HERO FOREGROUND: DEAD COLD CLAY HEARTH (মাটির চুলা) + GREY ASH        */}
+        {/* ===================================================================== */}
+        <g transform="translate(1070, 865)">
+          <ellipse cx={0} cy={46} rx={165} ry={66} fill="#0A0D12" fillOpacity={0.62} />
+          {/* Cracked clay hearth rim */}
+          <ellipse cx={0} cy={14} rx={152} ry={62} fill="#5C5047" stroke="#1D1714" strokeWidth="5" />
+          {/* Cold dead pale-grey ash pit */}
+          <ellipse cx={0} cy={12} rx={118} ry={45} fill="#8F969C" stroke="#363B40" strokeWidth="3" />
+          <ellipse cx={-12} cy={14} rx={86} ry={30} fill="#A7AEB5" fillOpacity={0.72} />
+          {/* Dead black burnt firewood charcoal pieces */}
+          <rect x={-48} y={-2} width={68} height={15} rx={4} transform="rotate(-14, -14, 6)" fill="#24272B" stroke="#101214" strokeWidth="2.5" />
+          <rect x={-16} y={10} width={58} height={13} rx={4} transform="rotate(18, 12, 16)" fill="#1E2124" stroke="#0E1012" strokeWidth="2.5" />
+        </g>
 
-        {/* Top-right red ৩১ ডিসেম্বর calendar tag */}
-        <g transform="translate(1748, 134) rotate(4)">
+        {/* ===================================================================== */}
+        {/* HERO FOREGROUND: LIFELESS ELDERLY MA LYING STILL ON COLD FLOOR        */}
+        {/* HUGE, CRYSTAL-CLEAR, UNMISTAKABLY PASSED AWAY EVEN ON TINY MOBILE!    */}
+        {/* ===================================================================== */}
+        <g transform="translate(1315, 760)" filter="url(#t6SoftShadow)">
+          {/* Cold contact shadow beneath lifeless body */}
+          <ellipse cx={12} cy={156} rx={320} ry={58} fill="#080B10" fillOpacity={0.68} />
+
+          {/* Thin torn jute/straw mat (চট) on mud floor */}
+          <polygon points="-285,112 315,82 340,172 -260,204" fill="#5A4B38" stroke="#1D160E" strokeWidth="3.5" />
+
+          {/* LIFELESS FRAIL BODY DRAPED IN WHITE WIDOW'S SARI (shroud-like stillness!) */}
+          <path
+            d="M-65 -28
+               C25 -66, 175 -62, 265 -14
+               C312 12, 326 68, 294 114
+               C254 152, 118 158, -28 148
+               C-118 140, -158 92, -138 38
+               C-124 2, -100 -12, -65 -28 Z"
+            fill="#C9D0D4"
+            stroke="#222A32"
+            strokeWidth="4.5"
+            strokeLinejoin="round"
+          />
+          {/* Subtle widow sari border & still drapery folds */}
+          <path
+            d="M-38 -20 C48 22, 152 44, 272 28 M-94 56 C18 82, 148 92, 274 78"
+            fill="none"
+            stroke="#8B969E"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          <path d="M22 -52 C74 -8, 110 56, 108 146" fill="none" stroke="#9EA8B0" strokeWidth="4" opacity={0.65} />
+
+          {/* Bare lifeless pale feet peeking out right hem */}
+          <ellipse cx={302} cy={98} rx={34} ry={17} transform="rotate(14, 302, 98)" fill="#9AA5AC" stroke="#222A32" strokeWidth="3.5" />
+
+          {/* WHITE CLOTH BUNDLE (পুটলি) WITH GLIMPSE OF BLUE WOOL SWEATER TUCKED AGAINST CHEST! */}
+          <g transform="translate(55, 96)">
+            <ClothBundle x={0} y={0} scale={1.72} fuller={true} glimpseBlueWool={true} />
+          </g>
+
+          {/* COLD LIFELESS SEAMLESS 1-PIECE HAND EXTENDED LIMP INTO THE COLD GREY HEARTH ASH! */}
+          <ColdElderlyHand
+            x={-165}
+            y={104}
+            scale={0.78}
+            rotation={174}
+            gripMode="resting_ash"
+            palette="coldDead"
+            showSariCuff={true}
+          />
+
+          {/* FALLEN EMPTY BLUE ASTHMA INHALER JUST INCHES FROM HER STILL LIFELESS FINGERS! */}
+          <AsthmaInhaler x={-264} y={145} scale={1.5} rotation={-48} mode="empty" />
+
+          {/* ================================================================= */}
+          {/* LARGE CRYSTAL-CLEAR PALE LIFELESS HEAD & PEACEFULLY CLOSED EYES!  */}
+          {/* ================================================================= */}
+          <g transform="translate(-108, -8) rotate(-14)">
+            {/* White sari headscarf (ঘোমটা) cradling head */}
+            <path
+              d="M-84 -10 C-88 -82, 54 -96, 86 -36 C106 4, 96 68, 46 84 C-16 96, -78 60, -84 -10 Z"
+              fill="#D4DCE0"
+              stroke="#222A32"
+              strokeWidth="4.5"
+            />
+            {/* Silver-grey hairline tucked under sari */}
+            <path d="M-54 -44 C-16 -64, 38 -56, 56 -22 C28 -36, -18 -38, -54 -44 Z" fill="#9AA4AC" />
+
+            {/* Pale cold bluish-grey elderly face contour */}
+            <path
+              d="M-64 -26 C-68 38, -26 78, 22 76 C66 72, 82 28, 72 -18 C64 -54, -4 -66, -42 -48 C-56 -40, -62 -34, -64 -26 Z"
+              fill="#BAC2C6"
+              stroke="#242C34"
+              strokeWidth="4"
+            />
+            {/* Hollow sunken cheek shadow & age lines showing cold lifelessness */}
+            <path d="M-46 18 C-34 46, -6 62, 24 62" fill="none" stroke="#859098" strokeWidth="4.5" opacity={0.6} strokeLinecap="round" />
+            <path d="M-38 -24 Q-16 -32 4 -24 M20 -24 Q40 -32 56 -22" fill="none" stroke="#5A646C" strokeWidth="3.5" strokeLinecap="round" />
+
+            {/* UNMISTAKABLY CLOSED LIFELESS EYES (thick peaceful downward curved shut lids!) */}
+            <path d="M-38 -2 Q-18 14 2 -2" fill="none" stroke="#1E242B" strokeWidth="5.2" strokeLinecap="round" />
+            <path d="M22 -2 Q40 13 58 -3" fill="none" stroke="#1E242B" strokeWidth="5.2" strokeLinecap="round" />
+            {/* Dark under-eye hollows */}
+            <path d="M-34 10 Q-18 19 -2 10 M25 10 Q40 18 54 9" fill="none" stroke="#7A8690" strokeWidth="2.8" opacity={0.65} strokeLinecap="round" />
+
+            {/* Nose & slightly parted cold pale lips */}
+            <path d="M12 -6 L8 22 L18 25" fill="none" stroke="#4D5760" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M-6 44 Q12 38 30 44 Q12 52 -6 44 Z" fill="#8A949E" stroke="#363E46" strokeWidth="2.6" />
+          </g>
+        </g>
+
+        {/* DRAMATIC WARM FLASHLIGHT CONE SHINING FROM RASEL ON RIGHT STRAIGHT ONTO MA'S LIFELESS FACE! */}
+        <polygon points="1648,548 1015,610 1055,955 1662,586" fill="url(#t6TorchCone)" />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t6FaceSpot)" />
+
+        {/* SHOCKED WEEPING RASEL KNEELING / STANDING ON RIGHT HOLDING TORCH (CLEAR OF MA'S FACE!) */}
+        <g>
+          <RaselRig
+            x={1758}
+            y={1048}
+            scale={2.12}
+            facing="left"
+            expression="crying"
+            armPose="torch_down"
+            torchAngleDeg={12}
+            torchBeamLength={0}
+            frame={24}
+          />
+        </g>
+
+        {/* TOP-RIGHT BOLD RED CALENDAR DATE TAG ("৩১ ডিসেম্বর") */}
+        <g transform="translate(1748, 132) rotate(4)" filter="url(#t6SoftShadow)">
           <rect x={-110} y={-74} width={220} height={148} rx={14} fill="#F7F2E6" stroke="#261A14" strokeWidth="5" />
           <path d="M-110 -60 Q-110 -74 -96 -74 L96 -74 Q110 -74 110 -60 L110 -22 L-110 -22 Z" fill="#B91C1C" />
           <text x={0} y={-38} textAnchor="middle" fill="#FFFFFF" fontSize={25} fontWeight={800} fontFamily="'Noto Sans Bengali', sans-serif">
@@ -763,11 +926,11 @@ const Thumbnail6Dhekighor: React.FC = () => {
           subLines={["বুড়ি মার গায়ে নাকি মরা মাইনষের গন্ধ", "৩১ তারিখে দরজা খুললো না কেউ!"]}
           badgeText="পুরা গল্প"
           badgeWidth={248}
-          headlineSize={94}
+          headlineSize={96}
           subSize={48}
-          darkWidthPct={56}
+          darkWidthPct={53}
         />
-        <PaperGrainOverlay opacity={0.045} />
+        <PaperGrainOverlay opacity={0.04} />
       </svg>
     </AbsoluteFill>
   );
