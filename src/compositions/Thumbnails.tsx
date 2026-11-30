@@ -785,116 +785,145 @@ const Thumbnail6Dhekighor: React.FC = () => {
         {/* ===================================================================== */}
         {/* HERO FOREGROUND: DEAD COLD CLAY HEARTH (মাটির চুলা) + GREY ASH        */}
         {/* ===================================================================== */}
-        <g transform="translate(1070, 865)">
-          <ellipse cx={0} cy={46} rx={165} ry={66} fill="#0A0D12" fillOpacity={0.62} />
-          {/* Cracked clay hearth rim */}
-          <ellipse cx={0} cy={14} rx={152} ry={62} fill="#5C5047" stroke="#1D1714" strokeWidth="5" />
-          {/* Cold dead pale-grey ash pit */}
-          <ellipse cx={0} cy={12} rx={118} ry={45} fill="#8F969C" stroke="#363B40" strokeWidth="3" />
-          <ellipse cx={-12} cy={14} rx={86} ry={30} fill="#A7AEB5" fillOpacity={0.72} />
-          {/* Dead black burnt firewood charcoal pieces */}
-          <rect x={-48} y={-2} width={68} height={15} rx={4} transform="rotate(-14, -14, 6)" fill="#24272B" stroke="#101214" strokeWidth="2.5" />
-          <rect x={-16} y={10} width={58} height={13} rx={4} transform="rotate(18, 12, 16)" fill="#1E2124" stroke="#0E1012" strokeWidth="2.5" />
+        <g transform="translate(1055, 895)">
+          <ellipse cx={0} cy={42} rx={148} ry={58} fill="#0A0D12" fillOpacity={0.62} />
+          <ellipse cx={0} cy={12} rx={138} ry={54} fill="#5C5047" stroke="#1D1714" strokeWidth="4.5" />
+          <ellipse cx={0} cy={10} rx={104} ry={39} fill="#8F969C" stroke="#363B40" strokeWidth="3" />
+          <ellipse cx={-10} cy={12} rx={76} ry={26} fill="#A7AEB5" fillOpacity={0.72} />
+          <rect x={-44} y={-2} width={60} height={13} rx={4} transform="rotate(-14, -14, 5)" fill="#24272B" stroke="#101214" strokeWidth="2.5" />
+          <rect x={-14} y={8} width={52} height={11} rx={4} transform="rotate(18, 12, 14)" fill="#1E2124" stroke="#0E1012" strokeWidth="2.5" />
         </g>
 
         {/* ===================================================================== */}
         {/* HERO FOREGROUND: LIFELESS ELDERLY MA LYING STILL ON COLD FLOOR        */}
-        {/* HUGE, CRYSTAL-CLEAR, UNMISTAKABLY PASSED AWAY EVEN ON TINY MOBILE!    */}
+        {/* NATURAL FILM PROPORTIONS + CLEAR CLOSED EYES + PROPORTIONATE HAND!    */}
         {/* ===================================================================== */}
-        <g transform="translate(1315, 760)" filter="url(#t6SoftShadow)">
-          {/* Cold contact shadow beneath lifeless body */}
-          <ellipse cx={12} cy={156} rx={320} ry={58} fill="#080B10" fillOpacity={0.68} />
+        <g transform="translate(1315, 790)" filter="url(#t6SoftShadow)">
+          {/* Soft grounded shadow & thin torn straw mat (পাটি/চট) */}
+          <ellipse cx={16} cy={128} rx={305} ry={52} fill="#080B10" fillOpacity={0.65} />
+          <polygon points="-245,86 310,64 330,148 -225,172" fill="#5A4B38" stroke="#1D160E" strokeWidth="3.5" />
 
-          {/* Thin torn jute/straw mat (চট) on mud floor */}
-          <polygon points="-285,112 315,82 340,172 -260,204" fill="#5A4B38" stroke="#1D160E" strokeWidth="3.5" />
-
-          {/* LIFELESS FRAIL BODY DRAPED IN WHITE WIDOW'S SARI (shroud-like stillness!) */}
+          {/* NATURAL SLENDER LIFELESS FIGURE DRAPED IN WHITE WIDOW SARI */}
+          {/* Lower legs & sari hem extending right */}
           <path
-            d="M-65 -28
-               C25 -66, 175 -62, 265 -14
-               C312 12, 326 68, 294 114
-               C254 152, 118 158, -28 148
-               C-118 140, -158 92, -138 38
-               C-124 2, -100 -12, -65 -28 Z"
-            fill="#C9D0D4"
-            stroke="#222A32"
-            strokeWidth="4.5"
+            d="M42 26
+               C112 22, 196 34, 266 56
+               C278 60, 282 96, 266 108
+               C196 122, 108 126, 22 122 Z"
+            fill="#C9CFD3"
+            stroke="#222930"
+            strokeWidth="4"
             strokeLinejoin="round"
           />
-          {/* Subtle widow sari border & still drapery folds */}
+          {/* Still pale bare feet peeking naturally from right sari hem */}
           <path
-            d="M-38 -20 C48 22, 152 44, 272 28 M-94 56 C18 82, 148 92, 274 78"
-            fill="none"
-            stroke="#8B969E"
-            strokeWidth="5"
-            strokeLinecap="round"
+            d="M266 64 C288 54, 306 62, 304 78 C302 92, 284 96, 266 94 Z"
+            fill="#A8A199"
+            stroke="#222930"
+            strokeWidth="3.2"
           />
-          <path d="M22 -52 C74 -8, 110 56, 108 146" fill="none" stroke="#9EA8B0" strokeWidth="4" opacity={0.65} />
+          <path
+            d="M264 88 C286 84, 302 94, 298 108 C294 118, 276 118, 262 110 Z"
+            fill="#9B948C"
+            stroke="#222930"
+            strokeWidth="3.2"
+          />
 
-          {/* Bare lifeless pale feet peeking out right hem */}
-          <ellipse cx={302} cy={98} rx={34} ry={17} transform="rotate(14, 302, 98)" fill="#9AA5AC" stroke="#222A32" strokeWidth="3.5" />
+          {/* Slender torso & shoulder draped in white sari + grey widow border */}
+          <path
+            d="M-92 16
+               C-52 -16, 18 -14, 68 18
+               C84 28, 86 116, 54 124
+               C-14 134, -84 126, -112 96
+               C-126 78, -116 34, -92 16 Z"
+            fill="#D4D9DC"
+            stroke="#222930"
+            strokeWidth="4.2"
+            strokeLinejoin="round"
+          />
+          {/* Subtle grey widow sari border running diagonally across chest & length */}
+          <path d="M-74 14 C-18 52, 48 86, 165 84" fill="none" stroke="#8C959C" strokeWidth="6" strokeLinecap="round" />
+          <path d="M98 44 C156 54, 214 66, 264 76" fill="none" stroke="#9AA3AA" strokeWidth="3.5" opacity={0.65} />
 
-          {/* WHITE CLOTH BUNDLE (পুটলি) WITH GLIMPSE OF BLUE WOOL SWEATER TUCKED AGAINST CHEST! */}
-          <g transform="translate(55, 96)">
-            <ClothBundle x={0} y={0} scale={1.72} fuller={true} glimpseBlueWool={true} />
+          {/* Small frail left arm resting across chest beside white cloth bundle */}
+          <path
+            d="M-46 32 C-16 56, 24 72, 62 74 C72 75, 76 92, 62 96 C16 100, -34 86, -66 56 Z"
+            fill="#DCE0E3"
+            stroke="#222930"
+            strokeWidth="3.8"
+            strokeLinejoin="round"
+          />
+
+          {/* WHITE CLOTH BUNDLE (পুটলি) WITH GLIMPSE OF BLUE WOOL SWEATER CLUTCHED AT CHEST! */}
+          <g transform="translate(88, 66)">
+            <ClothBundle x={0} y={0} scale={1.32} fuller={true} glimpseBlueWool={true} />
           </g>
 
-          {/* COLD LIFELESS SEAMLESS 1-PIECE HAND EXTENDED LIMP INTO THE COLD GREY HEARTH ASH! */}
+          {/* NATURAL PROPORTIONATE RIGHT ARM & LIFELESS HAND EXTENDED INTO COLD ASH HEARTH! */}
+          <path
+            d="M-104 68 C-144 82, -176 92, -206 96 L-202 122 C-168 122, -134 114, -96 102 Z"
+            fill="#D1D6D9"
+            stroke="#222930"
+            strokeWidth="3.8"
+          />
           <ColdElderlyHand
-            x={-165}
-            y={104}
-            scale={0.78}
-            rotation={174}
+            x={-222}
+            y={110}
+            scale={0.32}
+            rotation={176}
             gripMode="resting_ash"
             palette="coldDead"
-            showSariCuff={true}
+            showSariCuff={false}
           />
 
-          {/* FALLEN EMPTY BLUE ASTHMA INHALER JUST INCHES FROM HER STILL LIFELESS FINGERS! */}
-          <AsthmaInhaler x={-264} y={145} scale={1.5} rotation={-48} mode="empty" />
+          {/* FALLEN EMPTY BLUE ASTHMA INHALER JUST INCHES FROM HER STILL FINGERTIPS! */}
+          <AsthmaInhaler x={-282} y={136} scale={1.25} rotation={-46} mode="empty" />
 
           {/* ================================================================= */}
-          {/* LARGE CRYSTAL-CLEAR PALE LIFELESS HEAD & PEACEFULLY CLOSED EYES!  */}
+          {/* AUTHENTIC FILM-STYLE ELDERLY MA HEAD (PALE COLD, EYES SHUT!)      */}
           {/* ================================================================= */}
-          <g transform="translate(-108, -8) rotate(-14)">
-            {/* White sari headscarf (ঘোমটা) cradling head */}
+          <g transform="translate(-142, 34) rotate(-82)">
+            {/* Silver hair bun at back of head */}
+            <ellipse cx={-4} cy={-64} rx={24} ry={18} fill="#B8C0C6" stroke="#222930" strokeWidth="3.5" />
+            {/* White widow's sari headscarf (ঘোমটা) wrapping naturally around face */}
             <path
-              d="M-84 -10 C-88 -82, 54 -96, 86 -36 C106 4, 96 68, 46 84 C-16 96, -78 60, -84 -10 Z"
-              fill="#D4DCE0"
-              stroke="#222A32"
-              strokeWidth="4.5"
+              d="M-54 14 C-58 -48, -32 -78, 0 -78 C36 -78, 58 -46, 54 18 C52 52, 26 70, 0 70 C-28 70, -52 52, -54 14 Z"
+              fill="#D8DEE2"
+              stroke="#222930"
+              strokeWidth="4.2"
             />
-            {/* Silver-grey hairline tucked under sari */}
-            <path d="M-54 -44 C-16 -64, 38 -56, 56 -22 C28 -36, -18 -38, -54 -44 Z" fill="#9AA4AC" />
-
-            {/* Pale cold bluish-grey elderly face contour */}
+            {/* Sculpted authentic film MaRig face contour (pale cold skin tone) */}
             <path
-              d="M-64 -26 C-68 38, -26 78, 22 76 C66 72, 82 28, 72 -18 C64 -54, -4 -66, -42 -48 C-56 -40, -62 -34, -64 -26 Z"
-              fill="#BAC2C6"
-              stroke="#242C34"
-              strokeWidth="4"
+              d="M-40 -14 C-42 30, -22 60, 2 62 C26 60, 44 28, 42 -16 C38 -46, 20 -58, 0 -58 C-22 -58, -38 -44, -40 -14 Z"
+              fill="#C4B9AE"
+              stroke="#242930"
+              strokeWidth="3.6"
             />
-            {/* Hollow sunken cheek shadow & age lines showing cold lifelessness */}
-            <path d="M-46 18 C-34 46, -6 62, 24 62" fill="none" stroke="#859098" strokeWidth="4.5" opacity={0.6} strokeLinecap="round" />
-            <path d="M-38 -24 Q-16 -32 4 -24 M20 -24 Q40 -32 56 -22" fill="none" stroke="#5A646C" strokeWidth="3.5" strokeLinecap="round" />
-
-            {/* UNMISTAKABLY CLOSED LIFELESS EYES (thick peaceful downward curved shut lids!) */}
-            <path d="M-38 -2 Q-18 14 2 -2" fill="none" stroke="#1E242B" strokeWidth="5.2" strokeLinecap="round" />
-            <path d="M22 -2 Q40 13 58 -3" fill="none" stroke="#1E242B" strokeWidth="5.2" strokeLinecap="round" />
-            {/* Dark under-eye hollows */}
-            <path d="M-34 10 Q-18 19 -2 10 M25 10 Q40 18 54 9" fill="none" stroke="#7A8690" strokeWidth="2.8" opacity={0.65} strokeLinecap="round" />
-
-            {/* Nose & slightly parted cold pale lips */}
-            <path d="M12 -6 L8 22 L18 25" fill="none" stroke="#4D5760" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M-6 44 Q12 38 30 44 Q12 52 -6 44 Z" fill="#8A949E" stroke="#363E46" strokeWidth="2.6" />
+            {/* Subtle silver hair edge peeking at forehead */}
+            <path d="M-34 -34 C-14 -52, 16 -52, 34 -34 C14 -42, -14 -42, -34 -34 Z" fill="#A6AEB4" />
+            {/* Subtle cold winter desaturation veil & hollow cheek shadow */}
+            <path
+              d="M-40 -14 C-42 30, -22 60, 2 62 C26 60, 44 28, 42 -16 C38 -46, 20 -58, 0 -58 C-22 -58, -38 -44, -40 -14 Z"
+              fill="#8DA6BC"
+              fillOpacity={0.2}
+            />
+            {/* Soft sad elderly brows */}
+            <path d="M-28 -22 Q-16 -28 -4 -20 M8 -20 Q20 -28 30 -22" fill="none" stroke="#4D4844" strokeWidth="3.2" strokeLinecap="round" />
+            {/* UNMISTAKABLY SHUT LIFELESS EYES (dark curved closed eyelids + faint under-eye crease!) */}
+            <path d="M-28 -4 Q-16 8 -4 -4" fill="none" stroke="#1A1E24" strokeWidth="4.6" strokeLinecap="round" />
+            <path d="M8 -4 Q20 8 30 -4" fill="none" stroke="#1A1E24" strokeWidth="4.6" strokeLinecap="round" />
+            <path d="M-24 6 Q-16 12 -8 6 M12 6 Q20 12 28 6" fill="none" stroke="#7A7674" strokeWidth="2.2" opacity={0.65} strokeLinecap="round" />
+            {/* Nose & still parted pale lips */}
+            <path d="M2 -8 L-2 14 L7 16" fill="none" stroke="#5A524C" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M-12 32 Q2 28 16 32 Q2 38 -12 32 Z" fill="#8C7E78" stroke="#363230" strokeWidth="2.4" />
           </g>
         </g>
 
-        {/* DRAMATIC WARM FLASHLIGHT CONE SHINING FROM RASEL ON RIGHT STRAIGHT ONTO MA'S LIFELESS FACE! */}
-        <polygon points="1648,548 1015,610 1055,955 1662,586" fill="url(#t6TorchCone)" />
+        {/* DRAMATIC FLASHLIGHT CONE ANCHORED EXACTLY AT RASEL'S TORCH NOZZLE (1592, 794) SWEEPING ACROSS MA'S FACE! */}
+        <polygon points="1592,782 1035,615 1015,985 1598,814" fill="url(#t6TorchCone)" />
         <rect x={0} y={0} width={1920} height={1080} fill="url(#t6FaceSpot)" />
 
-        {/* SHOCKED WEEPING RASEL KNEELING / STANDING ON RIGHT HOLDING TORCH (CLEAR OF MA'S FACE!) */}
+        {/* SHOCKED WEEPING RASEL STANDING ON RIGHT SHINING TORCH STRAIGHT AT MA (ZERO OVERLAP!) */}
         <g>
           <RaselRig
             x={1758}
