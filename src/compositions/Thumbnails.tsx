@@ -1071,10 +1071,21 @@ export const Thumbnails: React.FC = () => {
         continueRender(fontHandle);
       }
     };
-    const timer = setTimeout(finish, 6000);
+    const timer = setTimeout(finish, 12000);
     const loadFonts = async () => {
       try {
-        // Must pass actual Bengali glyphs so Chrome fetches the Bengali unicode-range woff2 subset!
+        const href =
+          "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&family=Noto+Sans+Bengali:wght@700;800;900&display=block";
+        if (!document.querySelector(`link[href="${href}"]`)) {
+          await new Promise<void>((resolve) => {
+            const link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = href;
+            link.onload = () => resolve();
+            link.onerror = () => resolve();
+            document.head.appendChild(link);
+          });
+        }
         const bnSample = "বুড়ি মার গায়ে মরা মাইনষের গন্ধ ৩১ পুরা গল্প ঢেঁকিঘর হরলিকস ২৪০০";
         await Promise.all([
           document.fonts.load("900 110px 'Noto Sans Bengali'", bnSample),
