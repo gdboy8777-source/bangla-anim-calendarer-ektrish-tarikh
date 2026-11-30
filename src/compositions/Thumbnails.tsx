@@ -726,8 +726,7 @@ const Thumbnail6Dhekighor: React.FC = () => {
               holdingBundle={true}
               frame={24}
             />
-            <ClothBundle x={845} y={848} scale={1.4} fuller={true} glimpseBlueWool={true} />
-            <AsthmaInhaler x={772} y={880} scale={1.2} rotation={-38} mode="empty" />
+            <AsthmaInhaler x={825} y={880} scale={1.25} rotation={-38} mode="empty" />
           </DhekighorSet>
         </g>
 
