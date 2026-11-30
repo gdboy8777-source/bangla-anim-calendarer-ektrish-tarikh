@@ -717,7 +717,7 @@ const CompetitorViralOverlay: React.FC<{
   badgeWidth = 264,
   leftDarkStop = 44,
 }) => {
-  const subStartY = 428;
+  const subStartY = 440;
   const subGap = Math.round(subSize * 1.32);
   const badgeY = subStartY + (subLines.length - 1) * subGap + 78;
 
@@ -748,14 +748,14 @@ const CompetitorViralOverlay: React.FC<{
       <rect x={0} y={0} width={1920} height={1080} fill="url(#compLeftFade)" />
       <rect x={0} y={0} width={1920} height={1080} fill="url(#compTopScrim)" />
 
-      {/* GIANT FULL-WIDTH TOP GOLD HEADLINE (150-178px!) */}
+      {/* GIANT FULL-WIDTH TOP GOLD HEADLINE (150-196px!) */}
       <g filter="url(#compHeavyShadow)">
         <text
           x={68}
-          y={204}
+          y={220}
           fill="#FFDC52"
           stroke="#140900"
-          strokeWidth="15"
+          strokeWidth="16"
           paintOrder="stroke fill"
           strokeLinejoin="round"
           fontSize={topHeadlineSize}
@@ -1019,7 +1019,15 @@ const BrightDhekighorViralScene: React.FC<{ calendarPos: "topRight" | "wallMid" 
         </g>
       </g>
 
-      {/* WARM GOLDEN TORCH SPOTLIGHT ILLUMINATING MA'S FACE & WHITE SARI */}
+      {/* WARM GOLDEN TORCH BEAM FROM RASEL'S FLASHLIGHT + AMBIENT GLOW ON MA'S FACE & SARI */}
+      <defs>
+        <linearGradient id="t6v3TorchCone" x1="100%" y1="32%" x2="0%" y2="80%">
+          <stop offset="0%" stopColor="#FFF7CC" stopOpacity="0.62" />
+          <stop offset="52%" stopColor="#FFE694" stopOpacity="0.26" />
+          <stop offset="100%" stopColor="#FFE694" stopOpacity="0.0" />
+        </linearGradient>
+      </defs>
+      <polygon points="1548,790 960,595 940,1010 1554,826" fill="url(#t6v3TorchCone)" />
       <rect x={0} y={0} width={1920} height={1080} fill="url(#t6v3WarmSpot)" />
 
       {/* LARGE WEEPING SHOCKED RASEL (SCALE 2.48!) SHINING TORCH STRAIGHT AT MA */}
@@ -1032,7 +1040,7 @@ const BrightDhekighorViralScene: React.FC<{ calendarPos: "topRight" | "wallMid" 
           expression="crying"
           armPose="torch_down"
           torchAngleDeg={22}
-          torchBeamLength={290}
+          torchBeamLength={0}
           frame={24}
         />
       </g>
@@ -1070,7 +1078,7 @@ const BrightDhekighorViralScene: React.FC<{ calendarPos: "topRight" | "wallMid" 
 /**
  * =========================================================================
  * THUMBNAIL 6 (v3 — COMPETITOR-SCALE VIRAL OPTION A):
- * GIANT TOP GOLD "মা মরলো ঢেঁকিঘরে!" (174px!) + HUGE WHITE "দুই ছেলের পাকা ঘর, / মার গায়ে নাকি মরা গন্ধ!" (84px!)
+ * GIANT EDGE-TO-EDGE TOP GOLD "মা মরলো ঢেঁকিঘরে!" (196px!) + HUGE WHITE "দুই ছেলের পাকা ঘর, / মার গায়ে নাকি মরা গন্ধ!" (90px!)
  * =========================================================================
  */
 const Thumbnail6Dhekighor: React.FC = () => {
@@ -1078,17 +1086,17 @@ const Thumbnail6Dhekighor: React.FC = () => {
     <AbsoluteFill>
       <svg width={1920} height={1080} viewBox="0 0 1920 1080">
         <SharedTextureDefs />
-        <BrightDhekighorViralScene calendarPos="topRight" />
+        <BrightDhekighorViralScene calendarPos="wallMid" />
         <CompetitorViralOverlay
           topHeadline="মা মরলো ঢেঁকিঘরে!"
-          topHeadlineSize={174}
+          topHeadlineSize={196}
           subLines={["দুই ছেলের পাকা ঘর,", "মার গায়ে নাকি মরা গন্ধ!"]}
-          subSize={84}
+          subSize={90}
           badgeText="পুরা গল্প"
-          badgeWidth={268}
-          leftDarkStop={45}
+          badgeWidth={276}
+          leftDarkStop={46}
         />
-        <PaperGrainOverlay opacity={0.035} />
+        <PaperGrainOverlay opacity={0.03} />
       </svg>
     </AbsoluteFill>
   );
@@ -1097,7 +1105,7 @@ const Thumbnail6Dhekighor: React.FC = () => {
 /**
  * =========================================================================
  * THUMBNAIL 10 (v3 — COMPETITOR-SCALE VIRAL OPTION B):
- * GIANT EDGE-TO-EDGE TOP GOLD "বুড়ি মার গায়ে মরা গন্ধ!" (154px!) + HUGE WHITE "দুই ছেলের পাকা ঘর, / মা মরলো ঢেঁকিঘরে!" (86px!)
+ * GIANT EDGE-TO-EDGE TOP GOLD "বুড়ি মার গায়ে মরা গন্ধ!" (174px!) + HUGE WHITE "দুই ছেলের পাকা ঘর, / মা মরলো ঢেঁকিঘরে!" (92px!)
  * =========================================================================
  */
 const Thumbnail10DhekighorGondho: React.FC = () => {
@@ -1108,14 +1116,14 @@ const Thumbnail10DhekighorGondho: React.FC = () => {
         <BrightDhekighorViralScene calendarPos="wallMid" />
         <CompetitorViralOverlay
           topHeadline="বুড়ি মার গায়ে মরা গন্ধ!"
-          topHeadlineSize={154}
+          topHeadlineSize={174}
           subLines={["দুই ছেলের পাকা ঘর,", "মা মরলো ঢেঁকিঘরে!"]}
-          subSize={86}
+          subSize={92}
           badgeText="পুরা গল্প"
-          badgeWidth={268}
-          leftDarkStop={44}
+          badgeWidth={276}
+          leftDarkStop={45}
         />
-        <PaperGrainOverlay opacity={0.035} />
+        <PaperGrainOverlay opacity={0.03} />
       </svg>
     </AbsoluteFill>
   );
