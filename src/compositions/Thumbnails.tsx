@@ -714,10 +714,12 @@ export const Thumbnails: React.FC = () => {
     const timer = setTimeout(finish, 6000);
     const loadFonts = async () => {
       try {
+        // Must pass actual Bengali glyphs so Chrome fetches the Bengali unicode-range woff2 subset!
+        const bnSample = "বুড়ি মার গায়ে মরা মাইনষের গন্ধ ৩১ পুরা গল্প";
         await Promise.all([
-          document.fonts.load("900 110px 'Noto Sans Bengali'"),
-          document.fonts.load("800 54px 'Noto Sans Bengali'"),
-          document.fonts.load("700 42px 'Noto Sans Bengali'"),
+          document.fonts.load("900 110px 'Noto Sans Bengali'", bnSample),
+          document.fonts.load("800 54px 'Noto Sans Bengali'", bnSample),
+          document.fonts.load("700 42px 'Noto Sans Bengali'", bnSample),
         ]);
         await document.fonts.ready;
       } catch {
