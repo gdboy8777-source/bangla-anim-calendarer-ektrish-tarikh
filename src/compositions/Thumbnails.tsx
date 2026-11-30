@@ -512,10 +512,192 @@ const Thumbnail3EktrishBhat: React.FC = () => {
 };
 
 /**
- * Master 3-frame YouTube Thumbnail Composition (`id="Thumbnails"`):
+ * =========================================================================
+ * THUMBNAIL 4: "বুড়ি মার গায়ে মরা মাইনষের গন্ধ!" (Sweater Climax Heartbreak Twist!)
+ * =========================================================================
+ */
+const Thumbnail4GondhoSweater: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+        <SharedTextureDefs />
+        <defs>
+          <linearGradient id="t4NightBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#0C131D" />
+            <stop offset="52%" stopColor="#1B2E45" />
+            <stop offset="100%" stopColor="#0D1622" />
+          </linearGradient>
+          <radialGradient id="t4SweaterGlow" cx="70%" cy="74%" r="36%">
+            <stop offset="0%" stopColor="#70C2FF" stopOpacity="0.5" />
+            <stop offset="48%" stopColor="#2B6CB0" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#0C131D" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="t4FaceGlow" cx="76%" cy="30%" r="34%">
+            <stop offset="0%" stopColor="#FFE1A6" stopOpacity="0.36" />
+            <stop offset="100%" stopColor="#0C131D" stopOpacity="0" />
+          </radialGradient>
+          <filter id="t4PropShadow" x="-20%" y="-20%" width="150%" height="150%">
+            <feDropShadow dx="0" dy="14" stdDeviation="16" floodColor="#000000" floodOpacity="0.82" />
+          </filter>
+          <clipPath id="t4MaUpperClip">
+            <rect x={900} y={0} width={1020} height={740} />
+          </clipPath>
+        </defs>
+
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t4NightBg)" />
+        {Array.from({ length: 18 }).map((_, i) => (
+          <line key={i} x1={900 + i * 58} y1={0} x2={900 + i * 58} y2={1080} stroke="#314B68" strokeOpacity={0.24} strokeWidth="3" />
+        ))}
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t4FaceGlow)" />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t4SweaterGlow)" />
+
+        {/* UPPER-RIGHT: LARGE EXPRESSIVE WEEPING MA */}
+        <g clipPath="url(#t4MaUpperClip)">
+          <MaRig
+            x={1500}
+            y={1025}
+            scale={3.15}
+            facing="left"
+            age="elderly"
+            posture="standing"
+            expression="crying"
+            frame={24}
+          />
+        </g>
+
+        {/* LOWER-RIGHT: GLOWING WHITE SHROUD BUNDLE WITH BRAND-NEW BLUE WOOL SWEATER + 2 KNIT CAPS */}
+        <g transform="translate(1340, 775) scale(0.86)" filter="url(#t4PropShadow)">
+          <ellipse cx={0} cy={18} rx={365} ry={196} fill="#E6E0D3" stroke="#4D473E" strokeWidth="5.5" />
+          <ellipse cx={0} cy={12} rx={328} ry={168} fill="#F4EFE4" stroke="#ACA494" strokeWidth="2.5" />
+          <ellipse cx={0} cy={4} rx={240} ry={126} fill="#7CC4FF" fillOpacity={0.24} />
+          <BlueWoolSweater x={0} y={-8} scale={2.48} folded={false} showHanger={false} />
+          <g transform="translate(-222, 52) scale(1.24)">
+            <path d="M-40 16 C-38 -28, 38 -28, 40 16 Z" fill="#B87A42" stroke="#2D1B0C" strokeWidth="3.2" />
+            <rect x={-44} y={10} width={88} height={15} rx={6} fill="#965E2E" stroke="#2D1B0C" strokeWidth="2.8" />
+            <circle cx={0} cy={-24} r={10} fill="#DFAA6E" stroke="#2D1B0C" strokeWidth="2.2" />
+          </g>
+          <g transform="translate(222, 52) scale(1.24)">
+            <path d="M-40 16 C-38 -28, 38 -28, 40 16 Z" fill="#C46B5A" stroke="#2D1612" strokeWidth="3.2" />
+            <rect x={-44} y={10} width={88} height={15} rx={6} fill="#9E4E40" stroke="#2D1612" strokeWidth="2.8" />
+            <circle cx={0} cy={-24} r={10} fill="#E8A496" stroke="#2D1612" strokeWidth="2.2" />
+          </g>
+          <AsthmaInhaler x={-268} y={-68} scale={1.55} rotation={-26} mode="empty" />
+        </g>
+
+        {/* TOP-RIGHT RED CALENDAR DATE TAG ("৩১ ডিসেম্বর") */}
+        <g transform="translate(1748, 138) rotate(5)" filter="url(#t4PropShadow)">
+          <rect x={-114} y={-78} width={228} height={156} rx={14} fill="#F7F2E6" stroke="#261A14" strokeWidth="5" />
+          <path d="M-114 -64 Q-114 -78 -100 -78 L100 -78 Q114 -78 114 -64 L114 -24 L-114 -24 Z" fill="#B91C1C" />
+          <text x={0} y={-40} textAnchor="middle" fill="#FFFFFF" fontSize={26} fontWeight={800} fontFamily="'Noto Sans Bengali', sans-serif">
+            ডিসেম্বর
+          </text>
+          <text x={0} y={50} textAnchor="middle" fill="#D41313" fontSize={76} fontWeight={900} fontFamily="'Noto Sans Bengali', sans-serif">
+            ৩১
+          </text>
+        </g>
+
+        {/* LEFT COMPETITOR-STYLE VIRAL TYPOGRAPHY WITH SHOCKING LINE */}
+        <ViralTextOverlay
+          headlineLines={["বুড়ি মার গায়ে", "মরা মাইনষের গন্ধ!"]}
+          subLines={["তাই ছেলের নতুন সোয়েটারটা", "নিজের হাতেও ছুঁইলো না মা!"]}
+          badgeText="পুরা গল্প"
+          badgeWidth={248}
+          headlineSize={100}
+          subSize={50}
+          darkWidthPct={56}
+        />
+        <PaperGrainOverlay opacity={0.045} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * =========================================================================
+ * THUMBNAIL 5: "মার গায়ে মরা মাইনষের গন্ধ!" (Angry Daughter-in-Law vs Crying Ma + 31!)
+ * =========================================================================
+ */
+const Thumbnail5GondhoConflict: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+        <SharedTextureDefs />
+        <defs>
+          <radialGradient id="t5WarmSpot" cx="73%" cy="48%" r="48%">
+            <stop offset="0%" stopColor="#FFEBC2" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#0C0A08" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <g transform="translate(240, -18) scale(1.06)">
+          <VerandahSet
+            mood="memory_warm"
+            frame={24}
+            calendarCrossedUntil={30}
+            calendarMonth="ডিসেম্বর • পৌষ"
+            bundleFuller={true}
+            showBundleOnFloor={false}
+          >
+            <rect x={545} y={140} width={330} height={415} fill="#C4B69F" />
+            <rect x={545} y={140} width={330} height={415} fill="url(#plasterWallTex)" opacity={0.4} />
+          </VerandahSet>
+        </g>
+
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#t5WarmSpot)" />
+
+        {/* ANGRY RUNA pointing accusingly toward crying Ma */}
+        <RunaRig
+          x={1165}
+          y={1045}
+          scale={2.26}
+          facing="right"
+          expression="angry"
+          armPose="pointing"
+          frame={24}
+        />
+
+        {/* FRAIL ELDERLY MA sitting silently on bamboo bench */}
+        <MaRig
+          x={1635}
+          y={1055}
+          scale={2.24}
+          facing="left"
+          age="elderly"
+          posture="sitting"
+          seatStyle="bench"
+          expression="crying"
+          frame={24}
+        />
+
+        <ClothBundle x={1455} y={985} scale={1.55} fuller={true} glimpseBlueWool={true} />
+        <HorlicksJar x={1340} y={968} scale={1.48} />
+
+        {/* ONE HUGE CRISP WALL CALENDAR WITH GLOWING RED ৩১ */}
+        <HeroCalendar31Prop x={1615} y={258} scale={0.94} rotation={3} />
+
+        {/* LEFT COMPETITOR-STYLE VIRAL TYPOGRAPHY */}
+        <ViralTextOverlay
+          headlineLines={["মার গায়ে মরা", "মাইনষের গন্ধ!"]}
+          subLines={["ঘর থেকে বের কইরা দিলো বউ", "৩১ তারিখে মা যাবে কই?"]}
+          badgeText="পুরা গল্প"
+          badgeWidth={248}
+          headlineSize={112}
+          subSize={51}
+          darkWidthPct={56}
+        />
+        <PaperGrainOverlay opacity={0.04} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * Master 5-frame YouTube Thumbnail Composition (`id="Thumbnails"`):
  *  - Frame 0: Thumbnail 1 ("১৫ দিন কইরা মা ভাগ!")
  *  - Frame 1: Thumbnail 2 ("মরার আগে পুটলিতে কী?")
  *  - Frame 2: Thumbnail 3 ("মাসে তো ৩০ দিন!")
+ *  - Frame 3: Thumbnail 4 ("বুড়ি মার গায়ে মরা মাইনষের গন্ধ!" — Sweater Climax)
+ *  - Frame 4: Thumbnail 5 ("মার গায়ে মরা মাইনষের গন্ধ!" — Verandah Conflict + 31)
  */
 export const Thumbnails: React.FC = () => {
   const frame = useCurrentFrame();
@@ -558,8 +740,12 @@ export const Thumbnails: React.FC = () => {
         <Thumbnail1MaBhag />
       ) : frame === 1 ? (
         <Thumbnail2PutliteKi />
-      ) : (
+      ) : frame === 2 ? (
         <Thumbnail3EktrishBhat />
+      ) : frame === 3 ? (
+        <Thumbnail4GondhoSweater />
+      ) : (
+        <Thumbnail5GondhoConflict />
       )}
     </>
   );
