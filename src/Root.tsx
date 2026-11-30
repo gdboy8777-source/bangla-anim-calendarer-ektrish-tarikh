@@ -124,7 +124,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="Thumbnails"
         component={Thumbnails}
-        durationInFrames={9}
+        durationInFrames={10}
         fps={projectConfig.fps}
         width={projectConfig.width}
         height={projectConfig.height}
