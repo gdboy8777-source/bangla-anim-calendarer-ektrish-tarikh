@@ -306,9 +306,9 @@ export const ChannelBanner: React.FC = () => {
         <BengalBoat x={410} y={856} scale={1.15} flip={false} />
         <BengalBoat x={2130} y={848} scale={1.08} flip={true} />
 
-        {/* LEFT WING (Desktop/Tablet): Authentic Tin-Roofed Bangladeshi Village Home + Swaying Coconut Palms */}
+        {/* LEFT WING (Desktop/Tablet/TV): Authentic Tin-Roofed Bangladeshi Village Home + Organic Sloping Riverbank */}
         <g>
-          <path d="M0 895 C180 865, 360 880, 560 940 L560 1440 L0 1440 Z" fill="#181924" />
+          <path d="M0 895 C180 865, 360 882, 545 948 C465 1120, 380 1290, 310 1440 L0 1440 Z" fill="#181924" />
           {/* Village corrugated-tin cottage with warm glowing window */}
           <g transform="translate(150, 742)">
             <polygon points="-18,32 108,-18 238,32" fill="#2A222A" stroke="#110E14" strokeWidth="4" />
@@ -321,9 +321,9 @@ export const ChannelBanner: React.FC = () => {
           <PalmTree x={365} y={950} scale={0.96} flip={true} color="#1D202C" />
         </g>
 
-        {/* RIGHT WING (Desktop/Tablet): Traditional Village Banyan/Palms + Cozy Evening Cottage */}
+        {/* RIGHT WING (Desktop/Tablet/TV): Traditional Village Palms + Cozy Evening Cottage + Organic Riverbank */}
         <g>
-          <path d="M2560 890 C2360 865, 2180 885, 1990 945 L1990 1440 L2560 1440 Z" fill="#181924" />
+          <path d="M2560 890 C2360 865, 2180 885, 2005 948 C2085 1120, 2170 1290, 2245 1440 L2560 1440 Z" fill="#181924" />
           <g transform="translate(2215, 748)">
             <polygon points="-16,28 102,-20 220,28" fill="#2A222A" stroke="#110E14" strokeWidth="4" />
             <rect x={8} y={28} width={190} height={114} fill="#36282E" stroke="#110E14" strokeWidth="4" />
@@ -416,16 +416,16 @@ export const ChannelBanner: React.FC = () => {
 
           {/* BOTTOM ACTION ROW: YOUTUBE RED SUBSCRIBE PILL + WEEKLY SCHEDULE PILL */}
           <g transform="translate(4, 804)" filter="url(#cbDrop)">
-            {/* Crimson Subscribe Pill */}
-            <rect x={0} y={0} width={356} height={70} rx={35} fill="#D91E1E" stroke="#FF9B9B" strokeOpacity={0.38} strokeWidth="2.5" />
+            {/* Crimson Subscribe Pill with generous crisp padding */}
+            <rect x={0} y={0} width={422} height={70} rx={35} fill="#D91E1E" stroke="#FF9B9B" strokeOpacity={0.42} strokeWidth="2.5" />
             {/* White YouTube Play triangle inside pill */}
             <polygon points="34,21 34,49 58,35" fill="#FFFFFF" />
             <text
-              x={204}
-              y={47}
+              x={234}
+              y={46}
               textAnchor="middle"
               fill="#FFFFFF"
-              fontSize={31}
+              fontSize={29}
               fontWeight={800}
               fontFamily="'Noto Sans Bengali', 'Montserrat', sans-serif"
             >
@@ -434,23 +434,23 @@ export const ChannelBanner: React.FC = () => {
 
             {/* Warm translucent gold schedule badge */}
             <rect
-              x={380}
+              x={444}
               y={0}
-              width={485}
+              width={460}
               height={70}
               rx={35}
               fill="#1E1418"
-              fillOpacity={0.82}
+              fillOpacity={0.84}
               stroke="#FFD452"
-              strokeOpacity={0.72}
+              strokeOpacity={0.75}
               strokeWidth="2.5"
             />
             <text
-              x={622}
-              y={47}
+              x={674}
+              y={46}
               textAnchor="middle"
               fill="#FFE496"
-              fontSize={31}
+              fontSize={30}
               fontWeight={700}
               fontFamily="'Noto Sans Bengali', sans-serif"
             >
@@ -459,7 +459,8 @@ export const ChannelBanner: React.FC = () => {
           </g>
         </g>
 
-        <PaperGrainOverlay opacity={0.04} />
+        {/* Full-canvas subtle edge vignette (spans all 2560x1440 with ZERO 1920px seam!) */}
+        <rect x={0} y={0} width={2560} height={1440} fill="none" stroke="#08060A" strokeOpacity={0.18} strokeWidth="48" />
       </svg>
     </AbsoluteFill>
   );
