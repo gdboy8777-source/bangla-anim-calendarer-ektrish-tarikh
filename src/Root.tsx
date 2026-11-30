@@ -7,6 +7,7 @@ import { LookApproval } from "./compositions/LookApproval";
 import { ModelSheet } from "./compositions/ModelSheet";
 import { ScenePreview } from "./compositions/ScenePreview";
 import { Thumbnails } from "./compositions/Thumbnails";
+import { ChannelBanner, ChannelAvatar } from "./compositions/ChannelBranding";
 import { FilmProps, LipsyncData, ScenePreviewProps, TimelineData } from "./timeline/types";
 
 async function loadTimeline(dataSource: "demo" | "private"): Promise<TimelineData> {
@@ -127,6 +128,22 @@ export const RemotionRoot: React.FC = () => {
         fps={projectConfig.fps}
         width={projectConfig.width}
         height={projectConfig.height}
+      />
+      <Composition
+        id="ChannelBanner"
+        component={ChannelBanner}
+        durationInFrames={1}
+        fps={projectConfig.fps}
+        width={2560}
+        height={1440}
+      />
+      <Composition
+        id="ChannelAvatar"
+        component={ChannelAvatar}
+        durationInFrames={2}
+        fps={projectConfig.fps}
+        width={1000}
+        height={1000}
       />
     </>
   );

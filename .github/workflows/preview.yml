@@ -126,6 +126,17 @@ jobs:
               --frame="$tf" --scale="$SCALE" --log=error
           done
 
+          # Render YouTube Channel Branding (Banner 2560x1440 + Avatar 1000x1000) if requested
+          RENDER_BRANDING=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.branding // false')
+          if [ "$RENDER_BRANDING" = "true" ]; then
+            npx remotion still out/bundle ChannelBanner "out/preview_stills/AmaGolpo_Banner_2560x1440.png" \
+              --frame=0 --scale=1 --log=error
+            npx remotion still out/bundle ChannelAvatar "out/preview_stills/AmaGolpo_Avatar_Option1_Hariken.png" \
+              --frame=0 --scale=1 --log=error
+            npx remotion still out/bundle ChannelAvatar "out/preview_stills/AmaGolpo_Avatar_Option2_Storyteller.png" \
+              --frame=1 --scale=1 --log=error
+          fi
+
           # Optional 24-frame benchmark at 1080p final quality
           BENCH_SHOT=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.benchmark_shot // empty')
           if [ -n "$BENCH_SHOT" ]; then
