@@ -6,6 +6,7 @@ import { Film } from "./compositions/Film";
 import { LookApproval } from "./compositions/LookApproval";
 import { ModelSheet } from "./compositions/ModelSheet";
 import { ScenePreview } from "./compositions/ScenePreview";
+import { Thumbnails } from "./compositions/Thumbnails";
 import { FilmProps, LipsyncData, ScenePreviewProps, TimelineData } from "./timeline/types";
 
 async function loadTimeline(dataSource: "demo" | "private"): Promise<TimelineData> {
@@ -115,6 +116,14 @@ export const RemotionRoot: React.FC = () => {
         id="LookApproval"
         component={LookApproval}
         durationInFrames={6}
+        fps={projectConfig.fps}
+        width={projectConfig.width}
+        height={projectConfig.height}
+      />
+      <Composition
+        id="Thumbnails"
+        component={Thumbnails}
+        durationInFrames={3}
         fps={projectConfig.fps}
         width={projectConfig.width}
         height={projectConfig.height}

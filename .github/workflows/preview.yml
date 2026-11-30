@@ -118,6 +118,14 @@ jobs:
               --frame="$fr" --scale="$SCALE" --props="{\"dataSource\":\"private\"}" --log=error
           done
 
+          # Render YouTube Thumbnail frames if requested
+          THUMB_FRAMES=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.thumbnail_frames // [] | .[]')
+          for tf in $THUMB_FRAMES; do
+            PAD=$(printf "%02d" "$tf")
+            npx remotion still out/bundle Thumbnails "out/preview_stills/thumb_${PAD}.png" \
+              --frame="$tf" --scale="$SCALE" --log=error
+          done
+
           # Optional 24-frame benchmark at 1080p final quality
           BENCH_SHOT=$(printf '%s' "${JOB_JSON:-"{}"}" | jq -r '.benchmark_shot // empty')
           if [ -n "$BENCH_SHOT" ]; then
