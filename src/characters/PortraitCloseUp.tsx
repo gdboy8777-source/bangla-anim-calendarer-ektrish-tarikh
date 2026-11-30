@@ -1159,12 +1159,14 @@ export const CharacterBust: React.FC<{
             </g>
           )}
 
-          {/* Cold winter frost/salt pale cheek sheen when coldBlueLips is set ("কুয়াশার লবণ") */}
+          {/* Subtle cold winter desaturation veil across face when coldBlueLips is set (ZERO blobby white cheek ovals!) */}
           {coldBlueLips && (
-            <g opacity={0.26}>
-              <ellipse cx={-28} cy={36} rx={32} ry={22} fill="#C6D6E2" />
-              <ellipse cx={74} cy={34} rx={22} ry={18} fill="#C6D6E2" />
-            </g>
+            <path
+              d={spec.facePath(jawDrop)}
+              fill="#9CB4C8"
+              fillOpacity={0.14}
+              pointerEvents="none"
+            />
           )}
 
           {/* Soft temple & cheekbone rim light */}

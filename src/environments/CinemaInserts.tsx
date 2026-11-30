@@ -11,6 +11,7 @@ import {
 } from "../props/HeroProps";
 import {
   AgedPinchingHand,
+  AnatomicalBareFoot,
   ColdElderlyHand,
   OpenInkedPalmHand,
   ReachingMaleHand,
@@ -216,15 +217,15 @@ export const JewelryUnclaspMacro: React.FC<{ progress: number }> = ({ progress }
           <circle cx={0} cy={0} r={9} fill="#B8312F" stroke="#5A1A18" strokeWidth="2" />
         </g>
 
-        {/* Ma's gentle hand setting the nose-pin onto the cloth */}
-        <g transform={`translate(${245 + handOffset}, ${-25 - handOffset * 0.6})`}>
-          <path
-            d="M40 30 C120 -20, 250 -45, 420 -35 L420 115 C265 110, 145 105, 55 88 C-10 74, -22 36, 40 30 Z"
-            fill="#C29270"
-            stroke="#281E17"
-            strokeWidth="3.8"
-          />
-        </g>
+        {/* V8 FIXED: Seamless organic 5-fingered aged hand gently placing the gold nose-pin onto the cloth (ZERO carrot blob!) */}
+        <AgedPinchingHand
+          x={330 + handOffset}
+          y={-52 - handOffset * 0.45}
+          scale={1.08}
+          rotation={-12}
+          palette="agedWarm"
+          showSariCuff={true}
+        />
       </g>
     </g>
   );
@@ -381,14 +382,20 @@ export const ThumbprintDeedMacro: React.FC<{ progress: number; inkThumbWalkMode?
  * Warm intimate verandah bamboo-chouki & mud-floor still life — ZERO floating plaid wall board!
  * Sequentially shifts warm side-light & gentle zoom focus across all 4 possessions as narrated in L039.
  */
-export const FourPossessionsMontage: React.FC<{ progress: number }> = ({ progress }) => {
-  const focusIdx = Math.min(3, Math.floor(progress * 4));
+export const FourPossessionsMontage: React.FC<{ progress: number; activeIndex?: number }> = ({
+  progress,
+  activeIndex,
+}) => {
+  // V8 WORD-SYNCED HIGHLIGHT: activeIndex = -1 reveals all 4 gently during intro ("মার সম্পত্তি তখন চারটা জিনিস"),
+  // then spotlights 0 (tin plate), 1 (mug), 2 (Horlicks jar), 3 (cloth bundle) on the EXACT Bengali words!
+  const focusIdx = activeIndex !== undefined ? activeIndex : Math.min(3, Math.floor(progress * 4));
   const spots = [
     { x: 430, y: 740 },
     { x: 775, y: 720 },
     { x: 1135, y: 705 },
     { x: 1500, y: 710 },
   ];
+  const isAllIntro = focusIdx < 0;
   return (
     <g>
       {/* Authentic aged rural verandah plaster wall & warm woven bamboo chouki mat */}
@@ -408,15 +415,19 @@ export const FourPossessionsMontage: React.FC<{ progress: number }> = ({ progres
       {/* Slanting warm golden late-afternoon verandah sunbeam */}
       <polygon points="0,0 760,0 1380,1080 120,1080" fill="#FFE7B3" fillOpacity="0.12" />
 
-      {/* Warm focus glow shifting smoothly to each narrated possession */}
-      <circle
-        cx={spots[focusIdx].x}
-        cy={spots[focusIdx].y}
-        r={295}
-        fill="#FFE6AE"
-        fillOpacity={0.32}
-        filter="url(#lampGlowBlur)"
-      />
+      {/* Warm focus glow shifting smoothly to each narrated possession at the exact word! */}
+      {isAllIntro ? (
+        <ellipse cx={960} cy={720} rx={680} ry={220} fill="#FFE6AE" fillOpacity={0.22} filter="url(#lampGlowBlur)" />
+      ) : (
+        <circle
+          cx={spots[focusIdx].x}
+          cy={spots[focusIdx].y}
+          r={305}
+          fill="#FFE6AE"
+          fillOpacity={0.38}
+          filter="url(#lampGlowBlur)"
+        />
+      )}
 
       {/* Contact shadows & Hero Props at rich macro Tier-A detail */}
       {spots.map((s, idx) => (
@@ -427,20 +438,20 @@ export const FourPossessionsMontage: React.FC<{ progress: number }> = ({ progres
           rx={idx === 0 ? 155 : 118}
           ry={34}
           fill="#261E15"
-          opacity={focusIdx === idx ? 0.42 : 0.28}
+          opacity={isAllIntro || focusIdx === idx ? 0.42 : 0.24}
         />
       ))}
 
-      <g opacity={focusIdx === 0 ? 1 : 0.58} transform={`translate(430, 745) scale(${focusIdx === 0 ? 1.15 : 0.98})`}>
+      <g opacity={isAllIntro ? 0.9 : focusIdx === 0 ? 1 : 0.48} transform={`translate(430, 745) scale(${focusIdx === 0 ? 1.18 : 0.98})`}>
         <DentedTinPlate x={0} y={0} scale={2.1} />
       </g>
-      <g opacity={focusIdx === 1 ? 1 : 0.58} transform={`translate(775, 720) scale(${focusIdx === 1 ? 1.15 : 0.98})`}>
+      <g opacity={isAllIntro ? 0.9 : focusIdx === 1 ? 1 : 0.48} transform={`translate(775, 720) scale(${focusIdx === 1 ? 1.18 : 0.98})`}>
         <AluminumMug x={0} y={0} scale={2.25} />
       </g>
-      <g opacity={focusIdx === 2 ? 1 : 0.58} transform={`translate(1135, 705) scale(${focusIdx === 2 ? 1.15 : 0.98})`}>
+      <g opacity={isAllIntro ? 0.9 : focusIdx === 2 ? 1 : 0.48} transform={`translate(1135, 705) scale(${focusIdx === 2 ? 1.18 : 0.98})`}>
         <HorlicksJar x={0} y={0} scale={2.15} />
       </g>
-      <g opacity={focusIdx === 3 ? 1 : 0.58} transform={`translate(1500, 710) scale(${focusIdx === 3 ? 1.15 : 0.98})`}>
+      <g opacity={isAllIntro ? 0.9 : focusIdx === 3 ? 1 : 0.48} transform={`translate(1500, 710) scale(${focusIdx === 3 ? 1.18 : 0.98})`}>
         <ClothBundle x={0} y={0} scale={1.95} fuller={false} />
       </g>
     </g>
@@ -616,18 +627,24 @@ export const BatashaAnchalInsert: React.FC<{ progress: number }> = ({ progress }
         <path d="M-580 450 Q-160 -70 460 360" stroke={HERO_COLORS.maSariBorder} strokeWidth="16" fill="none" />
         <path d="M-420 420 Q-40 165 360 390" stroke="#9B9488" strokeWidth="4" fill="none" />
 
-        {/* Left & Right wrinkled elderly hands parting the knotted cotton fold */}
-        <path
-          d={`M${-540 + openP * 20} 260 C-360 155, -245 75, ${-145 - openP * 45} 35 C${-95 - openP * 35} 18, ${-85 - openP * 25} 72, ${-130 - openP * 25} 102 C-215 155, -310 235, -430 340 Z`}
-          fill="#BA8E72"
-          stroke="#261D17"
-          strokeWidth="4"
+        {/* V8 FIXED: Seamless mirrored aged 5-fingered hands gently untying the knotted cotton anchal */}
+        <AgedPinchingHand
+          x={-300 - openP * 32}
+          y={110}
+          scale={1.18}
+          rotation={28}
+          flipX={true}
+          palette="agedWarm"
+          showSariCuff={true}
         />
-        <path
-          d={`M${540 - openP * 20} 260 C360 155, 245 75, ${145 + openP * 45} 35 C${95 + openP * 35} 18, ${85 + openP * 25} 72, ${130 + openP * 25} 102 C215 155, 310 235, 430 340 Z`}
-          fill="#BA8E72"
-          stroke="#261D17"
-          strokeWidth="4"
+        <AgedPinchingHand
+          x={300 + openP * 32}
+          y={110}
+          scale={1.18}
+          rotation={-28}
+          flipX={false}
+          palette="agedWarm"
+          showSariCuff={true}
         />
 
         {/* Soft open cloth pocket cradling two crisp white Bengali batasha sweets */}
@@ -1398,12 +1415,15 @@ export const ContouredShroudKhatia: React.FC<{ x: number; y: number; scale?: num
 export const ArticulatedSweaterReveal: React.FC<{
   revealProgress: number;
   showRaselHand?: boolean;
+  highlightMode?: "all" | "sweater" | "caps";
   frame?: number;
-}> = ({ revealProgress, showRaselHand = false, frame = 0 }) => {
+}> = ({ revealProgress, showRaselHand = false, highlightMode = "all", frame = 0 }) => {
   const open = Math.max(0, Math.min(1, revealProgress));
   const handTremble = Math.sin(frame * 0.45) * 3.2;
   const tearY = (frame * 5.2) % 340;
   const reachP = Math.min(1, open);
+  const sweaterOp = highlightMode === "caps" ? 0.55 : 1;
+  const capsOp = highlightMode === "sweater" ? 0.55 : 1;
 
   return (
     <g>
@@ -1423,7 +1443,7 @@ export const ArticulatedSweaterReveal: React.FC<{
       <rect x={0} y={0} width={1920} height={1080} fill="url(#sweaterLowKeyBg)" />
       <rect x={0} y={0} width={1920} height={1080} fill="url(#earthCourtyardTex)" opacity={0.44} />
 
-      {/* Center unfolded damp cotton bundle cradling Hero Blue Cable-Knit Wool Sweater + Two Tiny Winter Knit Caps */}
+      {/* Center unfolded damp cotton bundle cradling Hero Blue Cable-Knit Wool Sweater (NO hanger!) + Two Tiny Winter Knit Caps */}
       <g transform="translate(960, 540)">
         <ellipse cx={12} cy={32} rx={570} ry={345} fill="#0D1014" fillOpacity="0.48" />
         <path
@@ -1434,18 +1454,28 @@ export const ArticulatedSweaterReveal: React.FC<{
         />
         <path d="M-470 -30 Q0 -80 475 -20 M-450 130 Q0 185 450 120" stroke="#857F73" strokeOpacity="0.48" strokeWidth="4" fill="none" />
         {/* Warm emotional pool honoring Ma's love */}
-        <circle cx={0} cy={0} r={340} fill="#467BB2" fillOpacity="0.18" filter="url(#lampGlowBlur)" />
+        <circle cx={0} cy={0} r={340} fill="#467BB2" fillOpacity={highlightMode === "sweater" ? 0.28 : 0.16} filter="url(#lampGlowBlur)" />
+        {highlightMode === "caps" && (
+          <>
+            <circle cx={-285} cy={118} r={160} fill="#FFE6AE" fillOpacity={0.28} filter="url(#lampGlowBlur)" />
+            <circle cx={285} cy={118} r={160} fill="#FFE6AE" fillOpacity={0.28} filter="url(#lampGlowBlur)" />
+          </>
+        )}
 
-        <BlueWoolSweater x={0} y={0} scale={2.48} folded={false} />
+        {/* V8 FIXED: NO coat hanger inside Ma's folded burial cloth bundle! */}
+        <g opacity={sweaterOp} transform={`scale(${highlightMode === "sweater" ? 1.07 : 1})`}>
+          <BlueWoolSweater x={0} y={8} scale={2.42} folded={false} showHanger={false} />
+        </g>
+
         {/* Two tiny winter knit caps (নাতিদের দুটো ছোট টুপি) flanking the blue wool sweater */}
-        <g transform="translate(-285, 118)">
+        <g opacity={capsOp} transform={`translate(-285, 118) scale(${highlightMode === "caps" ? 1.15 : 1})`}>
           <ellipse cx={4} cy={38} rx={72} ry={18} fill="#14181E" fillOpacity="0.32" />
           <path d="M-66 28 C-62 -46, 62 -46, 66 28 Z" fill="#9A723C" stroke="#2C2010" strokeWidth="3.2" />
           <path d="M-48 16 Q0 -14 48 16" stroke="#785629" strokeWidth="3" fill="none" />
           <rect x={-72} y={16} width={144} height={24} rx={8} fill="#825E2E" stroke="#2C2010" strokeWidth="2.8" />
           <circle cx={0} cy={-38} r={14} fill="#C8A262" stroke="#2C2010" strokeWidth="2.4" />
         </g>
-        <g transform="translate(285, 118)">
+        <g opacity={capsOp} transform={`translate(285, 118) scale(${highlightMode === "caps" ? 1.15 : 1})`}>
           <ellipse cx={4} cy={38} rx={72} ry={18} fill="#14181E" fillOpacity="0.32" />
           <path d="M-66 28 C-62 -46, 62 -46, 66 28 Z" fill="#823A3E" stroke="#2C1214" strokeWidth="3.2" />
           <path d="M-48 16 Q0 -14 48 16" stroke="#61282B" strokeWidth="3" fill="none" />
@@ -1472,21 +1502,17 @@ export const ArticulatedSweaterReveal: React.FC<{
         )}
       </g>
 
-      {/* Glistening teardrop falling onto the crisp blue wool */}
+      {/* V8 FIXED: Seamless 5-fingered trembling male hand + glistening teardrop falling onto the blue wool! */}
       {showRaselHand && (
         <g>
-          <g transform={`translate(${1420 - reachP * 145 + handTremble}, ${740 - reachP * 80}) rotate(-18)`}>
-            {/* White panjabi cuff */}
-            <path d="M210 60 L560 155 L525 320 L165 205 Z" fill="#C9C6BE" stroke="#282622" strokeWidth="4" />
-            {/* Sculpted palm & gentle curled fingers */}
-            <path
-              d="M215 72 C142 42, 68 18, -12 8 C-58 2, -108 16, -124 38 C-136 56, -110 74, -68 68 L-12 58 C-62 72, -122 84, -135 108 C-144 128, -116 142, -72 130 L-10 112 C-52 130, -102 146, -108 168 C-112 186, -82 194, -42 180 L28 158 C88 152, 148 182, 185 198 Z"
-              fill="#B68B6E"
-              stroke="#241C17"
-              strokeWidth="3.8"
-            />
-            <path d="M-24 44 Q-5 36 10 52 M-22 104 Q-4 98 10 114" stroke="#855E47" strokeWidth="2.4" fill="none" />
-          </g>
+          <ReachingMaleHand
+            x={1505 - reachP * 145 + handTremble}
+            y={775 - reachP * 75}
+            scale={1.36}
+            rotation={14}
+            flipX={true}
+            sleeveColor="#D4D0C6"
+          />
           <ellipse cx={1045} cy={220 + tearY} rx={5.5} ry={10} fill="#D8EEFC" fillOpacity={tearY > 290 ? 0.25 : 0.78} />
           {tearY > 280 && (
             <ellipse cx={1045} cy={560} rx={(tearY - 280) * 0.9} ry={(tearY - 280) * 0.35} fill="#143252" fillOpacity="0.45" />
@@ -1499,7 +1525,8 @@ export const ArticulatedSweaterReveal: React.FC<{
 
 /**
  * 18. CRACKED HEELS + WARM MUSTARD OIL & SALT BY KUPI LAMP (`S02_05`, L016)
- * "রাইতে পায়ের ফাটায় সরিষার তেল আর লবণ ডইল্যা চুপ কইরা চাপা গোঙানি দিত..."
+ * V8 REBUILT: Graceful anatomical bare human foot (heel, ankle, arch, instep, toes — ZERO triangle cone!)
+ * + seamless 5-fingered hand gently rubbing warm golden mustard oil onto cracked heel!
  */
 export const CrackedHeelsOilInsert: React.FC<{ frame: number }> = ({ frame }) => {
   const flicker = 0.88 + Math.sin(frame * 0.34) * 0.12;
@@ -1509,59 +1536,36 @@ export const CrackedHeelsOilInsert: React.FC<{ frame: number }> = ({ frame }) =>
       <rect x={0} y={0} width={1920} height={1080} fill="#2A1D13" />
       <rect x={0} y={0} width={1920} height={1080} fill="url(#earthCourtyardTex)" opacity={0.55} />
       {/* Flickering earthen kupi oil lamp glow top-left */}
-      <g transform="translate(360, 320)">
+      <g transform="translate(320, 320)">
         <ellipse cx={0} cy={125} rx={72} ry={22} fill="#1A110B" fillOpacity="0.55" />
         <path d="M-46 115 L-28 24 L28 24 L46 115 Z" fill="#8C593A" stroke="#22140B" strokeWidth="3.5" />
         <rect x={-16} y={4} width={32} height={24} rx={4} fill="#5C4430" />
-        <path
-          d={`M0 2 C-16 -24, -14 -58, 0 ${-82 * flicker} C14 -58, 16 -24, 0 2 Z`}
-          fill="#FFC858"
-        />
+        <path d={`M0 2 C-16 -24, -14 -58, 0 ${-82 * flicker} C14 -58, 16 -24, 0 2 Z`} fill="#FFC858" />
         <path d={`M0 0 C-8 -16, -7 -36, 0 ${-50 * flicker} C7 -36, 8 -16, 0 0 Z`} fill="#FFF4C4" />
         <circle cx={0} cy={-35} r={420 * flicker} fill="#FFAE3C" fillOpacity="0.24" filter="url(#lampGlowBlur)" />
       </g>
 
       {/* Small earthen bowl of golden mustard oil (সরিষার তেল) + coarse salt pinch on floor */}
-      <g transform="translate(1410, 690)">
+      <g transform="translate(1455, 705)">
         <ellipse cx={0} cy={52} rx={118} ry={34} fill="#140C07" fillOpacity="0.5" />
         <path d="M-112 0 C-102 68, 102 68, 112 0 Z" fill="#8A4D2F" stroke="#24130B" strokeWidth="4" />
         <ellipse cx={0} cy={0} rx={112} ry={34} fill="#C98D26" stroke="#24130B" strokeWidth="3.5" />
         <ellipse cx={-26} cy={-6} rx={36} ry={10} fill="#F5D376" fillOpacity="0.45" />
-        {/* Pinch of coarse white sea-salt beside bowl */}
         <path d="M-190 58 Q-155 24 -120 58 Z" fill="#ECE6DA" stroke="#7A7060" strokeWidth="2.5" />
       </g>
 
-      {/* Young widow Ma's tired bare foot & deep cracked heel resting on woven floor mat */}
-      <g transform="translate(860, 620)">
-        {/* Cotton sari hem draping down ankle */}
-        <path d="M-560 -240 L-120 -180 L-85 45 L-560 95 Z" fill="#DFDACF" stroke="#2A221B" strokeWidth="4" />
-        {/* Ankle & weathered bare foot with visibly cracked dry heel */}
-        <path
-          d="M-135 -125 C-65 -95, 18 -65, 95 -28 C165 6, 255 32, 315 62 C348 80, 338 134, 282 146 C185 168, 52 178, -68 175 C-152 172, -195 128, -195 56 C-195 -18, -172 -85, -135 -125 Z"
-          fill="#B68562"
-          stroke="#241912"
-          strokeWidth="4.2"
-        />
-        {/* Deep painful heel fissures */}
-        <g stroke="#5A2F1F" strokeWidth="3.4" strokeLinecap="round" fill="none">
-          <path d="M-168 78 Q-132 94 -102 82" />
-          <path d="M-156 114 Q-118 128 -86 112" />
-          <path d="M-138 144 Q-102 152 -74 138" />
-          <path d="M-118 96 L-108 136" />
-        </g>
-        {/* Glistening mustard oil sheen on heel */}
-        <ellipse cx={-122} cy={106} rx={58} ry={44} fill="#E5AE40" fillOpacity="0.28" />
-      </g>
+      {/* V8 FIXED: Real anatomical side-profile human bare foot & cracked winter heel! */}
+      <AnatomicalBareFoot x={815} y={625} scale={1.58} showHeelCracks={true} oilShimmer={0.6 + Math.sin(frame * 0.12) * 0.25} />
 
-      {/* Ma's gentle hand rubbing oil & salt onto her own cracked heel */}
-      <g transform={`translate(${755 + rubX}, ${715 + Math.abs(rubX) * 0.25})`}>
-        <path
-          d="M360 365 L125 95 C72 35, 12 12, -38 22 C-74 30, -76 68, -42 88 L22 120 C-24 114, -68 134, -56 164 C-42 188, 12 186, 68 188 L215 365 Z"
-          fill="#C2906C"
-          stroke="#241912"
-          strokeWidth="4"
-        />
-      </g>
+      {/* V8 FIXED: Seamless organic 5-fingered aged hand gently rubbing mustard oil onto cracked heel! */}
+      <AgedPinchingHand
+        x={810 + rubX}
+        y={840 + Math.abs(rubX) * 0.2}
+        scale={1.32}
+        rotation={42}
+        palette="agedWarm"
+        showSariCuff={true}
+      />
     </g>
   );
 };
@@ -1598,20 +1602,22 @@ export const ClaySoraRiceStarchInsert: React.FC<{ frame: number; progress: numbe
         </g>
       </g>
 
-      {/* Ma's pinched fingers sprinkling a pinch of coarse white salt (এক চিমটি লবণ) into the rice-starch */}
-      <g transform="translate(1060, 290)">
-        <path
-          d="M380 -195 L95 -20 C35 12, -25 22, -62 45 C-82 58, -68 88, -36 86 L45 78 C5 102, -32 118, -14 138 C8 154, 72 132, 138 102 L420 12 Z"
-          fill="#C2906C"
-          stroke="#261A12"
-          strokeWidth="4"
+      {/* V8 FIXED: Seamless organic 5-fingered hand pinching & sprinkling coarse white salt into the steaming rice-starch (ZERO Pac-Man claw!) */}
+      <g>
+        <AgedPinchingHand
+          x={1115}
+          y={285}
+          scale={1.32}
+          rotation={-18}
+          palette="agedWarm"
+          showSariCuff={true}
         />
         {/* Falling white salt crystals */}
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
           <circle
             key={i}
-            cx={-58 + (i % 3) * 14 - 14}
-            cy={95 + saltDrop * 245 + i * 16}
+            cx={945 + (i % 3) * 14 - 14}
+            cy={348 + saltDrop * 245 + i * 16}
             r={4.2}
             fill="#FAF8F2"
             opacity={saltDrop > 0.05 && saltDrop < 0.92 ? 0.9 : 0}
@@ -1694,14 +1700,28 @@ export const FingerCountingCalendarInsert: React.FC<{ progress: number }> = ({ p
         </g>
       ))}
 
-      {/* 4-year-old grandson's tiny chubby hand & pointing index finger tapping across the dates */}
+      {/* V8 FIXED: Seamless 4-year-old grandson's chubby hand with natural pointing index finger & curled fingers */}
       <g transform={`translate(${tapX}, ${tapY})`}>
         <path
-          d="M-24 490 L-46 165 C-54 115, -32 72, -16 32 C-12 -18, 22 -18, 24 32 L32 82 C68 62, 114 96, 102 152 L96 490 Z"
-          fill="#D1A280"
+          d="M-30 490
+             L-42 205
+             C-56 176, -54 132, -32 110
+             C-22 100, -18 82, -16 42
+             C-14 -12, 22 -12, 24 42
+             C26 78, 28 96, 36 102
+             C50 96, 68 104, 72 122
+             C86 118, 102 128, 102 148
+             C112 152, 118 168, 110 190
+             C104 206, 98 228, 96 250
+             L96 490 Z"
+          fill="#D4A685"
           stroke="#261C15"
-          strokeWidth="4.2"
+          strokeWidth="3.8"
+          strokeLinejoin="round"
         />
+        {/* Soft curled finger folds & tiny toddler fingernail */}
+        <path d="M26 112 Q48 128 66 138 M48 134 Q72 148 92 158 M62 162 Q82 174 98 182" stroke="#9C6E50" strokeOpacity={0.55} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        <ellipse cx={4} cy={18} rx={11} ry={13} fill="#EFE0D4" stroke="#9E7660" strokeWidth="1.4" />
         {/* Matching orange-striped jersey cuff peeking at bottom */}
         <rect x={-52} y={395} width={166} height={115} rx={12} fill="#C98A54" stroke="#261C15" strokeWidth="4" />
         <line x1={-48} y1={445} x2={110} y2={445} stroke="#EFE6D5" strokeWidth="16" />
@@ -1712,6 +1732,8 @@ export const FingerCountingCalendarInsert: React.FC<{ progress: number }> = ({ p
 
 /**
  * 21. SECRET 20/50 TAKA NOTE SLIPPED INTO MA'S TREMBLING PALM (`S06_04` / `S09_07`, L078 / L131)
+ * V8 FIXED: Seamless 5-fingered upturned aged hand below + seamless 5-fingered adult male pinching hand
+ * sliding a folded Bengali 20-taka note discreetly into Ma's palm (ZERO mitten & ZERO paddle!).
  */
 export const SecretTakaSlipInsert: React.FC<{ progress: number; isWinterFog?: boolean }> = ({
   progress,
@@ -1724,19 +1746,18 @@ export const SecretTakaSlipInsert: React.FC<{ progress: number; isWinterFog?: bo
       <rect x={0} y={0} width={1920} height={1080} fill="url(#plasterTex)" opacity={0.45} />
       {isWinterFog && <ellipse cx={960} cy={540} rx={980} ry={460} fill="#B8CAD6" opacity={0.22} filter="url(#softMistBlur)" />}
 
-      {/* Ma's upturned frail wrinkled left palm waiting below */}
-      <g transform="translate(860, 685)">
-        <path d="M-860 110 L-220 40 L-195 225 L-860 320 Z" fill={HERO_COLORS.maSariBase} stroke="#24201C" strokeWidth="4.5" />
-        <path
-          d="M-220 48 C-110 22, 18 14, 150 28 C235 38, 295 72, 275 112 C255 148, 165 158, 75 162 C-45 166, -155 182, -210 205 Z"
-          fill="#BA9177"
-          stroke="#241C17"
-          strokeWidth="4.2"
-        />
-        <path d="M-40 78 Q45 96 140 82 M10 116 Q88 124 172 108" stroke="#7E5B45" strokeWidth="2.8" fill="none" />
-      </g>
+      {/* V8 FIXED: Ma's upturned frail wrinkled left hand waiting below (seamless 5-fingered silhouette!) */}
+      <ColdElderlyHand
+        x={640}
+        y={745}
+        scale={1.58}
+        rotation={-4}
+        gripMode="resting_ash"
+        palette="agedWarm"
+        showSariCuff={true}
+      />
 
-      {/* Folded Bangladeshi 20-taka / 50-taka green-peach note pressed gently into Ma's palm */}
+      {/* Folded Bangladeshi 20-taka green note pressed gently into Ma's palm */}
       <g transform={`translate(${1080 - slipP * 145}, ${480 + slipP * 165}) rotate(${-14 + slipP * 10})`}>
         <rect x={-135} y={-68} width={270} height={136} rx={8} fill="#7CA382" stroke="#243C29" strokeWidth="4" />
         <rect x={-112} y={-48} width={224} height={96} rx={4} fill="none" stroke="#4D7053" strokeWidth="2.5" />
@@ -1745,16 +1766,16 @@ export const SecretTakaSlipInsert: React.FC<{ progress: number; isWinterFog?: bo
         </text>
       </g>
 
-      {/* Rasel's adult hand sliding from right to discreetly press the note into Ma's hand */}
-      <g transform={`translate(${1210 - slipP * 145}, ${380 + slipP * 145})`}>
-        <path d="M240 -60 L780 -210 L820 20 L265 120 Z" fill="#DDDAD1" stroke="#24201C" strokeWidth="4.5" />
-        <path
-          d="M250 -48 C145 -32, 42 -22, -48 16 C-92 34, -82 88, -32 94 L62 86 C25 112, 12 142, 62 148 C135 154, 210 132, 265 110 Z"
-          fill="#C29475"
-          stroke="#241C17"
-          strokeWidth="4.2"
-        />
-      </g>
+      {/* V8 FIXED: Rasel's seamless 5-fingered pinching adult hand sliding the note discreetly into Ma's palm */}
+      <AgedPinchingHand
+        x={1330 - slipP * 145}
+        y={425 + slipP * 145}
+        scale={1.42}
+        rotation={-10}
+        palette="adultMale"
+        showSariCuff={true}
+        sleeveColor="#DDDAD1"
+      />
     </g>
   );
 };

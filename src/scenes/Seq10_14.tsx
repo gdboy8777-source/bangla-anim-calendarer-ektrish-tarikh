@@ -602,15 +602,23 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
       // 0.56..0.66 (L174b): Ma tender memory CU holding back tears!
       // 0.66..0.77 (L175): ArticulatedSweaterReveal tucked in white kafon fold!
       // 0.77..0.89 (L176): Rasel weeping CU ("কেউ যেন না জানে...")!
-      // 0.89..1.00 (L177): Imam speaking final "ইতি — তোগো মা" with live lip-sync & bubble!
+      // V8 EXACT WORD-LOCKED SYNC FOR S11_07 (66.1s Final Letter):
+      // 0.00..0.18 (L172): Kamal's leaking tin roof + 2 bundles of new tin
+      // 0.18..0.30 (L173a): Rasel riding winter bicycle in thin shirt
+      // 0.30..0.42 (L173b): Blue wool sweater & two tiny knit caps for grandsons
+      // 0.42..0.53 (L174a): Cloth shop memory (Ma IN FRONT of counter!)
+      // 0.53..0.63 (L174b): Ma weeping afraid of "old smell" on sweater
+      // 0.63..0.76 (L175): Blue sweater folded cleanly inside white burial cloth (NO hanger!)
+      // 0.76..0.90 (L176): Weeping Kamal & Rasel hearing she saved her medicine money
+      // 0.90..1.00 (L177): Imam reading final "ইতি — তোগো মা"
       const imamMouth = getMouthShapeAtFrame(lipsync, globalFrame, Boolean(activeDlg));
 
-      if (progress < 0.14) {
+      if (progress < 0.18) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.04 + (progress / 0.14) * 0.12} focusX={960} focusY={560} frame={globalFrame} handheld={0.32}>
+              <CameraRig zoom={1.04 + (progress / 0.18) * 0.12} focusX={960} focusY={560} frame={globalFrame} handheld={0.32}>
                 <LeakingTinRoofRainSet frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.07} />
@@ -618,19 +626,12 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      if (progress < 0.22) {
-        return (
-          <AbsoluteFill>
-            <PortraitCloseUp character="kamal" mood="winter_dawn" location="funeral_courtyard" frame={globalFrame} facing="right" expression="crying" tears={true} coldBreath={true} cameraStyle="slow_push" handheld={0.36} />
-          </AbsoluteFill>
-        );
-      }
-      if (progress < 0.35) {
+      if (progress < 0.30) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.04 + ((progress - 0.22) / 0.13) * 0.12} focusX={960} focusY={560} frame={globalFrame} handheld={0.38}>
+              <CameraRig zoom={1.04 + ((progress - 0.18) / 0.12) * 0.12} focusX={960} focusY={560} frame={globalFrame} handheld={0.38}>
                 <RaselWinterBicycleSet frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.07} />
@@ -638,8 +639,8 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      if (progress < 0.44) {
-        const subP = (progress - 0.35) / 0.09;
+      if (progress < 0.42) {
+        const subP = (progress - 0.30) / 0.12;
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -652,15 +653,22 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      if (progress < 0.56) {
+      if (progress < 0.53) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.04 + ((progress - 0.44) / 0.12) * 0.12} focusX={960} focusY={560} frame={globalFrame} handheld={0.28}>
-                <BazaarStallSet mode="cloth" mood="memory_warm" frame={globalFrame} showHangingSweater={true}>
-                  <SupportingAdultRig x={1240} y={840} scale={1.18} facing="left" role="shopkeeper" expression="neutral" frame={globalFrame} />
-                  <MaRig x={780} y={855} scale={1.18} facing="right" age="elderly" posture="standing" expression="tender" frame={globalFrame} />
+              <CameraRig zoom={1.04 + ((progress - 0.42) / 0.11) * 0.12} focusX={960} focusY={560} frame={globalFrame} handheld={0.28}>
+                <BazaarStallSet
+                  mode="cloth"
+                  mood="memory_warm"
+                  frame={globalFrame}
+                  showHangingSweater={true}
+                  foregroundChildren={
+                    <MaRig x={740} y={1035} scale={1.52} facing="right" age="elderly" posture="standing" holdingStick={true} expression="tender" frame={globalFrame} />
+                  }
+                >
+                  <SupportingAdultRig x={1235} y={875} scale={1.34} facing="left" role="shopkeeper" expression="neutral" frame={globalFrame} />
                 </BazaarStallSet>
               </CameraRig>
               <PaperGrainOverlay opacity={0.07} />
@@ -668,15 +676,15 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      if (progress < 0.66) {
+      if (progress < 0.63) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp character="ma_elderly" mood="memory_warm" location="old_hut" frame={globalFrame} facing="right" expression="sad" tears={true} cameraStyle="slow_push" handheld={0.28} />
           </AbsoluteFill>
         );
       }
-      if (progress < 0.77) {
-        const subP = (progress - 0.66) / 0.11;
+      if (progress < 0.76) {
+        const subP = (progress - 0.63) / 0.13;
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
@@ -689,7 +697,14 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      if (progress < 0.89) {
+      if (progress < 0.83) {
+        return (
+          <AbsoluteFill>
+            <PortraitCloseUp character="kamal" mood="winter_dawn" location="funeral_courtyard" frame={globalFrame} facing="right" expression="crying" tears={true} coldBreath={true} cameraStyle="slow_push" handheld={0.36} />
+          </AbsoluteFill>
+        );
+      }
+      if (progress < 0.90) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp character="rasel" mood="winter_dawn" location="funeral_courtyard" frame={globalFrame} facing="left" expression="crying" tears={true} coldBreath={true} cameraStyle="slow_push" handheld={0.4} />
@@ -730,20 +745,27 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S12_01": {
-      if (progress >= 0.62 && progress < 0.82) {
+      // V8 EXACT WORD-LOCKED SYNC FOR S12_01:
+      // 0.00..0.48 (L178-L180a): Unfolding white shroud cloth bundle
+      // 0.48..0.74 (L180b): Spotlighting the blue wool sweater ("নতুন নীল রঙের উলের সোয়েটার")
+      // 0.74..0.91 (L180c): Spotlighting the two little knit caps ("দুই নাতির লাইগা দুইটা ছোট্ট উলের টুপি")
+      // 0.91..1.00: Rasel shocked weeping reaction CU!
+      if (progress >= 0.91) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp character="rasel" mood="winter_dawn" location="funeral_courtyard" frame={globalFrame} facing="left" expression="shocked" tears={true} coldBreath={true} cameraStyle="slow_push" handheld={0.32} />
           </AbsoluteFill>
         );
       }
-      const revealP = easeInOutCubic(interpolate(localFrame, [12, dur * 0.65], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+      const revealP = easeInOutCubic(interpolate(progress, [0.10, 0.46], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+      const hlMode: "all" | "sweater" | "caps" =
+        progress < 0.48 ? "all" : progress < 0.74 ? "sweater" : "caps";
       return (
         <AbsoluteFill>
           <svg width={1920} height={1080} viewBox="0 0 1920 1080">
             <SharedTextureDefs />
             <CameraRig zoom={1.04 + eased * 0.14} focusX={960} focusY={555} frame={globalFrame} handheld={0.2}>
-              <ArticulatedSweaterReveal revealProgress={revealP} showRaselHand={false} frame={globalFrame} />
+              <ArticulatedSweaterReveal revealProgress={revealP} showRaselHand={false} highlightMode={hlMode} frame={globalFrame} />
             </CameraRig>
             <PaperGrainOverlay opacity={0.065} />
           </svg>
@@ -958,13 +980,16 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
     }
 
     case "S14_01": {
-      // 3-MOTIF VISUAL SYNTHESIS: Calendar 31 -> Thumbprint Deed -> Rigid Fingers on Blue Wool Sweater!
-      if (progress >= 0.38 && progress < 0.66) {
+      // V8 EXACT WORD-LOCKED 3-MOTIF SYNTHESIS:
+      // 0.00..0.54 (L201-L204): WallCalendarCloseUpSet ("ক্যালেন্ডারে যেই মাসে ত্রিশ দিন... সেই একটা দিনেই আমার মা মরলো")
+      // 0.54..0.77 (L205): ThumbprintDeedMacro ("সংসারের কাগজে মা বুড়ো আঙুলের ছাপ দিছে")
+      // 0.77..1.00 (L206): RigidFingersSweaterMacro ("মরা আঙুল দিয়া মা আঁকড়াইয়া রাখছিলো আমার নতুন সোয়েটার")
+      if (progress >= 0.54 && progress < 0.77) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.04 + ((progress - 0.38) / 0.28) * 0.1} focusX={960} focusY={540} frame={globalFrame} handheld={0.14}>
+              <CameraRig zoom={1.04 + ((progress - 0.54) / 0.23) * 0.1} focusX={960} focusY={540} frame={globalFrame} handheld={0.14}>
                 <ThumbprintDeedMacro progress={0.75} frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.07} />
@@ -972,12 +997,12 @@ export const renderSeq10To14 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      if (progress >= 0.66) {
+      if (progress >= 0.77) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.04 + ((progress - 0.66) / 0.34) * 0.12} focusX={960} focusY={540} frame={globalFrame} handheld={0.14}>
+              <CameraRig zoom={1.04 + ((progress - 0.77) / 0.23) * 0.12} focusX={960} focusY={540} frame={globalFrame} handheld={0.14}>
                 <RigidFingersSweaterMacro frame={globalFrame} progress={0.85} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.07} />

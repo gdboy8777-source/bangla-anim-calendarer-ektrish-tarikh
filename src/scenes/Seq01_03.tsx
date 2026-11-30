@@ -1171,14 +1171,15 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         );
       }
 
-      // CUT 5 (around stampFrame): ANIMATED THUMBPRINT ON LAND DEED MACRO (`বসতভিটা বণ্টন দলিল`)!
-      if (localFrame >= stampFrame - 24 && localFrame < stampFrame + 190) {
+      // V8 WORD-LOCKED CUT 5 (0.43..0.50 — EXACT L030): ANIMATED THUMBPRINT ON LAND DEED MACRO (`বসতভিটা বণ্টন দলিল`)!
+      if (progress >= 0.43 && progress < 0.50) {
+        const subP = (progress - 0.43) / 0.07;
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.0 + ((localFrame - (stampFrame - 24)) / 214) * 0.12} focusX={960} focusY={540} frame={globalFrame} handheld={0.22}>
-                <ThumbprintDeedMacro progress={Math.min(1, (localFrame - (stampFrame - 24)) / 180)} frame={globalFrame} />
+              <CameraRig zoom={1.0 + subP * 0.12} focusX={960} focusY={540} frame={globalFrame} handheld={0.22}>
+                <ThumbprintDeedMacro progress={Math.min(1, subP * 1.15)} frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />
             </svg>
@@ -1186,8 +1187,8 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         );
       }
 
-      // CUT 6 (64–75%): L031 Clerk & Kamal smug smirk reaction two-shot -> Rasel's guilty downcast CU!
-      if (progress >= 0.64 && progress < 0.70) {
+      // V8 WORD-LOCKED CUT 6 (0.50..0.57 — EXACT L031): Clerk & Kamal smug smirk reaction two-shot!
+      if (progress >= 0.50 && progress < 0.57) {
         return (
           <AbsoluteFill>
             <TwoShotConversation
@@ -1203,29 +1204,14 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
           </AbsoluteFill>
         );
       }
-      if (progress >= 0.70 && progress < 0.76) {
-        return (
-          <AbsoluteFill>
-            <PortraitCloseUp
-              character="rasel"
-              mood="day_muted"
-              location="registry"
-              frame={globalFrame}
-              facing="left"
-              expression="guilty"
-              handheld={0.32}
-            />
-          </AbsoluteFill>
-        );
-      }
 
-      // CUT 7 (76–89%): INK-STAINED THUMB WALKING HOME MACRO (5-fingered open palm on sunlit village road!)
-      if (progress >= 0.76 && progress < 0.89) {
+      // V8 WORD-LOCKED CUT 7 (0.57..0.77 — EXACT L032): INK-STAINED THUMB WALKING HOME MACRO (seamless 5-fingered open palm!)
+      if (progress >= 0.57 && progress < 0.77) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.02 + ((progress - 0.76) / 0.13) * 0.12} focusX={960} focusY={540} frame={globalFrame} handheld={0.34}>
+              <CameraRig zoom={1.02 + ((progress - 0.57) / 0.20) * 0.12} focusX={960} focusY={540} frame={globalFrame} handheld={0.34}>
                 <ThumbprintDeedMacro progress={1} inkThumbWalkMode={true} frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />
@@ -1234,8 +1220,8 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
         );
       }
 
-      // CUT 8 (89–100%): Final poignant Portrait CU on Ma walking home along rural road!
-      if (progress >= 0.89) {
+      // V8 WORD-LOCKED CUT 8 (0.77..0.87 — EXACT L033): Hopeful Ma thinking her sons won't fight -> Sad realization (0.87..1.00 — L034)!
+      if (progress >= 0.77) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp
@@ -1244,7 +1230,7 @@ export const renderSeq01To03 = ({ shot, lipsync, dialogueBubblesEnabled }: FullS
               location="road"
               frame={globalFrame}
               facing="left"
-              expression="sad"
+              expression={progress < 0.87 ? "tender" : "sad"}
               handheld={0.36}
             />
           </AbsoluteFill>

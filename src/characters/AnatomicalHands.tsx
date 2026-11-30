@@ -1,802 +1,892 @@
 import React from "react";
 
 /**
- * Studio-Grade 5-Fingered Anatomical Hand & Forearm Library (`v7`)
- * Replaces all primitive mitten/claw/banana/sausage hand inserts across the film.
- * Every hand includes: forearm/wrist join, anatomical palm/back-of-hand, opposable thumb,
- * 4 individually tapered articulated fingers, knuckle creases, fingernails, and rim shading.
+ * Studio-Grade Seamless 2D Animation Hand & Foot Library (v8)
+ *
+ * CRITICAL ART-DIRECTION RULE (Fixes "angul kemon kata kata moto"):
+ * NEVER assemble a hand from separate closed finger capsules pasted onto a separate palm shape
+ * with black outline seams cutting across every knuckle base and wrist!
+ * Every hand & foot below is drawn as a SINGLE CONTINUOUS UNIFIED ORGANIC SILHOUETTE <path>
+ * combining forearm -> wrist -> palm -> all visible fingers seamlessly, with soft subtle interior
+ * skin-crease curves, gentle tonal gradients, and natural low-contrast fingernails.
  */
 
-type SkinPalette = {
-  base: string;
-  light: string;
-  shadow: string;
-  line: string;
-  nail: string;
-  nailShadow: string;
-  vein: string;
+export const HAND_PALETTES = {
+  agedWarm: {
+    base: "#C89B7C",
+    highlight: "#DAB396",
+    shadow: "#A27457",
+    crease: "#7D543C",
+    outline: "#2B1E17",
+    nail: "#E5CEC0",
+    nailLine: "#8F6A56",
+  },
+  coldDead: {
+    base: "#B9C0C7",
+    highlight: "#CDD4DA",
+    shadow: "#919BA5",
+    crease: "#697480",
+    outline: "#222932",
+    nail: "#D5DDE4",
+    nailLine: "#6C7783",
+  },
+  adultMale: {
+    base: "#C69573",
+    highlight: "#D7AC8C",
+    shadow: "#9E6E4E",
+    crease: "#7A5036",
+    outline: "#281C15",
+    nail: "#E4CCB9",
+    nailLine: "#8C644C",
+  },
+  adultFemale: {
+    base: "#D4A789",
+    highlight: "#E4BE9F",
+    shadow: "#AF8063",
+    crease: "#8A5E45",
+    outline: "#2A1D16",
+    nail: "#EFE0D6",
+    nailLine: "#9C745D",
+  },
 };
 
-export const HAND_PALETTES: Record<"elderly_warm" | "elderly_cold" | "male_warm" | "female_warm", SkinPalette> = {
-  elderly_warm: {
-    base: "#BA8C6D",
-    light: "#D1A688",
-    shadow: "#875D44",
-    line: "#2A1D16",
-    nail: "#DCC8B8",
-    nailShadow: "#9E8270",
-    vein: "#7B6155",
-  },
-  elderly_cold: {
-    base: "#9FA0A6",
-    light: "#BCC1C9",
-    shadow: "#666C78",
-    line: "#1A2029",
-    nail: "#C6CCD6",
-    nailShadow: "#697180",
-    vein: "#59687B",
-  },
-  male_warm: {
-    base: "#C49574",
-    light: "#DAB090",
-    shadow: "#91654A",
-    line: "#241913",
-    nail: "#E0C9B8",
-    nailShadow: "#A58572",
-    vein: "#886452",
-  },
-  female_warm: {
-    base: "#CFA182",
-    light: "#E4BCA0",
-    shadow: "#9C6F54",
-    line: "#281A14",
-    nail: "#EBD5C8",
-    nailShadow: "#B68F7E",
-    vein: "#9C7564",
-  },
-};
+export type HandPaletteKey = keyof typeof HAND_PALETTES;
 
 /**
- * 1. Aged 5-fingered hand pinching a folded Bangladeshi taka note (for S07_01 MoneyFoldIntoJarInsert).
- * Origin (0, 0) = exact pinch point between thumb tip and index fingertip!
+ * 1. SEAMLESS COLD ELDERLY HAND (HandInAshMacro & RigidFingersSweaterMacro)
+ * ONE continuous flowing silhouette from wrist through dorsal palm into all 5 tapered fingers!
+ * Zero black seam lines across finger bases or wrist!
  */
-export const AgedPinchingHand: React.FC<{
-  x: number;
-  y: number;
+export const ColdElderlyHand: React.FC<{
+  x?: number;
+  y?: number;
   scale?: number;
   rotation?: number;
-}> = ({ x, y, scale = 1, rotation = 0 }) => {
-  const p = HAND_PALETTES.elderly_warm;
+  gripMode?: "resting_ash" | "gripping_cloth";
+  mode?: "ash_rest" | "cloth_grip" | "resting_in_ash" | "gripping_cloth";
+  palette?: HandPaletteKey;
+  showSariCuff?: boolean;
+}> = ({
+  x = 0,
+  y = 0,
+  scale = 1,
+  rotation = 0,
+  gripMode,
+  mode,
+  palette = "coldDead",
+  showSariCuff = true,
+}) => {
+  const p = HAND_PALETTES[palette];
+  const resolvedGrip =
+    gripMode ?? (mode === "cloth_grip" || mode === "gripping_cloth" ? "gripping_cloth" : "resting_ash");
+  const uid = `coldHand_${resolvedGrip}_${palette}`;
+
+  // Slightly more curled graceful fingers when clutching sweater cloth vs relaxed splayed on ash
+  const isGrip = resolvedGrip === "gripping_cloth";
+
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
-      {/* Back curled ring & pinky fingers tucked gracefully behind the pinch */}
-      <path
-        d="M52 -32 C76 -26, 98 -10, 96 14 C94 34, 72 44, 52 36 C44 32, 42 22, 48 14 C58 14, 68 8, 66 -2 C64 -10, 52 -16, 44 -20 Z"
-        fill={p.shadow}
-        stroke={p.line}
-        strokeWidth="3.2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M44 -48 C78 -44, 108 -22, 104 6 C102 22, 82 32, 62 24 C54 20, 52 10, 58 2 C68 2, 76 -6, 74 -16 C70 -24, 54 -30, 40 -34 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.2"
-        strokeLinejoin="round"
-      />
+      <defs>
+        <linearGradient id={`${uid}_grad`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={p.highlight} />
+          <stop offset="55%" stopColor={p.base} />
+          <stop offset="100%" stopColor={p.shadow} />
+        </linearGradient>
+      </defs>
 
-      {/* Index finger curving down from right-top to meet thumb at (0, 0) */}
-      <path
-        d="M12 -14 C18 -46, 48 -68, 92 -72 C112 -74, 128 -68, 138 -56 L124 -24 C98 -32, 68 -30, 44 -14 C32 -6, 22 4, 8 2 C0 0, 2 -10, 12 -14 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.4"
-        strokeLinejoin="round"
-      />
-      {/* Index knuckle creases & fingernail */}
-      <path d="M46 -44 Q52 -34 50 -24 M78 -56 Q84 -44 82 -34" stroke={p.shadow} strokeWidth="2.4" fill="none" />
-      <path d="M5 -8 C10 -12, 17 -10, 18 -4 C14 -1, 8 -1, 5 -8 Z" fill={p.nail} stroke={p.nailShadow} strokeWidth="1.6" />
+      {/* Soft grounded cast shadow beneath hand */}
+      <ellipse cx={68} cy={46} rx={165} ry={42} fill="#0D1218" fillOpacity={0.28} />
 
-      {/* Forearm & bony back-of-hand entering smoothly from right-top */}
-      <path
-        d="M84 -74 C126 -88, 178 -108, 260 -138 L302 -42 C226 -10, 172 14, 122 18 C98 20, 82 4, 78 -22 C74 -44, 76 -64, 84 -74 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.6"
-        strokeLinejoin="round"
-      />
-      {/* Soft top highlight & elderly hand tendons/veins */}
-      <path d="M98 -64 C146 -80, 198 -98, 252 -120" stroke={p.light} strokeWidth="7" strokeLinecap="round" opacity={0.42} fill="none" />
-      <path d="M116 -38 Q154 -52 194 -66 M128 -18 Q166 -32 204 -46 M142 -4 Q174 -16 208 -26" stroke={p.vein} strokeWidth="2.4" fill="none" opacity={0.45} />
-      {/* White cotton sari cuff sleeve on wrist */}
-      <path
-        d="M214 -132 L344 -178 L392 -66 L262 -16 C244 -48, 228 -88, 214 -132 Z"
-        fill="#DDD8CB"
-        stroke="#221D1A"
-        strokeWidth="3.6"
-      />
-      <path d="M224 -126 C238 -86, 252 -50, 268 -20" stroke="#7A6B5C" strokeWidth="6.5" fill="none" />
-      <path d="M250 -106 Q304 -124 356 -142 M268 -66 Q320 -82 372 -100" stroke="#B6AFA0" strokeWidth="3" fill="none" />
+      {/* SINGLE UNIFIED CONTINUOUS SILHOUETTE: wrist -> back of hand -> thumb -> index -> middle -> ring -> pinky -> palm heel! */}
+      {isGrip ? (
+        <path
+          d="M-192 -28
+             C-142 -36, -98 -44, -62 -52
+             C-32 -60, 4 -78, 38 -88
+             C66 -96, 94 -94, 102 -80
+             C109 -68, 92 -52, 64 -44
+             C52 -41, 44 -39, 44 -37
+             C82 -44, 134 -46, 174 -36
+             C194 -31, 204 -20, 198 -10
+             C192 0, 170 4, 132 0
+             C114 -2, 102 -2, 100 0
+             C144 4, 188 12, 212 24
+             C226 31, 228 43, 218 50
+             C207 58, 178 55, 134 44
+             C114 39, 102 36, 98 38
+             C138 48, 174 58, 192 70
+             C204 78, 202 89, 190 94
+             C176 99, 144 91, 102 78
+             C88 73, 76 70, 72 72
+             C106 83, 134 94, 148 104
+             C158 112, 155 122, 142 125
+             C124 128, 86 113, 38 96
+             C-10 79, -56 68, -104 62
+             C-138 58, -168 56, -196 54 Z"
+          fill={`url(#${uid}_grad)`}
+          stroke={p.outline}
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      ) : (
+        <path
+          d="M-196 -28
+             C-144 -34, -96 -42, -56 -50
+             C-20 -58, 20 -82, 58 -94
+             C86 -103, 114 -98, 120 -84
+             C125 -71, 104 -55, 72 -45
+             C56 -40, 44 -37, 44 -35
+             C90 -44, 154 -52, 204 -46
+             C224 -43, 234 -32, 230 -21
+             C226 -10, 202 -4, 154 -4
+             C130 -4, 114 -4, 110 -2
+             C162 -3, 218 0, 250 10
+             C268 15, 274 26, 266 36
+             C258 46, 228 47, 174 41
+             C144 38, 124 36, 118 38
+             C166 45, 212 54, 236 66
+             C250 73, 252 84, 242 91
+             C230 98, 196 93, 144 82
+             C120 77, 102 74, 96 76
+             C134 86, 168 97, 186 108
+             C198 116, 198 126, 186 131
+             C170 136, 128 123, 72 106
+             C16 89, -42 74, -98 66
+             C-138 60, -168 58, -198 56 Z"
+          fill={`url(#${uid}_grad)`}
+          stroke={p.outline}
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      )}
 
-      {/* Opposable thumb in foreground curving down to pinch note cleanly against index */}
+      {/* Subtle dorsal tendons & soft open knuckle shading — NO harsh dark box seams! */}
       <path
-        d="M98 -12 C84 18, 56 36, 20 32 C4 30, -10 20, -8 8 C-6 -4, 10 -6, 24 0 C44 6, 62 -4, 72 -24 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.4"
-        strokeLinejoin="round"
+        d={
+          isGrip
+            ? "M-78 -14 Q-16 -22 36 -20 M-76 6 Q-12 4 46 12 M-74 26 Q-16 32 42 42 M-64 44 Q-14 54 32 66"
+            : "M-82 -14 Q-14 -24 52 -24 M-80 6 Q-10 4 62 12 M-78 26 Q-12 32 58 44 M-68 44 Q-12 56 46 68"
+        }
+        stroke={p.crease}
+        strokeOpacity={0.42}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        fill="none"
       />
-      {/* Thumb pad shadow, joint wrinkle & realistic thumbnail */}
-      <path d="M24 22 C44 26, 64 18, 78 4" stroke={p.shadow} strokeWidth="3" fill="none" opacity={0.55} />
-      <path d="M36 6 Q38 16 32 24" stroke={p.shadow} strokeWidth="2.2" fill="none" />
-      <path d="M-4 8 C0 2, 11 2, 14 10 C11 16, 1 16, -4 8 Z" fill={p.nail} stroke={p.nailShadow} strokeWidth="1.7" />
-    </g>
-  );
-};
+      {/* Delicate open inter-finger fold curves & soft joint lines */}
+      <path
+        d={
+          isGrip
+            ? "M88 -26 Q98 -22 104 -14 M114 8 Q122 14 124 22 M104 42 Q112 48 112 56 M80 74 Q88 80 86 88"
+            : "M108 -30 Q116 -24 118 -14 M134 4 Q142 12 140 22 M122 44 Q130 52 126 60 M96 78 Q104 86 100 94"
+        }
+        stroke={p.crease}
+        strokeOpacity={0.38}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Subtle pale oval fingernails (soft low-contrast, zero heavy rings!) */}
+      {(isGrip
+        ? [
+            { cx: 88, cy: -79, rx: 10, ry: 6, r: -16 },
+            { cx: 184, cy: -18, rx: 11, ry: 6.5, r: 10 },
+            { cx: 205, cy: 36, rx: 11.5, ry: 6.8, r: 16 },
+            { cx: 181, cy: 81, rx: 10.5, ry: 6.2, r: 22 },
+            { cx: 136, cy: 114, rx: 9, ry: 5.2, r: 26 },
+          ]
+        : [
+            { cx: 104, cy: -83, rx: 10.5, ry: 6.5, r: -18 },
+            { cx: 214, cy: -27, rx: 11.5, ry: 6.8, r: 6 },
+            { cx: 251, cy: 23, rx: 12, ry: 7.2, r: 12 },
+            { cx: 229, cy: 78, rx: 11, ry: 6.5, r: 18 },
+            { cx: 176, cy: 119, rx: 9.5, ry: 5.6, r: 24 },
+          ]
+      ).map((n, i) => (
+        <ellipse
+          key={i}
+          cx={n.cx}
+          cy={n.cy}
+          rx={n.rx}
+          ry={n.ry}
+          transform={`rotate(${n.r}, ${n.cx}, ${n.cy})`}
+          fill={p.nail}
+          fillOpacity={0.72}
+          stroke={p.nailLine}
+          strokeOpacity={0.62}
+          strokeWidth="1.2"
+        />
+      ))}
 
-/**
- * 2. Adult Male 5-Fingered Reaching Hand (Rasel reaching toward the Rohu fish head in S05_03).
- * Origin (0, 0) = center of wrist so Runa's grabbing hand wraps around exact (0, 0)!
- */
-export const ReachingMaleHand: React.FC<{
-  x: number;
-  y: number;
-  scale?: number;
-  rotation?: number;
-}> = ({ x, y, scale = 1, rotation = 0 }) => {
-  const p = HAND_PALETTES.male_warm;
-  return (
-    <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
-      {/* Shirt cuff & forearm entering from bottom-left */}
-      <path
-        d="M-240 120 L-126 42 L-76 112 L-190 194 Z"
-        fill="#D5D9DA"
-        stroke="#1C2024"
-        strokeWidth="3.6"
-      />
-      <path d="M-126 42 L-76 112" stroke="#858E94" strokeWidth="5" />
-      {/* Muscular male forearm + wrist */}
-      <path
-        d="M-116 52 L-22 -14 C-4 -24, 16 -24, 32 -14 L64 46 C44 62, 16 68, -10 62 L-82 104 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      <path d="M-100 62 L-12 0" stroke={p.light} strokeWidth="6" opacity={0.35} strokeLinecap="round" />
-
-      {/* Back of palm */}
-      <path
-        d="M16 -22 C44 -36, 86 -38, 120 -26 C138 -18, 148 4, 138 28 C126 52, 86 64, 46 58 C24 54, 10 38, 8 14 C6 -4, 8 -16, 16 -22 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.5"
-      />
-
-      {/* 4 Tapered articulated fingers reaching slightly curved toward plate */}
-      {/* Pinky */}
-      <path
-        d="M114 34 C144 36, 174 34, 194 26 C204 22, 206 34, 196 42 C174 52, 140 54, 108 50 Z"
-        fill={p.shadow}
-        stroke={p.line}
-        strokeWidth="3.2"
-      />
-      {/* Ring finger */}
-      <path
-        d="M124 14 C162 12, 198 6, 224 -4 C236 -8, 240 6, 228 14 C202 24, 164 30, 120 32 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.2"
-      />
-      {/* Middle finger (longest) */}
-      <path
-        d="M126 -8 C170 -14, 212 -22, 242 -32 C254 -36, 258 -22, 246 -14 C216 -2, 174 6, 124 12 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.2"
-      />
-      {/* Index finger (leading) */}
-      <path
-        d="M114 -28 C158 -40, 198 -50, 228 -60 C240 -64, 244 -50, 232 -42 C202 -30, 162 -18, 118 -8 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.3"
-      />
-
-      {/* Opposable thumb extending along upper edge */}
-      <path
-        d="M52 -32 C74 -58, 102 -80, 132 -92 C144 -96, 152 -84, 142 -72 C120 -54, 96 -36, 76 -22 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.3"
-      />
-
-      {/* Knuckle ridges & curved fingernails */}
-      <g stroke={p.shadow} strokeWidth="2.4" fill="none" opacity={0.75}>
-        <path d="M108 -20 Q114 -12 110 -4 M118 0 Q122 8 118 16 M114 20 Q118 28 112 36" />
-        <path d="M168 -38 Q172 -30 168 -24 M184 -16 Q188 -8 184 -2 M176 8 Q178 16 174 22" />
-      </g>
-      <g fill={p.nail} stroke={p.nailShadow} strokeWidth="1.5">
-        <ellipse cx={136} cy={-84} rx={8} ry={5} transform="rotate(-34, 136, -84)" />
-        <ellipse cx={228} cy={-53} rx={9} ry={5} transform="rotate(-20, 228, -53)" />
-        <ellipse cx={242} cy={-24} rx={9} ry={5} transform="rotate(-18, 242, -24)" />
-        <ellipse cx={224} cy={4} rx={8.5} ry={4.6} transform="rotate(-14, 224, 4)" />
-        <ellipse cx={192} cy={33} rx={7} ry={4} transform="rotate(-10, 192, 33)" />
-      </g>
-    </g>
-  );
-};
-
-/**
- * 3. Female Hand with Bengali Red & Gold Glass Bangles (চুড়ি) firmly grabbing Rasel's wrist (S05_03).
- * Origin (0, 0) = center of gripped wrist!
- */
-export const WristGrabbingFemaleHand: React.FC<{
-  x: number;
-  y: number;
-  scale?: number;
-  rotation?: number;
-}> = ({ x, y, scale = 1, rotation = 0 }) => {
-  const p = HAND_PALETTES.female_warm;
-  return (
-    <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
-      {/* Forearm coming in sharply from right */}
-      <path
-        d="M54 -36 L260 -122 L292 -34 L82 48 C62 54, 44 46, 36 28 C28 6, 36 -24, 54 -36 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      <path d="M74 -24 L252 -100" stroke={p.light} strokeWidth="7" opacity={0.38} strokeLinecap="round" />
-
-      {/* Maroon sari sleeve edge + authentic Bengali glass & gold bangles (চুড়ি) around Runa's wrist! */}
-      <path
-        d="M174 -96 L312 -152 L348 -54 L208 2 Z"
-        fill="#7E3543"
-        stroke="#241518"
-        strokeWidth="3.6"
-      />
-      <path d="M180 -92 L212 0" stroke="#C9A15A" strokeWidth="8" />
-      <g fill="none" strokeLinecap="round">
-        <path d="M138 -76 C144 -42, 156 -12, 174 16" stroke="#D5A64A" strokeWidth="7.5" />
-        <path d="M148 -80 C154 -46, 166 -16, 184 12" stroke="#9B2335" strokeWidth="6.5" />
-        <path d="M158 -84 C164 -50, 176 -20, 194 8" stroke="#E0B85C" strokeWidth="6" />
-        <path d="M168 -88 C174 -54, 186 -24, 204 4" stroke="#7E1B2B" strokeWidth="5.5" />
-      </g>
-
-      {/* 4 Gripping fingers wrapping tightly over the top of Rasel's wrist */}
-      {/* Index finger */}
-      <path
-        d="M44 -34 C18 -46, -16 -46, -42 -30 C-52 -24, -48 -8, -34 -8 C-14 -14, 14 -12, 36 -4 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.2"
-      />
-      {/* Middle finger */}
-      <path
-        d="M46 -12 C18 -20, -18 -18, -46 -4 C-56 2, -52 18, -36 16 C-14 10, 16 12, 40 16 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.2"
-      />
-      {/* Ring finger */}
-      <path
-        d="M48 12 C22 6, -12 8, -38 22 C-48 28, -44 42, -28 40 C-8 34, 18 34, 42 36 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.2"
-      />
-      {/* Pinky */}
-      <path
-        d="M52 34 C30 32, 2 34, -22 46 C-32 52, -26 64, -12 60 C8 54, 30 52, 50 52 Z"
-        fill={p.shadow}
-        stroke={p.line}
-        strokeWidth="3.2"
-      />
-
-      {/* Thumb pressing firmly along lower side of wrist */}
-      <path
-        d="M68 -38 C46 -64, 14 -72, -16 -64 C-28 -60, -26 -44, -12 -42 C10 -44, 34 -34, 52 -16 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.3"
-      />
-      {/* Fingernails digging into grip */}
-      <g fill={p.nail} stroke={p.nailShadow} strokeWidth="1.4">
-        <ellipse cx={-38} cy={-18} rx={7} ry={4.6} transform="rotate(14, -38, -18)" />
-        <ellipse cx={-42} cy={7} rx={7.5} ry={4.6} transform="rotate(10, -42, 7)" />
-        <ellipse cx={-34} cy={31} rx={7} ry={4.3} transform="rotate(8, -34, 31)" />
-        <ellipse cx={-19} cy={53} rx={6} ry={3.8} transform="rotate(6, -19, 53)" />
-      </g>
-      {/* Knuckle tension lines */}
-      <path d="M6 -34 Q10 -24 6 -16 M8 -10 Q12 0 8 8 M12 16 Q14 24 10 32" stroke={p.shadow} strokeWidth="2.2" fill="none" />
-    </g>
-  );
-};
-
-/**
- * 4. Full 5-Fingered Hand Stamping Thumbprint onto Bangladeshi Deed (S03_06).
- * Origin (0, 0) = exact center of thumbprint pad touching the stamp paper!
- */
-export const StampingThumbHand: React.FC<{
-  x: number;
-  y: number;
-  scale?: number;
-  inked?: boolean;
-}> = ({ x, y, scale = 1, inked = true }) => {
-  const p = HAND_PALETTES.elderly_warm;
-  return (
-    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-      {/* Forearm + white cotton sari cuff entering smoothly from right */}
-      <path
-        d="M174 -96 C236 -112, 310 -128, 410 -150 L440 -18 C340 4, 260 22, 190 24 C156 26, 134 4, 132 -28 C130 -60, 146 -86, 174 -96 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.8"
-      />
-      <path
-        d="M276 -136 L448 -174 L484 -16 L310 20 C294 -32, 284 -84, 276 -136 Z"
-        fill="#DDD8CB"
-        stroke="#221D1A"
-        strokeWidth="3.8"
-      />
-      <path d="M286 -132 C298 -80, 308 -30, 320 16" stroke="#7A6B5C" strokeWidth="7" fill="none" />
-
-      {/* 4 Curled fingers tucked naturally beneath palm (real anatomy, NOT a potato!) */}
-      <path
-        d="M140 -92 C110 -116, 66 -122, 38 -104 C22 -94, 26 -72, 46 -68 C74 -64, 108 -58, 132 -48 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.4"
-      />
-      <path
-        d="M138 -62 C104 -80, 62 -82, 42 -66 C30 -56, 36 -38, 56 -36 C82 -34, 110 -30, 134 -24 Z"
-        fill={p.shadow}
-        stroke={p.line}
-        strokeWidth="3.3"
-      />
-      <path
-        d="M142 -32 C114 -44, 78 -44, 62 -30 C52 -20, 58 -6, 76 -4 C100 -4, 122 -2, 142 2 Z"
-        fill={p.shadow}
-        stroke={p.line}
-        strokeWidth="3.2"
-      />
-      <path
-        d="M150 -4 C128 -12, 98 -10, 86 2 C78 12, 86 24, 104 22 C124 22, 142 20, 158 18 Z"
-        fill={p.shadow}
-        stroke={p.line}
-        strokeWidth="3.1"
-      />
-
-      {/* Articulated thumb extending forward to press pad cleanly at (0, 0) */}
-      <path
-        d="M168 -46 C132 -54, 88 -54, 48 -42 C18 -34, -18 -26, -34 -12 C-44 -2, -40 16, -24 22 C-4 28, 30 22, 62 12 C98 2, 136 6, 174 8 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.8"
-        strokeLinejoin="round"
-      />
-      {/* Subtle shading along lower thumb pad & joint creases */}
-      <path d="M-24 18 C4 24, 38 18, 72 6 C104 -4, 136 -2, 166 2" stroke={p.shadow} strokeWidth="4" fill="none" opacity={0.55} />
-      <path d="M56 -36 Q62 -16 54 6 M112 -42 Q118 -18 110 4" stroke={p.shadow} strokeWidth="2.6" fill="none" />
-      {/* Realistic curved thumbnail on top side of thumb */}
-      <path
-        d="M-30 -10 C-20 -20, -4 -22, 12 -18 C14 -10, 8 -2, -6 0 C-18 0, -28 -3, -30 -10 Z"
-        fill={p.nail}
-        stroke={p.nailShadow}
-        strokeWidth="2"
-      />
-      {/* Organic smudged indigo registry ink stain on underside of thumb pad */}
-      {inked && (
-        <ellipse cx={-12} cy={14} rx={22} ry={8.5} fill="#25356B" opacity={0.72} />
+      {/* Soft draped cotton sari sleeve cuff cleanly overlapping forearm */}
+      {showSariCuff && (
+        <g>
+          <path
+            d="M-430 -24 L-184 -42 L-172 68 L-430 88 Z"
+            fill={palette === "coldDead" ? "#C2C8CE" : "#EAE4D8"}
+            stroke={p.outline}
+            strokeWidth="2.8"
+          />
+          <line x1={-194} y1={-40} x2={-183} y2={66} stroke={palette === "coldDead" ? "#8E969E" : "#B8B0A0"} strokeWidth="5.5" />
+        </g>
       )}
     </g>
   );
 };
 
 /**
- * 5. Full Weathered Open 5-Fingered Palm Raised Gently in Foreground (S03_06 Walk Home after Registry).
- * Origin (0, 0) = center of palm. Shows organic smudged indigo ink on thumb pad (ZERO bullseye!).
+ * 2. SEAMLESS AGED PINCHING HAND (MoneyFoldIntoJarInsert, ClaySoraRiceStarchInsert, JewelryUnclaspMacro, SecretTakaSlipInsert)
+ * ONE continuous side-3/4 graceful pinching silhouette with curled background fingers softly tucked behind!
  */
-export const OpenInkedPalmHand: React.FC<{
-  x: number;
-  y: number;
+export const AgedPinchingHand: React.FC<{
+  x?: number;
+  y?: number;
   scale?: number;
   rotation?: number;
-}> = ({ x, y, scale = 1, rotation = 0 }) => {
-  const p = HAND_PALETTES.elderly_warm;
+  flipX?: boolean;
+  palette?: HandPaletteKey;
+  showSariCuff?: boolean;
+  sleeveColor?: string;
+  children?: React.ReactNode;
+}> = ({
+  x = 0,
+  y = 0,
+  scale = 1,
+  rotation = 0,
+  flipX = false,
+  palette = "agedWarm",
+  showSariCuff = true,
+  sleeveColor,
+}) => {
+  const p = HAND_PALETTES[palette];
+  const uid = `pinch_${palette}`;
+  const sx = flipX ? -scale : scale;
+  const cuffFill = sleeveColor ?? (palette === "agedWarm" ? "#EAE4D6" : "#E4E6E8");
+
   return (
-    <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
-      {/* Wrist & draped cotton sari cuff entering from bottom */}
-      <path
-        d="M-54 114 L-68 290 L76 290 L58 114 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.8"
-      />
-      <path
-        d="M-84 202 L92 194 L112 340 L-104 340 Z"
-        fill="#DDD8CB"
-        stroke="#221D1A"
-        strokeWidth="3.8"
-      />
-      <path d="M-82 212 Q4 202 92 204" stroke="#7A6B5C" strokeWidth="7" fill="none" />
+    <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${sx}, ${scale})`}>
+      <defs>
+        <linearGradient id={`${uid}_grad`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={p.highlight} />
+          <stop offset="62%" stopColor={p.base} />
+          <stop offset="100%" stopColor={p.shadow} />
+        </linearGradient>
+      </defs>
 
-      {/* 4 Gently curved upright fingers (index, middle, ring, pinky) */}
-      {/* Index */}
+      {/* Softly tucked middle/ring/pinky fingers peeking gracefully beneath index finger (single curved organic form) */}
       <path
-        d="M-64 -58 C-74 -118, -76 -178, -66 -222 C-60 -240, -38 -240, -34 -220 C-30 -174, -26 -116, -24 -64 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.6"
-      />
-      {/* Middle */}
-      <path
-        d="M-24 -68 C-26 -134, -22 -198, -12 -246 C-6 -264, 18 -262, 20 -242 C24 -192, 22 -130, 20 -66 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.6"
-      />
-      {/* Ring */}
-      <path
-        d="M20 -64 C28 -126, 38 -184, 52 -226 C58 -242, 80 -238, 80 -218 C78 -172, 68 -116, 58 -56 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.6"
-      />
-      {/* Pinky */}
-      <path
-        d="M58 -52 C74 -100, 90 -144, 108 -176 C116 -190, 134 -182, 130 -164 C122 -128, 106 -84, 88 -34 Z"
+        d="M-24 22 C-58 26, -74 44, -56 58 C-40 70, -10 64, 18 52 C-12 66, -34 78, -16 88 C6 96, 36 80, 56 62 L52 16 Z"
         fill={p.shadow}
-        stroke={p.line}
-        strokeWidth="3.5"
-      />
-
-      {/* Sculpted Palm */}
-      <path
-        d="M-68 -60 C-34 -74, 42 -72, 86 -42 C104 -18, 102 44, 80 86 C64 114, 34 128, -4 126 C-48 124, -76 96, -82 54 C-86 14, -80 -34, -68 -60 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.8"
-      />
-
-      {/* Opposable Thumb curving out to left showing subtle organic indigo ink stain */}
-      <path
-        d="M-74 72 C-112 52, -148 16, -168 -24 C-180 -48, -164 -76, -140 -68 C-114 -58, -88 -26, -68 6 C-60 22, -56 50, -74 72 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.8"
+        stroke={p.outline}
+        strokeWidth="2.4"
         strokeLinejoin="round"
       />
-      {/* Organic smudged indigo ink stain on thumb pad (soft layered washes — ZERO bullseye!) */}
-      <g opacity={0.78}>
-        <ellipse cx={-146} cy={-38} rx={22} ry={28} transform="rotate(-24, -146, -38)" fill="#243366" />
-        <ellipse cx={-142} cy={-34} rx={15} ry={20} transform="rotate(-24, -142, -34)" fill="#18234C" opacity={0.68} />
-        <path
-          d="M-156 -48 Q-144 -54 -134 -42 M-158 -36 Q-144 -42 -132 -28 M-152 -24 Q-142 -28 -134 -18"
-          stroke="#40569C"
-          strokeWidth="1.8"
-          fill="none"
-          opacity={0.55}
-        />
-      </g>
+      <path d="M-46 52 Q-14 54 22 44 M-22 76 Q10 74 38 60" stroke={p.outline} strokeOpacity={0.55} strokeWidth="1.9" fill="none" strokeLinecap="round" />
 
-      {/* Natural weathered palm life-lines & finger joint creases */}
-      <g stroke={p.shadow} strokeWidth="2.4" fill="none" opacity={0.65} strokeLinecap="round">
-        <path d="M-66 16 C-34 20, -10 52, -4 96" />
-        <path d="M-56 -20 C-14 -14, 34 -4, 72 16" />
-        <path d="M-14 -42 C22 -40, 56 -32, 82 -16" />
-        <path d="M-66 -124 Q-50 -128 -32 -124 M-64 -176 Q-50 -180 -36 -176" />
-        <path d="M-20 -138 Q0 -142 18 -138 M-16 -196 Q2 -200 18 -196" />
-        <path d="M30 -126 Q48 -128 66 -122 M40 -178 Q56 -180 72 -174" />
-        <path d="M74 -96 Q90 -96 106 -90 M88 -138 Q104 -138 118 -132" />
-        <path d="M-130 -6 Q-114 -14 -102 -26" />
-      </g>
+      {/* SINGLE CONTINUOUS UNIFIED SILHOUETTE: forearm -> wrist -> palm -> curved pinching index finger -> thumb! */}
+      <path
+        d="M210 -42
+           C154 -44, 102 -46, 56 -48
+           C14 -50, -32 -44, -74 -28
+           C-104 -16, -128 -2, -134 12
+           C-138 22, -126 31, -108 26
+           C-86 20, -64 6, -38 -2
+           C-28 -5, -20 -4, -18 0
+           C-46 14, -78 24, -100 32
+           C-118 39, -124 51, -114 60
+           C-104 68, -76 66, -42 54
+           C-4 40, 38 38, 76 34
+           C124 29, 168 24, 212 22 Z"
+        fill={`url(#${uid}_grad)`}
+        stroke={p.outline}
+        strokeWidth="2.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+
+      {/* Soft natural skin creases & subtle fingernails (ZERO chopped knuckle boxes!) */}
+      <path
+        d="M-64 -16 Q-56 -8 -58 2 M-32 -24 Q-22 -14 -24 -4 M-52 38 Q-44 46 -48 54 M20 -18 Q56 -16 94 -18 M28 4 Q62 2 96 0"
+        stroke={p.crease}
+        strokeOpacity={0.44}
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Delicate fingernails on index & thumb tips */}
+      <ellipse cx={-120} cy={12} rx={10} ry={5.5} transform="rotate(-22, -120, 12)" fill={p.nail} fillOpacity={0.78} stroke={p.nailLine} strokeWidth="1.1" />
+      <ellipse cx={-105} cy={46} rx={10.5} ry={6} transform="rotate(-14, -105, 46)" fill={p.nail} fillOpacity={0.78} stroke={p.nailLine} strokeWidth="1.1" />
+
+      {/* Crisp cotton sleeve cuff seamlessly meeting forearm */}
+      {showSariCuff && (
+        <g>
+          <path d="M188 -54 L410 -70 L418 46 L196 34 Z" fill={cuffFill} stroke={p.outline} strokeWidth="2.8" />
+          <line x1={202} y1={-52} x2={209} y2={33} stroke="#ABA396" strokeWidth="5.5" />
+        </g>
+      )}
     </g>
   );
 };
 
 /**
- * 6. Gaunt Veined Cold-Pale Elderly 5-Fingered Hand (S01_04, S01_05, S10_04).
- * Two anatomical modes:
- *  - "gripping_cloth": frost-stiffened fingers clenched rigidly onto cotton cloth bundle!
- *  - "resting_in_ash": frail pale open fingers lying half-buried in cold wood ash!
+ * 3. SEAMLESS STAMPING THUMB HAND (ThumbprintDeedMacro — S03_06 & S14_01)
+ * ONE continuous organic profile hand pressing her inked thumb smoothly onto the land deed!
  */
-export const ColdElderlyHand: React.FC<{
-  x: number;
-  y: number;
+export const StampingThumbHand: React.FC<{
+  x?: number;
+  y?: number;
   scale?: number;
   rotation?: number;
-  mode: "gripping_cloth" | "resting_in_ash";
-}> = ({ x, y, scale = 1, rotation = 0, mode }) => {
-  const p = HAND_PALETTES.elderly_cold;
-
-  if (mode === "gripping_cloth") {
-    return (
-      <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
-        {/* Frail forearm & damp cotton sari sleeve entering from bottom-left */}
-        <path
-          d="M-360 150 L-136 42 L-90 124 L-318 242 Z"
-          fill="#AEB6C2"
-          stroke="#19202A"
-          strokeWidth="3.8"
-        />
-        <path d="M-134 44 L-90 124" stroke="#5A6472" strokeWidth="7" />
-        {/* Thin bony wrist & veined back-of-hand */}
-        <path
-          d="M-128 54 L-36 -8 C0 -28, 52 -32, 92 -18 C114 -8, 126 16, 114 44 C98 74, 54 88, 10 82 L-82 118 Z"
-          fill={p.base}
-          stroke={p.line}
-          strokeWidth="3.8"
-          strokeLinejoin="round"
-        />
-        {/* Pronounced aged tendons & winter blue-grey veins */}
-        <g stroke={p.vein} strokeWidth="2.8" fill="none" opacity={0.62} strokeLinecap="round">
-          <path d="M-64 56 Q-10 22 64 0" />
-          <path d="M-54 74 Q6 42 78 24" />
-          <path d="M-40 86 Q18 62 76 48" />
-        </g>
-
-        {/* 4 Rigidly clenched bony fingers hooking tightly into cloth folds */}
-        {/* Index finger (top) */}
-        <path
-          d="M78 -22 C122 -34, 168 -30, 198 -10 C210 0, 206 18, 188 18 C164 12, 136 4, 102 6 Z"
-          fill={p.light}
-          stroke={p.line}
-          strokeWidth="3.6"
-        />
-        {/* Middle finger */}
-        <path
-          d="M94 -2 C142 -10, 188 -4, 214 18 C224 28, 218 44, 198 42 C172 34, 142 26, 106 26 Z"
-          fill={p.base}
-          stroke={p.line}
-          strokeWidth="3.6"
-        />
-        {/* Ring finger */}
-        <path
-          d="M94 24 C136 22, 178 28, 198 48 C206 58, 198 72, 180 68 C156 58, 128 50, 96 48 Z"
-          fill={p.base}
-          stroke={p.line}
-          strokeWidth="3.5"
-        />
-        {/* Pinky finger */}
-        <path
-          d="M84 48 C118 50, 152 58, 168 74 C174 84, 166 94, 150 90 C130 80, 106 72, 78 68 Z"
-          fill={p.shadow}
-          stroke={p.line}
-          strokeWidth="3.4"
-        />
-        {/* Opposable thumb locking down against upper cloth fold */}
-        <path
-          d="M28 -26 C58 -58, 100 -72, 134 -64 C148 -60, 148 -42, 132 -38 C106 -38, 82 -26, 62 -10 Z"
-          fill={p.light}
-          stroke={p.line}
-          strokeWidth="3.6"
-        />
-        {/* Pronounced bony knuckles & pale cold fingernails */}
-        <g stroke={p.shadow} strokeWidth="2.6" fill="none">
-          <path d="M132 -24 Q138 -12 132 -2 M146 -4 Q152 8 146 18 M138 24 Q142 36 136 44" />
-        </g>
-        <g fill={p.nail} stroke={p.nailShadow} strokeWidth="1.6">
-          <ellipse cx={132} cy={-54} rx={9} ry={5} transform="rotate(14, 132, -54)" />
-          <ellipse cx={194} cy={4} rx={9.5} ry={5.2} transform="rotate(26, 194, 4)" />
-          <ellipse cx={208} cy={30} rx={9.5} ry={5} transform="rotate(28, 208, 30)" />
-          <ellipse cx={190} cy={58} rx={8.5} ry={4.6} transform="rotate(28, 190, 58)" />
-          <ellipse cx={160} cy={82} rx={7.5} ry={4} transform="rotate(24, 160, 82)" />
-        </g>
-      </g>
-    );
-  }
-
-  // mode === "resting_in_ash": frail pale open elderly hand resting half-buried in cold grey wood ash
+  inkOnThumb?: boolean;
+  inked?: boolean;
+}> = ({ x = 0, y = 0, scale = 1, rotation = 0, inkOnThumb, inked }) => {
+  const showInk = inkOnThumb ?? inked ?? true;
+  const p = HAND_PALETTES.agedWarm;
   return (
     <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
-      {/* Damp sari sleeve + thin bony forearm from left */}
-      <path
-        d="M-420 56 L-156 -8 L-134 74 L-394 146 Z"
-        fill="#A9B3BE"
-        stroke="#182028"
-        strokeWidth="3.8"
-      />
-      <path d="M-154 -6 L-134 74" stroke="#5D6774" strokeWidth="7" />
-      <path
-        d="M-144 4 L-26 -24 C22 -34, 72 -26, 108 -8 C126 4, 128 32, 112 52 C88 76, 36 82, -16 74 L-124 68 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.8"
-      />
-      {/* Moonlight rim & aged veins */}
-      <path d="M-118 12 Q-20 -12 88 -4" stroke="#DCE7F5" strokeWidth="5" opacity={0.42} fill="none" strokeLinecap="round" />
-      <path d="M-74 34 Q-12 20 62 16 M-62 52 Q-2 42 74 38" stroke={p.vein} strokeWidth="2.5" fill="none" opacity={0.55} />
+      <defs>
+        <linearGradient id="stampHandGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={p.highlight} />
+          <stop offset="65%" stopColor={p.base} />
+          <stop offset="100%" stopColor={p.shadow} />
+        </linearGradient>
+      </defs>
 
-      {/* 5 Gently splayed frail fingers half-sunk in wood ash */}
-      {/* Thumb (upper) */}
+      {/* Soft grounded hand shadow on deed paper */}
+      <ellipse cx={-48} cy={42} rx={124} ry={34} fill="#1E1812" fillOpacity={0.18} />
+
+      {/* Gently curled background fingers tucked behind the pressing thumb (smooth unified organic contour) */}
       <path
-        d="M28 -26 C64 -56, 112 -72, 152 -66 C166 -62, 168 -46, 154 -40 C122 -36, 88 -24, 62 -8 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.5"
-      />
-      {/* Index */}
-      <path
-        d="M94 -18 C144 -30, 198 -32, 242 -26 C256 -24, 258 -8, 242 -4 C198 -4, 146 -2, 102 4 Z"
-        fill={p.light}
-        stroke={p.line}
-        strokeWidth="3.5"
-      />
-      {/* Middle */}
-      <path
-        d="M108 6 C164 4, 224 8, 268 16 C282 20, 280 36, 264 38 C218 34, 160 28, 108 26 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.5"
-      />
-      {/* Ring */}
-      <path
-        d="M104 28 C154 32, 206 42, 242 54 C256 60, 250 74, 234 72 C196 64, 148 54, 98 48 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.4"
-      />
-      {/* Pinky */}
-      <path
-        d="M88 50 C130 58, 170 72, 198 86 C210 92, 202 104, 186 100 C158 88, 122 76, 80 68 Z"
+        d="M-32 -52
+           C-74 -64, -112 -52, -108 -34
+           C-106 -24, -92 -18, -76 -18
+           C-96 -14, -104 0, -92 12
+           C-78 24, -44 26, -12 22
+           L46 18 L40 -42 Z"
         fill={p.shadow}
-        stroke={p.line}
-        strokeWidth="3.3"
+        stroke={p.outline}
+        strokeWidth="2.5"
+        strokeLinejoin="round"
       />
-      {/* Fingernails with ash dust smudges */}
-      <g fill={p.nail} stroke={p.nailShadow} strokeWidth="1.5">
-        <ellipse cx={152} cy={-55} rx={9} ry={5} transform="rotate(8, 152, -55)" />
-        <ellipse cx={242} cy={-16} rx={10} ry={5.2} transform="rotate(4, 242, -16)" />
-        <ellipse cx={266} cy={27} rx={10} ry={5.2} transform="rotate(8, 266, 27)" />
-        <ellipse cx={238} cy={62} rx={9} ry={4.8} transform="rotate(14, 238, 62)" />
-        <ellipse cx={192} cy={92} rx={8} ry={4.2} transform="rotate(18, 192, 92)" />
-      </g>
-      {/* Powdery grey ash clinging along lower finger edges */}
-      <g fill="#7C838C" opacity={0.58}>
-        <ellipse cx={234} cy={-4} rx={22} ry={5} />
-        <ellipse cx={250} cy={38} rx={26} ry={6} />
-        <ellipse cx={216} cy={70} rx={24} ry={6} />
-        <ellipse cx={166} cy={96} rx={20} ry={5} />
-      </g>
+      <path d="M-92 -24 Q-62 -20 -26 -24 M-84 2 Q-52 6 -16 2" stroke={p.outline} strokeOpacity={0.55} strokeWidth="2" fill="none" strokeLinecap="round" />
+
+      {/* SINGLE CONTINUOUS UNIFIED SILHOUETTE: wrist -> dorsal hand -> extended pressing thumb! */}
+      <path
+        d="M210 -46
+           C154 -44, 102 -42, 54 -36
+           C16 -32, -14 -16, -42 -4
+           C-76 10, -118 14, -156 18
+           C-178 20, -194 34, -192 49
+           C-190 66, -166 76, -132 74
+           C-90 72, -46 64, -4 62
+           C46 60, 118 54, 212 48 Z"
+        fill="url(#stampHandGrad)"
+        stroke={p.outline}
+        strokeWidth="2.8"
+        strokeLinejoin="round"
+      />
+
+      {/* Natural thumb knuckle crease & soft skin lines */}
+      <path
+        d="M-96 22 Q-88 44 -94 64 M-52 14 Q-44 38 -50 58 M16 -10 Q56 -12 96 -10 M24 18 Q64 16 104 14"
+        stroke={p.crease}
+        strokeOpacity={0.44}
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Delicate thumbnail on upper tip */}
+      <path
+        d="M-182 32 C-170 24, -152 24, -146 34 C-146 42, -160 46, -180 42 Z"
+        fill={p.nail}
+        fillOpacity={0.78}
+        stroke={p.nailLine}
+        strokeWidth="1.3"
+      />
+      {/* Rich indigo ink smudge along lower pad of pressing thumb */}
+      {showInk && (
+        <ellipse cx={-162} cy={62} rx={22} ry={10} transform="rotate(-6, -162, 62)" fill="#24306B" fillOpacity={0.82} />
+      )}
+
+      {/* White cotton widow's sari sleeve cuff */}
+      <path d="M188 -62 L390 -82 L398 54 L196 62 Z" fill="#EAE4D6" stroke={p.outline} strokeWidth="2.8" />
+      <line x1={202} y1={-60} x2={209} y2={60} stroke="#ABA396" strokeWidth="5.5" />
     </g>
   );
 };
 
 /**
- * 7. High-Detail Macro of Ma's Upturned Dead Fingertips & Thumb on White Kafan Cotton (S11_02).
- * Clearly shows curved fingernails with dark dried hearth-soil/ash wedged under the nail beds
- * AND optional ghostly indigo registry ink rhyme on the thumb!
+ * 4. SEAMLESS OPEN INKED PALM HAND (S03_06 walk home: Ma staring at her indigo-stained thumb)
+ * ONE continuous flowing silhouette: forearm -> wrist -> palm -> thumb + ALL 4 fingers!
+ * ZERO black seams across wrist or finger bases, ZERO dark-brown mismatched pinky!
+ */
+export const OpenInkedPalmHand: React.FC<{
+  x?: number;
+  y?: number;
+  scale?: number;
+  rotation?: number;
+}> = ({ x = 0, y = 0, scale = 1, rotation = 0 }) => {
+  const p = HAND_PALETTES.agedWarm;
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
+      <defs>
+        <linearGradient id="openPalmGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={p.highlight} />
+          <stop offset="58%" stopColor={p.base} />
+          <stop offset="100%" stopColor={p.shadow} />
+        </linearGradient>
+      </defs>
+
+      {/* SINGLE CONTINUOUS UNIFIED SILHOUETTE: forearm -> wrist -> thumb -> index -> middle -> ring -> pinky -> palm -> wrist! */}
+      <path
+        d="M-64 250
+           L-58 104
+           C-74 86, -98 62, -124 38
+           C-152 12, -172 -14, -174 -36
+           C-176 -58, -160 -74, -140 -72
+           C-120 -70, -100 -44, -84 -16
+           C-76 -2, -70 8, -68 6
+           C-74 -36, -82 -98, -82 -148
+           C-82 -172, -70 -186, -56 -186
+           C-42 -186, -32 -170, -30 -142
+           C-28 -110, -25 -78, -23 -66
+           C-22 -114, -22 -174, -18 -210
+           C-16 -232, -4 -244, 10 -244
+           C24 -244, 34 -230, 34 -204
+           C34 -166, 31 -112, 30 -68
+           C34 -108, 42 -162, 50 -192
+           C56 -212, 68 -222, 80 -219
+           C92 -216, 100 -202, 96 -176
+           C92 -144, 82 -94, 76 -58
+           C86 -88, 102 -128, 114 -150
+           C123 -166, 136 -172, 146 -166
+           C156 -160, 158 -144, 150 -122
+           C138 -88, 118 -34, 108 14
+           C98 64, 84 96, 62 114
+           L66 250 Z"
+        fill="url(#openPalmGrad)"
+        stroke={p.outline}
+        strokeWidth="3"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+
+      {/* Natural soft palm & finger crease lines (NO harsh dark base lines!) */}
+      <path
+        d="M-54 16 C-28 42, -16 74, -18 106 M-42 -22 C-2 -26, 46 -22, 84 -6 M-32 4 C8 4, 48 14, 78 30"
+        stroke={p.crease}
+        strokeOpacity={0.48}
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Delicate soft joint creases inside fingers */}
+      <path
+        d="M-70 -128 Q-56 -132 -42 -128 M-66 -88 Q-52 -92 -38 -88 M-12 -168 Q6 -172 22 -168 M-10 -122 Q6 -126 22 -122 M54 -148 Q70 -150 84 -144 M50 -106 Q66 -108 80 -102 M114 -104 Q128 -104 140 -96 M102 -68 Q116 -68 128 -60 M-142 -18 Q-128 -26 -116 -22"
+        stroke={p.crease}
+        strokeOpacity={0.36}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* Organic smudged indigo ink blotch on thumb pad (the emotional focal point!) */}
+      <g transform="translate(-146, -42) rotate(-26)">
+        <ellipse cx={0} cy={0} rx={24} ry={30} fill="#253370" fillOpacity={0.86} />
+        <path d="M-12 -8 Q0 -16 12 -8 M-14 2 Q0 -6 14 2 M-10 12 Q0 5 10 12" stroke="#4F60A8" strokeOpacity={0.62} strokeWidth="2.1" fill="none" strokeLinecap="round" />
+      </g>
+
+      {/* Draped white sari sleeve cuff */}
+      <path d="M-84 226 L88 214 L106 390 L-96 390 Z" fill="#EAE4D6" stroke={p.outline} strokeWidth="3" />
+      <line x1={-82} y1={240} x2={86} y2={228} stroke="#ACA496" strokeWidth="6" />
+    </g>
+  );
+};
+
+/**
+ * 5. SEAMLESS DEAD FINGERTIPS NAIL RHYME (S11_02: dried hearth-soil under nails + indigo ink on thumb!)
+ * ONE continuous flowing silhouette — ZERO chopped dark knuckle lines, ZERO mismatched dark pinky!
  */
 export const DeadFingertipsNailRhyme: React.FC<{
-  x: number;
-  y: number;
+  x?: number;
+  y?: number;
   scale?: number;
   inkEchoOpacity?: number;
-}> = ({ x, y, scale = 1, inkEchoOpacity = 0 }) => {
-  const p = HAND_PALETTES.elderly_cold;
+}> = ({ x = 0, y = 0, scale = 1, inkEchoOpacity = 0.76 }) => {
+  const p = HAND_PALETTES.coldDead;
   return (
     <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-      {/* Soft cast shadow on white shroud cloth */}
-      <ellipse cx={24} cy={148} rx={280} ry={56} fill="#161D26" opacity={0.18} />
+      <defs>
+        <linearGradient id="deadNailHandGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={p.highlight} />
+          <stop offset="56%" stopColor={p.base} />
+          <stop offset="100%" stopColor={p.shadow} />
+        </linearGradient>
+      </defs>
 
-      {/* Aged wrist & upturned lower palm resting limp */}
+      {/* Soft grounded shadow on white burial shroud */}
+      <ellipse cx={45} cy={92} rx={275} ry={58} fill="#7B828A" fillOpacity={0.22} />
+
+      {/* SINGLE CONTINUOUS UNIFIED SILHOUETTE: wrist -> palm -> thumb -> index -> middle -> ring -> pinky! */}
       <path
-        d="M-380 140 L-168 38 C-118 12, -52 10, 4 24 C42 36, 62 72, 46 112 C28 154, -40 174, -126 168 L-340 248 Z"
-        fill={p.base}
-        stroke={p.line}
-        strokeWidth="3.8"
+        d="M-430 62
+           C-340 28, -245 -22, -162 -52
+           C-118 -68, -76 -84, -36 -108
+           C16 -140, 74 -172, 118 -176
+           C148 -178, 168 -160, 164 -136
+           C160 -114, 132 -90, 84 -70
+           C58 -60, 38 -52, 36 -48
+           C102 -64, 198 -78, 268 -78
+           C304 -78, 326 -62, 324 -42
+           C322 -22, 294 -8, 224 -4
+           C182 -2, 154 -2, 146 2
+           C218 0, 306 2, 358 14
+           C392 22, 408 38, 400 58
+           C392 76, 354 82, 274 74
+           C222 69, 184 65, 174 68
+           C236 78, 304 92, 344 108
+           C374 120, 384 136, 372 152
+           C360 168, 316 168, 240 152
+           C196 143, 162 136, 152 138
+           C204 152, 256 168, 286 184
+           C308 196, 312 212, 298 224
+           C282 236, 232 226, 150 202
+           C68 178, -22 156, -124 152
+           C-220 148, -328 188, -430 226 Z"
+        fill="url(#deadNailHandGrad)"
+        stroke={p.outline}
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
       />
-      <path d="M-126 74 Q-44 62 18 82 M-104 114 Q-32 106 16 124" stroke={p.shadow} strokeWidth="2.8" fill="none" opacity={0.55} />
 
-      {/* Thumb (top foreground) showing nail & ghostly indigo ink rhyme! */}
-      <g>
-        <path
-          d="M-68 18 C-16 -24, 54 -56, 128 -68 C156 -72, 174 -52, 164 -26 C152 -2, 92 22, 24 38 Z"
-          fill={p.light}
-          stroke={p.line}
-          strokeWidth="3.8"
-        />
-        {/* Thumb joint wrinkles */}
-        <path d="M46 -32 Q58 -12 52 12 M96 -46 Q106 -28 100 -8" stroke={p.shadow} strokeWidth="2.4" fill="none" opacity={0.65} />
-        {/* Sculpted thumbnail with dark dried hearth-soil crescent under free edge! */}
-        <path
-          d="M114 -56 C132 -60, 152 -56, 160 -42 C162 -28, 146 -18, 124 -22 C110 -26, 106 -44, 114 -56 Z"
-          fill={p.nail}
-          stroke={p.nailShadow}
-          strokeWidth="2.2"
-        />
-        {/* Dark dried mud/ash rim wedged tightly beneath thumbnail */}
-        <path
-          d="M150 -52 C161 -44, 162 -30, 148 -21 C154 -30, 154 -42, 146 -49 Z"
-          fill="#26201D"
-        />
-        {/* Poetic memory-echo of registry office indigo ink on the exact same thumb */}
-        {inkEchoOpacity > 0.02 && (
-          <g opacity={inkEchoOpacity}>
-            <ellipse cx={128} cy={-38} rx={36} ry={22} transform="rotate(-14, 128, -38)" fill="#24356E" opacity={0.65} />
-            <path
-              d="M106 -44 Q126 -52 146 -38 M108 -34 Q128 -40 144 -28"
-              stroke="#4863B8"
-              strokeWidth="2.2"
-              fill="none"
-            />
-          </g>
-        )}
+      {/* Soft dorsal hand veins & delicate joint creases (NO chopped black finger seams!) */}
+      <path
+        d="M-158 14 Q-68 -14 26 -18 M-148 48 Q-58 34 38 38 M-136 82 Q-52 82 42 96 M-118 112 Q-42 124 38 148"
+        stroke={p.crease}
+        strokeOpacity={0.38}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M178 -56 Q188 -42 184 -24 M218 20 Q228 36 222 54 M206 96 Q216 112 208 128 M172 158 Q182 174 174 188 M44 -128 Q56 -116 54 -102"
+        stroke={p.crease}
+        strokeOpacity={0.36}
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* Poetic indigo thumbprint stain on thumb tip */}
+      <g transform="translate(120, -142) rotate(-20)" opacity={inkEchoOpacity / 0.76}>
+        <ellipse cx={0} cy={0} rx={32} ry={21} fill="#253472" fillOpacity={0.76} />
+        <path d="M-16 -4 Q0 -11 16 -4 M-18 4 Q0 -2 18 4" stroke="#5E6EB2" strokeOpacity={0.6} strokeWidth="2.1" fill="none" />
       </g>
 
-      {/* Index finger */}
-      <g>
-        <path
-          d="M28 24 C106 0, 196 -12, 272 -8 C298 -6, 306 20, 286 34 C248 52, 142 54, 42 56 Z"
-          fill={p.light}
-          stroke={p.line}
-          strokeWidth="3.8"
-        />
-        <path d="M138 6 Q144 26 138 46 M206 0 Q212 20 206 40" stroke={p.shadow} strokeWidth="2.4" fill="none" opacity={0.65} />
-        <path
-          d="M250 -2 C270 -6, 288 -2, 294 12 C294 24, 278 32, 256 28 C244 24, 242 8, 250 -2 Z"
-          fill={p.nail}
-          stroke={p.nailShadow}
-          strokeWidth="2.2"
-        />
-        <path d="M284 0 C295 8, 295 22, 281 28 C288 20, 288 8, 280 2 Z" fill="#26201D" />
-      </g>
+      {/* Curved pale fingernails with dark dried hearth-soil crescent ("আঙুলের নখের নিচে শুকনা মাটির দাগ") */}
+      {[
+        { cx: 292, cy: -44, rx: 24, ry: 17, rot: 2 },
+        { cx: 366, cy: 46, rx: 26, ry: 18, rot: 10 },
+        { cx: 342, cy: 136, rx: 24, ry: 17, rot: 16 },
+        { cx: 274, cy: 204, rx: 20, ry: 14, rot: 22 },
+      ].map((n, idx) => (
+        <g key={idx} transform={`translate(${n.cx}, ${n.cy}) rotate(${n.rot})`}>
+          <ellipse cx={0} cy={0} rx={n.rx} ry={n.ry} fill={p.nail} stroke={p.nailLine} strokeWidth="1.8" />
+          {/* Dark dried hearth-earth rim right under the free edge of each fingernail */}
+          <path
+            d={`M${n.rx * 0.42} ${-n.ry * 0.78} C${n.rx * 1.05} ${-n.ry * 0.35}, ${n.rx * 1.05} ${n.ry * 0.35}, ${n.rx * 0.42} ${n.ry * 0.78} C${n.rx * 0.74} ${n.ry * 0.32}, ${n.rx * 0.74} ${-n.ry * 0.32}, ${n.rx * 0.42} ${-n.ry * 0.78} Z`}
+            fill="#3B2B22"
+          />
+        </g>
+      ))}
+    </g>
+  );
+};
 
-      {/* Middle finger (longest) */}
-      <g>
-        <path
-          d="M36 56 C122 50, 220 48, 302 58 C326 62, 330 88, 308 100 C264 114, 152 104, 38 94 Z"
-          fill={p.base}
-          stroke={p.line}
-          strokeWidth="3.8"
-        />
-        <path d="M154 56 Q158 76 150 96 M228 58 Q232 78 224 98" stroke={p.shadow} strokeWidth="2.4" fill="none" opacity={0.65} />
-        <path
-          d="M276 62 C296 60, 314 66, 318 80 C316 92, 298 98, 278 92 C266 86, 266 70, 276 62 Z"
-          fill={p.nail}
-          stroke={p.nailShadow}
-          strokeWidth="2.2"
-        />
-        <path d="M308 66 C318 74, 317 88, 302 94 C310 86, 311 75, 304 68 Z" fill="#26201D" />
-      </g>
+/**
+ * 6. SEAMLESS REACHING MALE HAND (Rasel reaching for fish in S05_03 or sweater in S12_01/S12_02)
+ * ONE continuous flowing organic silhouette from forearm -> wrist -> palm -> all 5 natural fingers!
+ * ZERO circle-pasted wrist, ZERO chopped black finger bases!
+ */
+export const ReachingMaleHand: React.FC<{
+  x?: number;
+  y?: number;
+  scale?: number;
+  rotation?: number;
+  flipX?: boolean;
+  sleeveColor?: string;
+}> = ({ x = 0, y = 0, scale = 1, rotation = 0, flipX = false, sleeveColor = "#DCE0E4" }) => {
+  const p = HAND_PALETTES.adultMale;
+  const sx = flipX ? -scale : scale;
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${sx}, ${scale})`}>
+      <defs>
+        <linearGradient id="maleReachGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={p.highlight} />
+          <stop offset="58%" stopColor={p.base} />
+          <stop offset="100%" stopColor={p.shadow} />
+        </linearGradient>
+      </defs>
 
-      {/* Ring finger */}
-      <g>
-        <path
-          d="M26 94 C104 98, 192 108, 260 124 C282 130, 282 152, 260 160 C216 168, 120 148, 18 130 Z"
-          fill={p.base}
-          stroke={p.line}
-          strokeWidth="3.6"
-        />
-        <path d="M134 106 Q136 124 128 140 M198 116 Q200 134 192 150" stroke={p.shadow} strokeWidth="2.3" fill="none" opacity={0.65} />
-        <path
-          d="M236 126 C254 126, 270 134, 272 146 C268 156, 252 160, 234 152 C224 146, 226 132, 236 126 Z"
-          fill={p.nail}
-          stroke={p.nailShadow}
-          strokeWidth="2.1"
-        />
-        <path d="M264 132 C273 140, 270 152, 256 156 C264 149, 266 140, 260 134 Z" fill="#26201D" />
-      </g>
+      {/* SINGLE CONTINUOUS UNIFIED SILHOUETTE: forearm -> wrist -> thumb -> index -> middle -> ring -> pinky -> palm! */}
+      <path
+        d="M-210 -32
+           C-152 -36, -98 -42, -52 -50
+           C-16 -56, 22 -84, 58 -96
+           C84 -105, 110 -98, 114 -84
+           C118 -70, 96 -54, 62 -44
+           C48 -40, 38 -37, 38 -35
+           C84 -45, 148 -52, 196 -46
+           C216 -43, 226 -32, 222 -21
+           C218 -10, 194 -4, 146 -4
+           C124 -4, 110 -4, 106 -2
+           C156 -3, 210 0, 240 10
+           C258 16, 262 28, 254 38
+           C246 47, 216 48, 164 41
+           C136 37, 118 35, 112 37
+           C158 44, 202 53, 226 65
+           C240 72, 242 83, 232 90
+           C220 97, 186 92, 134 80
+           C112 75, 96 72, 90 74
+           C126 84, 158 95, 174 106
+           C186 114, 184 124, 172 128
+           C156 133, 116 120, 62 103
+           C8 86, -46 72, -104 65
+           C-144 60, -176 58, -212 56 Z"
+        fill="url(#maleReachGrad)"
+        stroke={p.outline}
+        strokeWidth="2.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
 
-      {/* Pinky finger */}
-      <g>
-        <path
-          d="M6 128 C72 138, 140 156, 190 174 C208 182, 206 200, 186 204 C146 206, 74 182, -8 160 Z"
-          fill={p.shadow}
-          stroke={p.line}
-          strokeWidth="3.5"
-        />
-        <path
-          d="M170 174 C184 176, 196 184, 196 194 C192 202, 178 204, 166 196 C158 190, 160 178, 170 174 Z"
+      {/* Soft natural tendons & subtle fingernails */}
+      <path
+        d="M-76 -12 Q-14 -20 46 -20 M-74 10 Q-12 8 56 14 M-70 32 Q-12 36 52 46"
+        stroke={p.crease}
+        strokeOpacity={0.36}
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {[
+        { cx: 100, cy: -84, rx: 10, ry: 6, r: -16 },
+        { cx: 206, cy: -27, rx: 11, ry: 6.5, r: 6 },
+        { cx: 240, cy: 24, rx: 11.5, ry: 6.8, r: 12 },
+        { cx: 218, cy: 77, rx: 10.5, ry: 6.2, r: 18 },
+        { cx: 164, cy: 116, rx: 9, ry: 5.2, r: 24 },
+      ].map((n, i) => (
+        <ellipse
+          key={i}
+          cx={n.cx}
+          cy={n.cy}
+          rx={n.rx}
+          ry={n.ry}
+          transform={`rotate(${n.r}, ${n.cx}, ${n.cy})`}
           fill={p.nail}
-          stroke={p.nailShadow}
-          strokeWidth="1.9"
+          fillOpacity={0.72}
+          stroke={p.nailLine}
+          strokeOpacity={0.58}
+          strokeWidth="1.2"
         />
-        <path d="M190 180 C197 186, 195 196, 184 200 C190 194, 191 187, 187 182 Z" fill="#26201D" />
-      </g>
+      ))}
+
+      {/* Crisp shirt sleeve cuff */}
+      <path d="M-430 -32 L-194 -46 L-184 68 L-430 82 Z" fill={sleeveColor} stroke={p.outline} strokeWidth="2.8" />
+    </g>
+  );
+};
+
+/**
+ * 7. SEAMLESS WRIST-GRABBING FEMALE HAND (Runa in S05_03 with red & gold churi bangles!)
+ * ONE continuous flowing silhouette gripping smoothly — ZERO chopped finger rectangles!
+ */
+export const WristGrabbingFemaleHand: React.FC<{
+  x?: number;
+  y?: number;
+  scale?: number;
+  rotation?: number;
+  bangleColors?: string[];
+}> = ({ x = 0, y = 0, scale = 1, rotation = 0, bangleColors = ["#9E2A3A", "#E5BD52", "#9E2A3A", "#E5BD52"] }) => {
+  const p = HAND_PALETTES.adultFemale;
+  return (
+    <g transform={`translate(${x}, ${y}) rotate(${rotation}) scale(${scale})`}>
+      <defs>
+        <linearGradient id="runaGrabGrad" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={p.highlight} />
+          <stop offset="58%" stopColor={p.base} />
+          <stop offset="100%" stopColor={p.shadow} />
+        </linearGradient>
+      </defs>
+
+      {/* SINGLE CONTINUOUS UNIFIED SILHOUETTE: wrist -> back of hand -> curved gripping thumb + 4 curled fingers! */}
+      <path
+        d="M205 -46
+           C150 -48, 96 -50, 50 -52
+           C10 -54, -36 -74, -74 -72
+           C-98 -70, -112 -56, -104 -42
+           C-96 -30, -68 -26, -34 -24
+           C-74 -28, -124 -24, -156 -12
+           C-174 -5, -180 8, -172 18
+           C-164 28, -138 28, -96 22
+           C-132 28, -162 36, -172 48
+           C-180 58, -174 70, -160 74
+           C-144 79, -112 72, -74 62
+           C-108 72, -134 82, -142 94
+           C-148 104, -140 114, -124 116
+           C-104 118, -72 104, -36 90
+           C-62 102, -82 114, -84 124
+           C-86 134, -74 142, -56 138
+           C-26 132, 22 102, 68 84
+           C114 66, 162 56, 208 50 Z"
+        fill="url(#runaGrabGrad)"
+        stroke={p.outline}
+        strokeWidth="2.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+
+      {/* Soft subtle finger fold lines & manicured pale nails */}
+      <path
+        d="M-66 -46 Q-58 -36 -60 -28 M-96 2 Q-88 12 -92 22 M-90 48 Q-84 56 -88 64 M-64 90 Q-58 98 -62 106"
+        stroke={p.crease}
+        strokeOpacity={0.4}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {[
+        { cx: -158, cy: 6, rx: 10, ry: 5.5, r: -14 },
+        { cx: -158, cy: 58, rx: 10, ry: 5.5, r: -8 },
+        { cx: -126, cy: 103, rx: 9.5, ry: 5.2, r: -4 },
+        { cx: -68, cy: 127, rx: 8.5, ry: 4.8, r: 4 },
+      ].map((n, i) => (
+        <ellipse
+          key={i}
+          cx={n.cx}
+          cy={n.cy}
+          rx={n.rx}
+          ry={n.ry}
+          transform={`rotate(${n.r}, ${n.cx}, ${n.cy})`}
+          fill={p.nail}
+          fillOpacity={0.78}
+          stroke={p.nailLine}
+          strokeWidth="1.1"
+        />
+      ))}
+
+      {/* Traditional Bengali maroon & gold glass bangles (চুড়ি) hugging wrist cleanly */}
+      {bangleColors.map((col, idx) => (
+        <path
+          key={idx}
+          d={`M${116 + idx * 12} -56 Q${106 + idx * 12} 4 ${118 + idx * 12} 66`}
+          stroke={col}
+          strokeWidth="8.5"
+          strokeLinecap="round"
+          fill="none"
+        />
+      ))}
+
+      {/* Maroon blouse sleeve */}
+      <path d="M188 -64 L390 -84 L398 58 L194 64 Z" fill="#822938" stroke={p.outline} strokeWidth="2.8" />
+    </g>
+  );
+};
+
+/**
+ * 8. SEAMLESS ANATOMICAL BARE FOOT & ANKLE (CrackedHeelsOilInsert — S02_05!)
+ * Replaces the giant smooth beige cone/triangle foot ("pa er o ekta") with a REAL human
+ * side-profile bare foot: slender ankle + Achilles tendon + rounded calloused cracked heel
+ * + sculpted sole arch + instep + natural toes!
+ */
+export const AnatomicalBareFoot: React.FC<{
+  x?: number;
+  y?: number;
+  scale?: number;
+  showHeelCracks?: boolean;
+  oilShimmer?: number;
+}> = ({ x = 0, y = 0, scale = 1, showHeelCracks = true, oilShimmer = 0.6 }) => {
+  const p = HAND_PALETTES.agedWarm;
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <defs>
+        <linearGradient id="bareFootGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={p.highlight} />
+          <stop offset="58%" stopColor={p.base} />
+          <stop offset="100%" stopColor={p.shadow} />
+        </linearGradient>
+      </defs>
+
+      {/* Soft cast shadow on mud hut floor */}
+      <ellipse cx={60} cy={132} rx={235} ry={34} fill="#100A06" fillOpacity={0.44} />
+
+      {/* Draped white widow's sari hem covering lower calf above ankle */}
+      <path
+        d="M-385 -195 L-118 -175 C-94 -120, -108 -58, -148 -18 L-385 10 Z"
+        fill="#E6DFD2"
+        stroke={p.outline}
+        strokeWidth="3"
+      />
+      <path d="M-136 -174 C-114 -122, -124 -64, -158 -22" stroke="#ACA392" strokeWidth="6" fill="none" />
+
+      {/* SINGLE CONTINUOUS UNIFIED ANATOMICAL FOOT: slender ankle -> Achilles tendon -> rounded heel -> concave arch -> ball of foot -> big toe & tucked smaller toes! */}
+      <path
+        d="M-142 -152
+           C-134 -94, -140 -36, -152 4
+           C-164 42, -162 84, -132 108
+           C-104 130, -56 130, -12 118
+           C32 106, 78 102, 128 112
+           C168 120, 212 122, 248 112
+           C276 104, 294 88, 292 70
+           C290 54, 270 42, 238 40
+           C222 39, 206 38, 190 34
+           C146 22, 102 -8, 56 -44
+           C18 -74, -14 -112, -32 -162 Z"
+        fill="url(#bareFootGrad)"
+        stroke={p.outline}
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+
+      {/* Subtle ankle bone (malleolus), Achilles tendon shadow & instep contour */}
+      <ellipse cx={-82} cy={-26} rx={24} ry={18} fill={p.highlight} fillOpacity={0.42} stroke={p.crease} strokeOpacity={0.35} strokeWidth="1.6" />
+      <path
+        d="M-132 -106 C-128 -52, -134 -6, -142 28 M10 -68 C46 -26, 98 10, 158 32 M-18 106 C28 92, 76 90, 124 100"
+        stroke={p.crease}
+        strokeOpacity={0.44}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* Natural big toenail & subtle tucked second/third toe contours */}
+      <ellipse cx={268} cy={66} rx={17} ry={10} transform="rotate(14, 268, 66)" fill={p.nail} fillOpacity={0.78} stroke={p.nailLine} strokeWidth="1.4" />
+      <path d="M222 86 C236 92, 250 92, 260 88 M208 98 C222 104, 236 105, 246 101" stroke={p.crease} strokeOpacity={0.45} strokeWidth="1.8" strokeLinecap="round" fill="none" />
+
+      {/* Painful winter cracked heel callous & fine dry red-brown fissures (ফাটা গোড়ালি!) */}
+      {showHeelCracks && (
+        <g>
+          {/* Rough dry thickened heel skin patch */}
+          <path
+            d="M-150 42 C-158 78, -134 114, -84 120 C-56 122, -46 102, -62 78 C-82 52, -124 32, -150 42 Z"
+            fill="#B58364"
+            fillOpacity={0.62}
+          />
+          {/* Cracked winter fissures */}
+          <path
+            d="M-142 62 Q-118 74 -92 68 M-136 84 Q-108 92 -78 84 M-118 98 Q-96 108 -72 104 M-116 64 L-106 96 M-92 72 L-86 102"
+            stroke="#5C261A"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          {/* Subtle glistening warm mustard oil sheen over the cracks */}
+          <ellipse cx={-106} cy={84} rx={36} ry={22} fill="#E6B238" fillOpacity={0.22 + oilShimmer * 0.14} />
+        </g>
+      )}
     </g>
   );
 };

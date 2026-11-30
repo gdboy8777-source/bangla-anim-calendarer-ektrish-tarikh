@@ -139,33 +139,46 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
           cameraStyle: "dutch_tense",
         });
       }
-      if (progress >= 0.34 && progress < 0.72) {
+      // V8 EXACT WORD-LOCKED SYNC FOR S04_01:
+      // 0.00..0.50: Boro Bhabi (L036) & Runa (L037) complaining on verandah
+      // 0.50..0.686 (L038): Wide verandah showing Ma exiled to bamboo chouki!
+      // 0.686..1.00 (L039): FourPossessionsMontage highlighting EACH of Ma's 4 possessions on its EXACT spoken Bengali word:
+      //   0.686..0.750 = all 4 intro ("মার সম্পত্তি তখন চারটা জিনিস")
+      //   0.750..0.829 = 0: Dented Tin Plate ("টিনের থালা")
+      //   0.829..0.876 = 1: Aluminum Mug ("অ্যালুমিনিয়ামের মগ")
+      //   0.876..0.945 = 2: Rusty Horlicks Jar ("হরলিকসের কৌটা")
+      //   0.945..1.000 = 3: Cloth Bundle ("কাপড়ের পুটলি")
+      if (progress >= 0.686) {
+        const subP = Math.min(1, (progress - 0.686) / 0.314);
+        const activeIdx =
+          progress < 0.750
+            ? -1
+            : progress < 0.829
+              ? 0
+              : progress < 0.876
+                ? 1
+                : progress < 0.945
+                  ? 2
+                  : 3;
+        const panX =
+          activeIdx < 0
+            ? 960
+            : activeIdx === 0
+              ? 680
+              : activeIdx === 1
+                ? 860
+                : activeIdx === 2
+                  ? 1060
+                  : 1240;
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.06} focusX={890 + ((progress - 0.34) / 0.38) * 140} focusY={585} frame={globalFrame} handheld={0.2}>
-                <FourPossessionsMontage progress={Math.min(1, (progress - 0.34) / 0.38)} />
+              <CameraRig zoom={activeIdx < 0 ? 1.04 : 1.12} focusX={panX} focusY={640} frame={globalFrame} handheld={0.18}>
+                <FourPossessionsMontage progress={subP} activeIndex={activeIdx} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />
             </svg>
-          </AbsoluteFill>
-        );
-      }
-      if (progress >= 0.76) {
-        return (
-          <AbsoluteFill>
-            <PortraitCloseUp
-              character="ma_elderly"
-              mood="day_muted"
-              location="verandah"
-              frame={globalFrame}
-              facing="left"
-              expression="sad"
-              tears={true}
-              cameraStyle="slow_push"
-              handheld={0.28}
-            />
           </AbsoluteFill>
         );
       }
@@ -361,6 +374,11 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S05_03": {
+      // V8 EXACT WORD-LOCKED SYNC FOR S05_03:
+      // 0.00..0.24 (L061): Rasel reaching for fish piece -> Runa grabbing his wrist right on "হাতটা ধইরা ফালাইলো" (0.15..0.20)!
+      // 0.24..0.56 (L062): Runa angry portrait cut ("মাছ গুনে চার টুকরা...")!
+      // 0.56..0.90 (L063): Fish head bones & thin broth dumped onto Ma's tin plate!
+      // 0.90..1.00: Heartbroken Ma behind window bars CU reaction!
       if (isSpeakerActive(framedDlg, "runa")) {
         return renderPortraitSpeakerCut("runa", {
           mood: "dining_warm",
@@ -372,20 +390,33 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
           cameraStyle: "dutch_tense",
         });
       }
-      if (progress >= 0.24 && progress < 0.64) {
+      if (progress < 0.24) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.04 + ((progress - 0.24) / 0.4) * 0.1} focusX={960} focusY={540} frame={globalFrame} handheld={0.26}>
-                <WristGrabAndFishPlateInsert mode="wrist_grab" progress={(progress - 0.24) / 0.4} frame={globalFrame} />
+              <CameraRig zoom={1.04 + (progress / 0.24) * 0.1} focusX={960} focusY={540} frame={globalFrame} handheld={0.26}>
+                <WristGrabAndFishPlateInsert mode="wrist_grab" progress={Math.min(1, progress / 0.21)} frame={globalFrame} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.07} />
             </svg>
           </AbsoluteFill>
         );
       }
-      if (progress >= 0.65) {
+      if (progress >= 0.56 && progress < 0.90) {
+        return (
+          <AbsoluteFill>
+            <svg width={1920} height={1080} viewBox="0 0 1920 1080">
+              <SharedTextureDefs />
+              <CameraRig zoom={1.04 + ((progress - 0.56) / 0.34) * 0.1} focusX={960} focusY={580} frame={globalFrame} handheld={0.24}>
+                <WristGrabAndFishPlateInsert mode="fish_bones" progress={(progress - 0.56) / 0.34} frame={globalFrame} />
+              </CameraRig>
+              <PaperGrainOverlay opacity={0.07} />
+            </svg>
+          </AbsoluteFill>
+        );
+      }
+      if (progress >= 0.90) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp
@@ -747,23 +778,26 @@ export const renderSeq04To06 = (props: FullSceneProps): React.ReactNode | null =
     }
 
     case "S06_04": {
-      const cutNight = getLineLocalFrame(shot, 80, 0.0, 0.5);
-      const isNight = localFrame >= cutNight;
-      // NEW BESPOKE VISUAL (L078): Secret 20-taka note slipped discreetly into Ma's trembling palm!
-      if (!isNight && progress >= 0.16 && progress < 0.46) {
+      // V8 EXACT WORD-LOCKED SYNC FOR S06_04:
+      // 0.00..0.22 (L078): SecretTakaSlipInsert ("মার হাতে বিশ টাকা, পঞ্চাশ টাকা গুঁইজা দিতাম")!
+      // 0.22..0.38 (L079): Rasel watching noticing Ma doesn't buy medicine!
+      // 0.38..0.78 (L080): Night verandah Ma seated on bench using old asthma inhaler straight to her lips!
+      // 0.78..1.00 (L081): Poignant Ma portrait CU holding inhaler ("মা সেই টাকা দিয়া কী করতো")!
+      const isNight = progress >= 0.38;
+      if (progress < 0.22) {
         return (
           <AbsoluteFill>
             <svg width={1920} height={1080} viewBox="0 0 1920 1080">
               <SharedTextureDefs />
-              <CameraRig zoom={1.04 + ((progress - 0.16) / 0.3) * 0.12} focusX={960} focusY={545} frame={globalFrame} handheld={0.24}>
-                <SecretTakaSlipInsert progress={(progress - 0.16) / 0.3} isWinterFog={false} />
+              <CameraRig zoom={1.04 + (progress / 0.22) * 0.12} focusX={960} focusY={545} frame={globalFrame} handheld={0.24}>
+                <SecretTakaSlipInsert progress={progress / 0.22} isWinterFog={false} />
               </CameraRig>
               <PaperGrainOverlay opacity={0.065} />
             </svg>
           </AbsoluteFill>
         );
       }
-      if (isNight && progress >= 0.72) {
+      if (progress >= 0.78) {
         return (
           <AbsoluteFill>
             <PortraitCloseUp

@@ -494,7 +494,8 @@ export const BlueWoolSweater: React.FC<{
   scale?: number;
   folded?: boolean;
   hanging?: boolean;
-}> = ({ x, y, scale = 1, folded = true, hanging }) => {
+  showHanger?: boolean;
+}> = ({ x, y, scale = 1, folded = true, hanging, showHanger = true }) => {
   const isFolded = hanging !== undefined ? !hanging : folded;
   return (
   <g transform={`translate(${x}, ${y}) scale(${scale})`}>
@@ -517,10 +518,14 @@ export const BlueWoolSweater: React.FC<{
       </g>
     ) : (
       <g>
-        {/* Wooden hanger hook */}
-        <path d="M0 -88 C0 -98, 12 -98, 12 -88 C12 -82, 0 -80, 0 -74" stroke="#3D3126" strokeWidth="3.2" fill="none" />
-        <path d="M-42 -66 L0 -78 L42 -66" stroke="#6B4F35" strokeWidth="5.5" strokeLinecap="round" fill="none" />
-        {/* Hanging knitted sweater */}
+        {/* Wooden hanger hook (only shown when hanging on shop rack — omitted when laid inside cloth bundle!) */}
+        {showHanger && (
+          <g>
+            <path d="M0 -88 C0 -98, 12 -98, 12 -88 C12 -82, 0 -80, 0 -74" stroke="#3D3126" strokeWidth="3.2" fill="none" />
+            <path d="M-42 -66 L0 -78 L42 -66" stroke="#6B4F35" strokeWidth="5.5" strokeLinecap="round" fill="none" />
+          </g>
+        )}
+        {/* Knitted blue wool sweater */}
         <path
           d="M-36 -72 L36 -72 L92 -20 L68 4 L40 -18 L44 82 L-44 82 L-40 -18 L-68 4 L-92 -20 Z"
           fill="#2B5C8F"
